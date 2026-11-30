@@ -250,11 +250,10 @@ export function shortNumber(value: number): string {
   return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(Math.round(value));
 }
 
-/** The app's "Ascend?" column in a few characters. */
+/** The app's "Ascend?" column in a few characters (nothing below summon level 100: just their points, as in the app). */
 function checkMark(check: AscendCheck): string {
   if (check.state === "ready") return ` · ✅ ${check.reaches}`;
   if (check.state === "short") return ` · ⏳ needs ${shortNumber(check.missing)}`;
-  if (check.state === "level") return ` · 🔒 Lv ${check.level}`;
   return "";
 }
 
@@ -306,7 +305,7 @@ export function spendingPost(day: number, orders: SpendOrder[], hub: string, sta
       return packFields(`${RESOURCE_EMOJI[order.resource]} ${SPEND_INFO[order.resource].label} · ${line.length} in line`, lines);
     }),
     footer: [
-      "✅ ready to ascend", "⏳ not enough yet", "🔒 summon level under 100",
+      "✅ ready to ascend", "⏳ not enough yet",
       ...(ascenders ? ["⏫ ascending this week"] : []), ...(snipers ? [`🎯 in the Day ${day} snipe`] : []),
       ...(early ? ["⏰ approved to spend early"] : []),
     ].join(" · "),

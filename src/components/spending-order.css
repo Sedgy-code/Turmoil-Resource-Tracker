@@ -52,7 +52,7 @@
 .spend-check small { font-weight: 600; font-size: 11px; color: var(--subtle); }
 .spend-check.ready { color: #8fe6a9; }
 .spend-check.short { color: #f0c96a; }
-.spend-check.level, .spend-check.none { color: var(--subtle); }
+.spend-check.none { color: var(--subtle); }
 .app-shell .spend-table tbody tr.spend-away > td, .app-shell .spend-table tbody tr.spend-away > th { opacity: .7; }
 .spend-place-mark { margin-inline-end: 2px; }
 .spend-footnote { font-size: 12px; line-height: 1.6; }
