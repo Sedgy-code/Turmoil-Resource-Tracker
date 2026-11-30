@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Hand, Lock, LoaderCircle, Moon, RefreshCw, Send, Star, Target, X } from "lucide-react";
+import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Hand, LoaderCircle, Moon, RefreshCw, Send, Star, Target, X } from "lucide-react";
 import { errorText } from "@/lib/error-text";
 import { useLanguage } from "@/lib/i18n";
 import { numberFormat } from "@/lib/resources";
@@ -57,20 +57,21 @@ function compact(value: number, language: string): string {
   return new Intl.NumberFormat(language, { notation: "compact", maximumFractionDigits: 1 }).format(Math.round(value));
 }
 
-/** The short "Ascend?" verdict for a table cell. */
+/**
+ * The short "Ascend?" verdict for a table cell. Below summon level 100 it's left empty: a lock and
+ * the level made members think they couldn't use their points, so the row just shows their points.
+ */
 function CheckBadge({ check }: { check: AscendCheck }) {
   const { t, language } = useLanguage();
-  if (check.state === "none") return <span className="spend-check none">—</span>;
-  if (check.state === "level") return <span className="spend-check level"><Lock size={12} aria-hidden="true" />{t("Level {level}/100", { level: check.level })}</span>;
+  if (check.state === "none" || check.state === "level") return <span className="spend-check none">—</span>;
   if (check.state === "ready") return <span className="spend-check ready"><Check size={13} aria-hidden="true" />{t("Ready")}<small>{t(check.reaches)}</small></span>;
   return <span className="spend-check short">{t("Needs {amount} more", { amount: compact(check.missing, language) })}{check.reaches && <small>{t("Enough for {rarity}.", { rarity: t(check.reaches) })}</small>}</span>;
 }
 
-/** Your own ascend check in a sentence, with your numbers. */
+/** Your own ascend check in a sentence, with your numbers (nothing below summon level 100, as in the table). */
 function CheckSentence({ check }: { check: AscendCheck }) {
   const { t } = useLanguage();
-  if (check.state === "none") return null;
-  if (check.state === "level") return <p className="spend-check-text level"><Lock size={14} aria-hidden="true" />{t("Reach summon level 100 to ascend (you’re at {level}).", { level: check.level })}</p>;
+  if (check.state === "none" || check.state === "level") return null;
   if (check.state === "ready") return <p className="spend-check-text ready"><Check size={14} aria-hidden="true" />{t("Ready to ascend: you have {have}, and the official guide suggests {need} for you.", { have: numberFormat(check.have), need: numberFormat(check.need) })} {t("Enough for {rarity}.", { rarity: t(check.reaches) })}</p>;
   return <p className="spend-check-text short">{t("To ascend, the official guide suggests {need} for you. You have {have}.", { need: numberFormat(check.need), have: numberFormat(check.have) })}{check.reaches && <> {t("Enough for {rarity}.", { rarity: t(check.reaches) })}</>}</p>;
 }

@@ -126,10 +126,11 @@ test("the post is an embed like the app's table, in English, never pinging anyon
       "1. 🎯 Ana · 281.3K pts · ✅ Legendary",
       "2. ⏫ Di · 168.8K pts · ⏳ needs 19.6K",
       "3. Bo · 506.3K pts · ✅ Legendary",
-      "4. Ed · 112.5K pts · 🔒 Lv 82",
+      "4. Ed · 112.5K pts", // below summon level 100: just the points, no lock or level
     ].join("\n"),
   }]);
-  assert.equal(embed.footer, "✅ ready to ascend · ⏳ not enough yet · 🔒 summon level under 100 · ⏫ ascending this week · 🎯 in the Day 3 snipe");
+  assert.equal(embed.footer, "✅ ready to ascend · ⏳ not enough yet · ⏫ ascending this week · 🎯 in the Day 3 snipe");
+  assert.doesNotMatch(JSON.stringify(embed), /🔒|Lv \d/);
   assert.deepEqual(embed.button, { label: "Open the Spending Order", url: "https://tracker.example/spending-order" });
   // Up the day before: it says when the day starts, and that the order will update.
   const early = spendingPost(3, [line], "https://tracker.example", new Date("2026-11-26T00:00:00Z")).embed;
