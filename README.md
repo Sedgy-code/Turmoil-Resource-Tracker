@@ -30,6 +30,8 @@ The browser tab icon (`src/app/icon.png`), the iPhone home screen icon (`src/app
 
 The core palette is defined at the beginning of `src/app/globals.css`; clan-specific surfaces, controls, and responsive crest layouts are in `src/app/clan-theme.css`. Publishing design changes to the GitHub branch connected to Vercel triggers a new website deployment. Editing the downloaded Windows folder updates only the local copy.
 
+`public/discord/` holds the pictures used by the Sapphire posts in the Discord server: the #about-us banners in `about-us/` and the guide channel pictures in `guides/`. The posts link straight to these files, so renaming or deleting one removes that picture from Discord.
+
 ## Run locally
 
 On Windows with Node.js 22 or newer installed, extract the source ZIP and double-click `START-TURMOIL.bat` in the project folder. The launcher installs dependencies on the first run, starts the development demo, and opens the default browser. Keep its window open while using the app. It uses a separate local demo database and preserves existing environment files. See `START-HERE.txt` for the short instructions.
