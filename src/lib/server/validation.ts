@@ -194,6 +194,8 @@ export const hoardingRulesSchema = z.object({
 /** Leaders: switch the daily #spending-order post on or off. */
 export const spendSettingsSchema = z.object({ postEnabled: z.boolean().optional(), earlyDiscord: z.boolean().optional() }).strict()
   .refine((value) => value.postEnabled !== undefined || value.earlyDiscord !== undefined, "Nothing to change.");
+/** A leader posts a clan day's #spending-order post now (the day in their preview). */
+export const spendPostSchema = z.object({ day: z.number().int().min(1).max(5).optional() }).strict();
 /** A member asks to spend a line early (they can't make that day's snipe). */
 export const earlyAskSchema = z.object({
   day: z.number().int().min(1).max(5),

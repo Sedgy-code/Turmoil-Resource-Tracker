@@ -517,9 +517,9 @@ export interface SpendingPostEmbed {
   ask?: { label: string; customId: string };
 }
 export interface SpendingPostPreview {
-  /** The clan day the post is for: the next one due (tomorrow's, or today's), else the next clan day. */
+  /** The clan day the post is for: the next clan day whose post isn't up yet, else the first one that's up. */
   day: number | null;
-  /** It can go up now: posts go up the day before their clan day. */
+  /** A leader can post it now (any clan day of the war that hasn't ended; the job posts it the day before). */
   due: boolean;
   /** The forum post's title. */
   title: string;
