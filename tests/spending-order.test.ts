@@ -253,7 +253,7 @@ test("each clan day's post goes up the day before, updates when the day starts, 
   assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: DAY_1 }), { closed: 0, refreshed: null, opened: [1] });
   assert.deepEqual(calls.map((call) => [call.method, call.url]), [["POST", "https://discord.com/api/v10/channels/555/threads"]]);
   assert.equal(calls[0].body.name, "Day 1 – Skills · Tue 24 Nov");
-  assert.equal(calls[0].body.auto_archive_duration, 4320);
+  assert.equal(calls[0].body.auto_archive_duration, 10080); // leaders can post days ahead, so Discord's longest auto-archive
   assert.deepEqual(sent(0).allowed_mentions, { parse: [] });
   assert.equal(sent(0).flags, undefined); // embeds on
   assert.equal(sent(0).content, "Find your place below, and ask questions here.");
@@ -315,7 +315,69 @@ test("each clan day's post goes up the day before, updates when the day starts, 
   assert.equal((await db.query("SELECT 1 FROM spending_posts WHERE war_week = '2026-11-30'")).length, 0);
   calls.length = 0;
   const posted = await postSpendingNow(leader, { db, fetcher, now: monday });
-  assert.deepEqual([posted.day, posted.due, posted.posted], [1, true, true]);
+  // Day 1's post is up, and the preview moves on to Day 2, which a leader can post early too.
+  assert.deepEqual([posted.day, posted.due, posted.posted], [2, true, false]);
   assert.equal(calls[0].body.name, "Day 1 – Skills · Tue 1 Dec");
   assert.match(content(0), /Day 1 starts 00:00 UTC Tue 1 Dec\./);
+});
+
+test("leaders can post any clan day of the war early, so members get more notice", async () => {
+  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_BOT_TOKEN: "bot-token", DISCORD_SPENDING_CHANNEL_ID: "555" });
+  const leader = (await db.query("SELECT * FROM app_members WHERE username = 'Lead'")).map(memberFromRow)[0];
+  await updateSpendingSettings(leader, { postEnabled: true }, { db, now: new Date("2026-12-06T05:00:00Z") });
+  // Only this war's posts: earlier wars' are done with.
+  await db.query("DELETE FROM spending_posts WHERE war_week < '2026-12-07'");
+  // The war of Monday 7 December: clan days 1 (Tue 8th), 3 (Thu 10th) and 5 (Sat 12th).
+  await db.query("INSERT INTO clan_war_days (war_week, days) VALUES ('2026-12-07', '1,3,5')");
+  const calls: { url: string; method: string; body: Record<string, unknown> }[] = [];
+  let threads = 800;
+  const fetcher = (async (url: string, init: RequestInit) => {
+    calls.push({ url, method: String(init.method ?? "GET"), body: init.body ? JSON.parse(String(init.body)) : {} });
+    return new Response(JSON.stringify(url.endsWith("/threads") ? { id: String(++threads) } : {}), { status: 200 });
+  }) as unknown as typeof fetch;
+  const description = (index: number) => {
+    const body = calls[index].body as { message?: { embeds: { description: string }[] }; embeds?: { description: string }[] };
+    return (body.message ?? body).embeds![0].description;
+  };
+
+  // Battle day (Sunday): the job posts nothing until the day before Day 1, but any clan day can go up now.
+  const sunday = new Date("2026-12-06T05:00:00Z");
+  const before = await spendingPostPreview(leader, db, sunday);
+  assert.deepEqual([before.day, before.due, before.posted], [1, true, false]);
+
+  // Day 5's post goes up six days ahead, saying when it starts; the preview stays on Day 1, the next not up.
+  const day5 = await postSpendingNow(leader, { db, fetcher, now: sunday }, 5);
+  assert.deepEqual([day5.day, day5.due, day5.posted], [1, true, false]);
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [["POST", "https://discord.com/api/v10/channels/555/threads"]]);
+  assert.equal(calls[0].body.name, "Day 5 – Pets · Sat 12 Dec");
+  assert.equal(calls[0].body.auto_archive_duration, 10080);
+  assert.match(description(0), /Day 5 starts 00:00 UTC Sat 12 Dec\. The order updates when it starts\./);
+
+  // Without a day, Post now puts up the next one that isn't up: Day 1. Then the preview moves on to Day 3.
+  const day1 = await postSpendingNow(leader, { db, fetcher, now: sunday });
+  assert.deepEqual([day1.day, day1.due, day1.posted], [3, true, false]);
+  assert.equal(calls[1].body.name, "Day 1 – Skills · Tue 8 Dec");
+  assert.deepEqual((await getSpendingOrder(leader, db, sunday)).post?.openDays, [1, 5]);
+  // A post that's up isn't posted twice, and a day that isn't a clan day can't be posted.
+  await assert.rejects(postSpendingNow(leader, { db, fetcher, now: sunday }, 5), (error) => error instanceof ApiError && error.code === "SPENDING_POST_EXISTS");
+  await assert.rejects(postSpendingNow(leader, { db, fetcher, now: sunday }, 4), (error) => error instanceof ApiError && error.code === "NOT_A_CLAN_DAY");
+  assert.equal(calls.length, 2);
+
+  // The day before Day 1, the job finds Day 1 already up, so it opens nothing.
+  calls.length = 0;
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-07T00:05:00Z") }), { closed: 0, refreshed: null, opened: [] });
+  assert.equal(calls.length, 0);
+  // Day 2: Day 1's post closes and Day 3's goes up the day before, as usual.
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-09T00:05:00Z") }), { closed: 1, refreshed: null, opened: [3] });
+  // Day 5 starts: its early post gets the order as it stands now, and it closes when the day ends.
+  calls.length = 0;
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-12T00:05:00Z") }), { closed: 1, refreshed: 5, opened: [] });
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [
+    ["PATCH", "https://discord.com/api/v10/channels/803"],
+    ["PATCH", "https://discord.com/api/v10/channels/801/messages/801"],
+  ]);
+  assert.match(description(1), /Day 5 is on now\. Spend in this order\./);
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-13T00:05:00Z") }), { closed: 1, refreshed: null, opened: [] });
+  // No clan day left in this war: the order has moved on to the next war, with no clan days picked yet.
+  await assert.rejects(postSpendingNow(leader, { db, fetcher, now: new Date("2026-12-13T05:00:00Z") }), (error) => error instanceof ApiError && error.code === "NOT_A_CLAN_DAY");
 });

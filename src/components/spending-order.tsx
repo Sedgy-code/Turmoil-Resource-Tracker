@@ -360,20 +360,21 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     } catch (error) { notify(t(errorText(error)), true); } finally { setBusy(false); }
   }
   async function postNow() {
+    // The day in the preview: once it's up, the preview moves on to the next clan day, which can go up early too.
+    const day = preview?.day ?? undefined;
     setBusy(true);
     try {
-      const posted = await request<SpendingPostPreview>("/api/spending-order/post", { method: "POST", body: "{}" });
-      setPreview(posted);
+      setPreview(await request<SpendingPostPreview>("/api/spending-order/post", { method: "POST", body: JSON.stringify({ day }) }));
       // The new post joins the list of posts that are up.
       onChange(await request<SpendingOrderResponse>("/api/spending-order"));
-      notify(t("Day {day}’s post is up in #spending-order.", { day: posted.day ?? "" }));
+      notify(t("Day {day}’s post is up in #spending-order.", { day: day ?? "" }));
     } catch (error) { notify(t(errorText(error)), true); } finally { setBusy(false); }
   }
   return <section className="planning-panel spend-post" aria-labelledby="spend-post-title">
     <div className="spend-post-head">
       <div>
         <h2 id="spend-post-title"><Send size={16} />{t("Daily post in #spending-order")}</h2>
-        <p>{t("Each clan day’s post goes up the day before, so members can talk about it. It updates when the day starts (00:00 UTC) and closes when the day ends. Names only: nobody is pinged.")}</p>
+        <p>{t("Each clan day’s post goes up by itself the day before, so members can talk about it. To give them more notice, post any of this war’s clan days earlier. Each post updates when its day starts (00:00 UTC) and closes when the day ends. Names only: nobody is pinged.")}</p>
         {!post.configured && <p className="planning-notice">{t("The #spending-order channel isn’t connected yet.")}</p>}
       </div>
       <div className="planning-tabs spend-switch" role="group" aria-label={t("Daily post in #spending-order")}>
@@ -384,7 +385,7 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     <div className="planning-inline-actions spend-post-actions">
       <button type="button" className="planning-button planning-button-subtle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <EyeOff size={15} /> : <Eye size={15} />}{t(open ? "Hide preview" : "Show preview")}</button>
       {post.enabled && preview?.due && !preview.posted && <button type="button" className="planning-button" disabled={busy || !post.configured} onClick={() => void postNow()}>{busy ? <LoaderCircle size={15} className="spin" /> : <Send size={15} />}{t("Post Day {day} now", { day: preview.day ?? "" })}</button>}
-      {/* Every post that's up, and one button to update them all: on a clan day, today's post can be updated while tomorrow's is still to post. */}
+      {/* Every post that's up, and one button to update them all: posts for later clan days can be up while the next one is still to post. */}
       {post.openDays.map((day) => <span key={day} className="planning-chip"><Check size={13} />{t("Day {day}’s post is up.", { day })}</span>)}
       {post.openDays.length > 0 && <button type="button" className="planning-button planning-button-subtle" disabled={busy || !post.configured} onClick={() => void updateNow()}>{busy ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{t("Update the post")}</button>}
     </div>

@@ -136,7 +136,7 @@ export function buildOrders(context: Context, forDay?: number): SpendOrder[] {
   });
 }
 
-/** The war's clan days whose post is up and not closed yet (the day before a clan day, there can be two). */
+/** The war's clan days whose post is up and not closed yet (several, when leaders post days ahead). */
 async function openPostDays(connection: SqlConnection, week: string): Promise<number[]> {
   const rows = await connection.query("SELECT war_day FROM spending_posts WHERE war_week = $1 AND closed_at IS NULL AND thread_id <> '' ORDER BY war_day", [week]);
   return rows.map((row) => Number(row.war_day));
@@ -149,7 +149,7 @@ async function postedDays(connection: SqlConnection, week: string): Promise<Set<
 }
 
 /**
- * Clan days whose post can go up now: tomorrow's (posts go up the day before, so members can talk
+ * Clan days the job opens a post for: tomorrow's (posts go up the day before, so members can talk
  * about the order), and today's if it never went up. On Day 7, tomorrow is the next war's Day 1.
  */
 function dueDays(context: Context): number[] {
@@ -158,6 +158,15 @@ function dueDays(context: Context): number[] {
   const tomorrow = context.nextWar ? (context.warDay === 7 ? 1 : null) : context.warDay + 1;
   if (tomorrow !== null && tomorrow <= 5 && context.clanDays.includes(tomorrow)) days.push(tomorrow);
   return days.filter((day) => resourcesOnDay(day).length > 0);
+}
+
+/**
+ * Clan days a leader can post now: every clan day of the war the order is for that hasn't ended
+ * (today's, and any later one), so members can get more notice than the day before.
+ */
+function postableDays(context: Context): number[] {
+  const from = context.nextWar ? 1 : context.warDay;
+  return [...new Set(context.clanDays)].filter((day) => day >= from && day <= 5 && resourcesOnDay(day).length > 0).sort((a, b) => a - b);
 }
 
 /** Whether a clan day has started (it's today), rather than being tomorrow or later. */
@@ -204,9 +213,9 @@ export async function updateSpendingSettings(actor: Member, input: { postEnabled
 
 /* ---------------------------------------------------------------------------------------------
  * The #spending-order forum post: one per clan day, names only (nobody is pinged), English only
- * (the server's translation bot does the rest). Opened the day before, so members can talk about
- * the order; updated with the order as it stands when the day starts (00:00 UTC); and closed and
- * archived when the day ends.
+ * (the server's translation bot does the rest). Opened the day before (or earlier, when a leader
+ * posts it), so members can talk about the order; updated with the order as it stands when the day
+ * starts (00:00 UTC); and closed and archived when the day ends.
  * ------------------------------------------------------------------------------------------- */
 
 export const RESOURCE_EMOJI: Record<SpendResource, string> = { skills: "🎟️", pets: "🥚", mounts: "🐎" };
@@ -350,18 +359,16 @@ export function draftFor(context: Context, day: number): PostDraft {
 }
 
 /**
- * The post leaders see in the preview: the next one due that isn't up yet, else the one that's up,
- * else the next clan day's (not due yet).
+ * The post leaders see in the preview: the next clan day whose post isn't up yet (a leader can post
+ * it now, however far ahead), else the first one that's up.
  */
 async function previewFor(connection: SqlConnection, now: Date): Promise<{ draft: PostDraft | null; due: boolean; posted: boolean }> {
   const context = await loadContext(connection, now);
   const posted = await postedDays(connection, context.week);
-  const due = dueDays(context);
-  const from = context.nextWar ? 1 : context.warDay;
-  const day = due.find((item) => !posted.has(item)) ?? due[0]
-    ?? context.clanDays.find((item) => item >= from && resourcesOnDay(item).length > 0) ?? null;
+  const postable = postableDays(context);
+  const day = postable.find((item) => !posted.has(item)) ?? postable[0] ?? null;
   if (day === null) return { draft: null, due: false, posted: false };
-  return { draft: draftFor(context, day), due: due.includes(day), posted: posted.has(day) };
+  return { draft: draftFor(context, day), due: true, posted: posted.has(day) };
 }
 
 /** Leaders: the post as it would look right now, before anything goes to Discord. */
@@ -385,8 +392,8 @@ async function openPost(connection: SqlConnection, token: string, fetcher: typeo
     const response = await fetcher(`${DISCORD_API}/channels/${channel}/threads`, {
       method: "POST",
       headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
-      // Up to two days open, so Discord's own auto-archive is set past that (3 days); the job closes it when the day ends.
-      body: JSON.stringify({ name: draft.title, auto_archive_duration: 4320, message: discordMessage(draft) }),
+      // Leaders can post days ahead, so Discord's own auto-archive is set to its longest (7 days); the job closes it when the day ends.
+      body: JSON.stringify({ name: draft.title, auto_archive_duration: 10080, message: discordMessage(draft) }),
     });
     if (!response.ok) throw new ApiError(502, `Discord did not accept the post (${await discordReason(response)}).`, "SPENDING_POST_FAILED");
     const thread = (await response.json()) as { id?: unknown };
@@ -471,8 +478,12 @@ export async function syncSpendingPosts(dependencies: Dependencies = {}): Promis
   return { closed, refreshed, opened };
 }
 
-/** Leaders: open the post that's due now (tomorrow's, or today's) instead of waiting for the job. */
-export async function postSpendingNow(actor: Member, dependencies: Dependencies = {}): Promise<SpendingPostPreview> {
+/**
+ * Leaders: open a clan day's post now instead of waiting for the job: any clan day of the war that
+ * hasn't ended, so members get more notice. `day` is the one in the leader's preview; without it,
+ * the next one that isn't up yet.
+ */
+export async function postSpendingNow(actor: Member, dependencies: Dependencies = {}, day?: number): Promise<SpendingPostPreview> {
   const connection = dependencies.db ?? await database();
   const now = dependencies.now ?? new Date();
   await requireLeader(connection, actor.id);
@@ -480,11 +491,12 @@ export async function postSpendingNow(actor: Member, dependencies: Dependencies 
   if (!token || !channelId()) throw new ApiError(503, "The Discord post isn’t set up yet.", "SPENDING_POST_NOT_CONFIGURED");
   if (!(await spendingSettings(connection)).postEnabled) throw new ApiError(409, "Switch the Discord post on first.", "SPENDING_POST_OFF");
   const context = await loadContext(connection, now);
-  const due = dueDays(context);
-  if (!due.length) throw new ApiError(409, "There’s no clan day today or tomorrow, so there’s nothing to post yet.", "NOT_A_CLAN_DAY");
+  const postable = postableDays(context);
+  if (!postable.length) throw new ApiError(409, "There’s no clan day coming up to post for.", "NOT_A_CLAN_DAY");
+  if (day !== undefined && !postable.includes(day)) throw new ApiError(409, "That clan day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
   const posted = await postedDays(connection, context.week);
-  const day = due.find((item) => !posted.has(item));
-  if (day === undefined || !(await openPost(connection, token, dependencies.fetcher ?? fetch, now, draftFor(context, day), dayIsOn(context, day)))) {
+  const target = day ?? postable.find((item) => !posted.has(item));
+  if (target === undefined || posted.has(target) || !(await openPost(connection, token, dependencies.fetcher ?? fetch, now, draftFor(context, target), dayIsOn(context, target)))) {
     throw new ApiError(409, "That day’s post is already up.", "SPENDING_POST_EXISTS");
   }
   return spendingPostPreview(actor, connection, now);
