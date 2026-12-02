@@ -5,7 +5,10 @@ import type { Member } from "../src/lib/types";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
 import { ApiError } from "../src/lib/server/errors";
 import { memberFromRow } from "../src/lib/server/mappers";
+import { leaderTodo } from "../src/lib/server/leader";
+import { leadershipDue } from "../src/lib/server/reminders";
 import { getClanDays, setClanDays, warDayReport } from "../src/lib/server/war-days";
+import { getVotes, setVote } from "../src/lib/server/war-votes";
 import { saveWarResult } from "../src/lib/server/war-results";
 import { warWeekOf } from "../src/lib/war-calendar";
 
@@ -35,11 +38,40 @@ test("every member can see the clan days; only admins pick them", async () => {
   await withDatabase(async (db) => {
     const admin = await addMember(db, "leader", "ADMIN");
     const member = await addMember(db, "member");
-    assert.deepEqual(await getClanDays(member, WEEK, db), { week: WEEK, days: [] });
+    assert.deepEqual(await getClanDays(member, WEEK, db), { week: WEEK, days: [], saveWeek: false });
     await assert.rejects(setClanDays(member, { week: WEEK, days: [1] }, db), apiFailure("ADMIN_REQUIRED"));
-    assert.deepEqual(await setClanDays(admin, { week: WEEK, days: [3, 1, 3] }, db), { week: WEEK, days: [1, 3] });
+    assert.deepEqual(await setClanDays(admin, { week: WEEK, days: [3, 1, 3] }, db), { week: WEEK, days: [1, 3], saveWeek: false });
     assert.deepEqual((await getClanDays(member, WEEK, db)).days, [1, 3]);
     assert.deepEqual((await setClanDays(admin, { week: WEEK, days: [] }, db)).days, []);
+  });
+});
+
+test("a save week has no clan days, closes the vote, and counts as decided", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "leader", "ADMIN");
+    const member = await addMember(db, "member");
+    await setClanDays(admin, { week: WEEK, days: [1, 3] }, db);
+    // Leadership expects to lose: a save week clears the clan days, and only admins can pick it.
+    await assert.rejects(setClanDays(member, { week: WEEK, days: [], saveWeek: true }, db), apiFailure("ADMIN_REQUIRED"));
+    assert.deepEqual(await setClanDays(admin, { week: WEEK, days: [1, 3], saveWeek: true }, db), { week: WEEK, days: [], saveWeek: true });
+    assert.deepEqual(await getClanDays(member, WEEK, db), { week: WEEK, days: [], saveWeek: true });
+    // The war is decided: no "pick the clan days" job for leaders, and no reminder about it.
+    assert.equal((await leaderTodo(admin, db, DURING_WAR)).clanDays, null);
+    assert.deepEqual((await leadershipDue(db, DURING_WAR, ["clanDays"])).tasks, []);
+    // The daily report says so too.
+    assert.deepEqual([(await warDayReport(member, WEEK, db)).saveWeek, (await warDayReport(member, WEEK, db)).clanDays], [true, []]);
+
+    // Battle day: members vote for the next war's days until leadership decides; a save week closes the vote.
+    const sunday = new Date("2026-10-18T12:00:00Z");
+    assert.equal((await getVotes(member, db, sunday)).open, true);
+    await setClanDays(admin, { week: "2026-10-19", days: [], saveWeek: true }, db);
+    const votes = await getVotes(member, db, sunday);
+    assert.deepEqual([votes.open, votes.saveWeek, votes.picked], [false, true, []]);
+    await assert.rejects(setVote(member, [1, 3], db, sunday), apiFailure("VOTING_CLOSED"));
+    assert.equal((await leaderTodo(admin, db, sunday)).clanDays, null);
+
+    // Picking days ends the save week.
+    assert.deepEqual(await setClanDays(admin, { week: WEEK, days: [2] }, db), { week: WEEK, days: [2], saveWeek: false });
   });
 });
 

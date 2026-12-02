@@ -64,7 +64,8 @@ export function WarDaily({ members, meId, admin, notify }: { members: Member[]; 
         {weeks.map((item) => <option key={item} value={item}>{t("Week of {date}", { date: formatWeek(item) })}</option>)}
       </select>}
     </header>
-    {!report.clanDays.length && <p className="war-message">{t("No clan days picked for this war yet. Leadership can pick them on War → This Week.")}</p>}
+    {report.saveWeek ? <p className="war-message">{t("This war is a save week: nobody spends.")}</p>
+      : !report.clanDays.length && <p className="war-message">{t("No clan days picked for this war yet. Leadership can pick them on War → This Week.")}</p>}
     {admin && <div className="war-daily-days">{DAYS.map((day) => {
       const upload = report.uploads.find((item) => item.warDay === day);
       return <span className="war-daily-day" key={day}>

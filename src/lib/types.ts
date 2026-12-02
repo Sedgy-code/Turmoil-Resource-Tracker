@@ -240,6 +240,8 @@ export interface ClanDayVotes {
   open: boolean;
   /** The days leadership picked for that war (empty until picked). */
   picked: number[];
+  /** Leadership made that war a save week (nobody spends), which also closes the vote. */
+  saveWeek: boolean;
   /** Votes for Days 1–5 (index 0 = Day 1). */
   counts: number[];
   /** Members who voted for each pair of days, e.g. { "1,3": 8 }. */
@@ -262,7 +264,12 @@ export interface AscensionsResponse {
   ascending: { memberId: string; pillars: AscensionPillar[] }[];
 }
 /** The days leadership picked for the clan to spend in one war (Day 6 is always the battle). */
-export interface ClanDaysResponse { week: string; days: number[] }
+export interface ClanDaysResponse {
+  week: string;
+  days: number[];
+  /** A save week: leadership expects to lose this war, so nobody spends (there are no clan days). */
+  saveWeek: boolean;
+}
 export interface WarDayRow {
   member: Member | null;
   /** In-game name, for players not matched to a clan member. */
@@ -280,6 +287,8 @@ export interface WarDayReport {
   /** Wars with daily uploads, newest first. */
   weeks: string[];
   clanDays: number[];
+  /** That war is a save week: nobody spends. */
+  saveWeek: boolean;
   uploads: WarResult[];
   rows: WarDayRow[];
   offDayLimit: number;
@@ -449,11 +458,13 @@ export interface SpendingOrderResponse {
   /** Days 6 and 7: the war's spending is over, so the order is for the next war. */
   nextWar: boolean;
   clanDays: number[];
+  /** That war is a save week: nobody spends, so there's no order to follow. */
+  saveWeek: boolean;
   orders: SpendOrder[];
   /** Requests to spend early (before a snipe the member can't make) for this war. */
   early: EarlySpendRequest[];
-  /** Leaders only: the Discord forum post, and whether early spend requests show in Discord. */
-  post?: { enabled: boolean; configured: boolean; openDays: number[]; earlyDiscord: boolean };
+  /** Leaders only: the Discord forum post (in a save week, the one save week post), and whether early spend requests show in Discord. */
+  post?: { enabled: boolean; configured: boolean; openDays: number[]; savePostUp: boolean; earlyDiscord: boolean };
 }
 export type EarlySpendStatus = "pending" | "approved" | "declined" | "cancelled";
 /**
@@ -517,9 +528,11 @@ export interface SpendingPostEmbed {
   ask?: { label: string; customId: string };
 }
 export interface SpendingPostPreview {
-  /** The clan day the post is for: the next clan day whose post isn't up yet, else the first one that's up. */
+  /** The clan day the post is for: the next clan day whose post isn't up yet, else the first one that's up (null for the save week post). */
   day: number | null;
-  /** A leader can post it now (any clan day of the war that hasn't ended; the job posts it the day before). */
+  /** The war is a save week, so this is its one post (nobody spends) in place of the clan day posts. */
+  saveWeek: boolean;
+  /** A leader can post it now (any clan day of the war that hasn't ended, or the save week post; the job posts it the day before). */
   due: boolean;
   /** The forum post's title. */
   title: string;

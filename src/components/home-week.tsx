@@ -363,7 +363,7 @@ function HomeToday({ now, notify, memberId }: { now: Date; notify: (message: str
         <h2 id="home-today-title" className="home-kicker"><Swords size={19} />{t("Today")} · {t("Day {day} of 7", { day: war.day })}</h2>
         <span className="home-card-tail">
           {badge && BadgeIcon && <span className={`home-badge ${badge.tone}`}><BadgeIcon size={14} aria-hidden="true" />{badge.text}</span>}
-          {(badge?.tone === "on" || badge?.tone === "hold") && <TermHelp term={badge.tone === "on" ? "clanDay" : "hold"} />}
+          {badge && advice.term && <TermHelp term={advice.term} />}
           <FoldButton open={todayFold.open} onClick={todayFold.toggle} label={t("Today")} controls="home-today-body" />
         </span>
       </div>

@@ -355,6 +355,37 @@ test("time in the clan doesn't raise or lower the ranking: only each member's ow
   });
 });
 
+test("save weeks don't count for war points in the ranking or the monthly award", async () => {
+  const { contributionRanking } = await import("../src/lib/server/ranking");
+  const { computeAwards } = await import("../src/lib/server/awards");
+  const { setClanDays } = await import("../src/lib/server/war-days");
+  await withDatabase(async (db) => {
+    const now = new Date("2026-11-26T12:00:00Z");
+    const admin = await addMember(db, "leader", "ADMIN");
+    const saver = await addMember(db, "saver");
+    const spender = await addMember(db, "spender");
+    for (const member of [admin, saver, spender]) await db.query("UPDATE app_members SET discord_joined_at = '2026-05-01T00:00:00Z' WHERE id = $1", [member.id]);
+    const war = (week: string, rows: [Member, number][]) => saveWarResult(admin, { week, label: "", clanTotal: null, images: [],
+      rows: rows.map(([member, points]) => ({ gameName: member.username, memberId: member.id, points })) }, db);
+    await war("2026-11-02", [[saver, 1000], [spender, 900], [admin, 600]]);
+    await war("2026-11-09", [[saver, 1000], [spender, 900], [admin, 600]]);
+    // The war of 17 November was a save week: the saver held everything as asked; the spender didn't.
+    await war("2026-11-16", [[saver, 50], [spender, 5000], [admin, 40]]);
+    const before = await contributionRanking(admin, db, now);
+    assert.ok(before.rows.find((row) => row.member.id === spender.id)!.warPoints! > before.rows.find((row) => row.member.id === saver.id)!.warPoints!);
+    await setClanDays(admin, { week: "2026-11-16", days: [], saveWeek: true }, db);
+
+    const ranking = await contributionRanking(admin, db, now);
+    const row = (member: Member) => ranking.rows.find((item) => item.member.id === member.id)!;
+    assert.deepEqual([row(saver).warPoints, row(saver).warsCounted], [1000, 2]);
+    assert.deepEqual([row(spender).warPoints, row(spender).warsCounted], [900, 2]);
+    assert.ok(row(saver).parts.warPoints! > row(spender).parts.warPoints!);
+    // November's war points award: spending in the save week doesn't win it.
+    const award = (await computeAwards(db, "2026-11")).items.find((item) => item.award === "war")!;
+    assert.deepEqual([award.memberIds, award.value], [[saver.id], 2000]);
+  });
+});
+
 test("weekly updates only count the weeks the Clan Hub was keeping saves", async () => {
   const { contributionRanking } = await import("../src/lib/server/ranking");
   await withDatabase(async (db) => {

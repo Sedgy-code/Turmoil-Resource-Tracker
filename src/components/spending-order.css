@@ -15,6 +15,10 @@
 .spend-picker button[aria-pressed="true"] small { color: #f0d58a; }
 
 .spend-line { padding-bottom: 4px; }
+/* A save week: nobody spends, so a short notice stands in for the lines. */
+.spend-save { padding: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.spend-save h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 19px; font-family: var(--heading); color: #b9d3ee; }
+.spend-save p { margin: 0; color: var(--muted); line-height: 1.5; }
 .spend-line-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 16px 18px 6px; }
 .spend-line-head h2 { margin: 0; font-size: 19px; font-family: var(--heading); }
 .spend-line-head .spend-today { border-color: var(--gold); color: #ffe39a; }

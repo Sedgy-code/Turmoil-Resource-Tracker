@@ -111,7 +111,9 @@ export async function hoardingReport(actor: Member, db?: Database, now = new Dat
   // How much of their pile each member used in the last few wars: the war points they scored (from
   // the end-of-war results) against what their pile was worth when the war started. Scoring war
   // points is spending, so this holds even when a member earns more during the week than they use.
-  const warWeeks = (await connection.query("SELECT DISTINCT week_start::text AS week FROM war_results WHERE kind = 'war' ORDER BY week DESC LIMIT $1", [rules.wars]))
+  // Save weeks are left out: leadership asked nobody to spend, so not spending then is what was asked.
+  const warWeeks = (await connection.query(`SELECT DISTINCT week_start::text AS week FROM war_results WHERE kind = 'war'
+    AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE) ORDER BY week DESC LIMIT $1`, [rules.wars]))
     .map((row) => String(row.week).slice(0, 10));
   const scoredInWar = new Map<string, Map<string, number>>();
   for (const week of warWeeks) {

@@ -20,28 +20,53 @@ export function parseDays(text: string): number[] {
   return [...new Set(text.split(",").map(Number).filter((day) => SPENDING_DAYS.includes(day as 1)))].sort((a, b) => a - b);
 }
 
-/** The clan days leadership picked for one war (empty when not picked yet). */
+/** What leadership decided for one war: the clan days, or a save week (nobody spends, so no clan days). */
+export interface WarPlan { days: number[]; saveWeek: boolean }
+
+export async function warPlan(connection: SqlConnection, week: string): Promise<WarPlan> {
+  const rows = await connection.query("SELECT days, save_week FROM clan_war_days WHERE war_week = $1", [week]);
+  if (!rows.length) return { days: [], saveWeek: false };
+  const saveWeek = rows[0].save_week === true;
+  return { days: saveWeek ? [] : parseDays(String(rows[0].days)), saveWeek };
+}
+
+/** Leadership has decided the war: clan days picked, or a save week. */
+export function decided(plan: WarPlan): boolean {
+  return plan.saveWeek || plan.days.length > 0;
+}
+
+/** The clan days leadership picked for one war (empty when not picked yet, or in a save week). */
 export async function clanDays(connection: SqlConnection, week: string): Promise<number[]> {
-  const rows = await connection.query("SELECT days FROM clan_war_days WHERE war_week = $1", [week]);
-  return rows.length ? parseDays(String(rows[0].days)) : [];
+  return (await warPlan(connection, week)).days;
+}
+
+/** Every war leadership made a save week, by its Monday. */
+export async function saveWeeks(connection: SqlConnection): Promise<Set<string>> {
+  const rows = await connection.query("SELECT war_week::text AS week FROM clan_war_days WHERE save_week = TRUE");
+  return new Set(rows.map((row) => String(row.week).slice(0, 10)));
 }
 
 export async function getClanDays(actor: Member, week = warWeekOf(new Date()), db?: Database): Promise<ClanDaysResponse> {
   const connection = db ?? await database();
   await activeMember(connection, actor.id);
-  return { week, days: await clanDays(connection, week) };
+  return { week, ...await warPlan(connection, week) };
 }
 
-export async function setClanDays(actor: Member, input: { week: string; days: number[] }, db?: Database): Promise<ClanDaysResponse> {
+/**
+ * Admins: the war's clan days, or a save week (nobody spends). A save week has no clan days, and
+ * picking days ends it.
+ */
+export async function setClanDays(actor: Member, input: { week: string; days: number[]; saveWeek?: boolean }, db?: Database): Promise<ClanDaysResponse> {
   const connection = db ?? await database();
   return connection.transaction(async (tx) => {
     const admin = await activeMember(tx, actor.id);
     if (admin.role !== "ADMIN") throw new ApiError(403, "Only administrators can pick the clan days.", "ADMIN_REQUIRED");
-    const days = parseDays(input.days.join(","));
-    await tx.query(`INSERT INTO clan_war_days (war_week, days, updated_by, updated_at) VALUES ($1, $2, $3, NOW())
-      ON CONFLICT (war_week) DO UPDATE SET days = EXCLUDED.days, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
-    [input.week, days.join(","), admin.id]);
-    return { week: input.week, days };
+    const saveWeek = input.saveWeek === true;
+    const days = saveWeek ? [] : parseDays(input.days.join(","));
+    await tx.query(`INSERT INTO clan_war_days (war_week, days, save_week, updated_by, updated_at) VALUES ($1, $2, $3, $4, NOW())
+      ON CONFLICT (war_week) DO UPDATE SET days = EXCLUDED.days, save_week = EXCLUDED.save_week, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
+    [input.week, days.join(","), saveWeek, admin.id]);
+    return { week: input.week, days, saveWeek };
   });
 }
 
@@ -55,7 +80,7 @@ export function hasBlackMark(row: Pick<WarDayRow, "onClanDays" | "otherDays">, d
  * points on other spending days are "other days". Unmatched in-game names get their own rows.
  */
 export async function weekBreakdown(connection: SqlConnection, week: string) {
-  const days = await clanDays(connection, week);
+  const { days, saveWeek } = await warPlan(connection, week);
   const uploads = (await loadResults(connection, { kind: "warday", week }))
     .filter((upload) => upload.warDay !== null && upload.warDay >= 1 && upload.warDay <= 5)
     .sort((a, b) => (a.warDay ?? 0) - (b.warDay ?? 0));
@@ -77,7 +102,7 @@ export async function weekBreakdown(connection: SqlConnection, week: string) {
       });
     }
   }
-  return { week, clanDays: days, uploads, rows: [...rows.values()] };
+  return { week, clanDays: days, saveWeek, uploads, rows: [...rows.values()] };
 }
 
 export async function warDayReport(actor: Member, week?: string, db?: Database, now = new Date()): Promise<WarDayReport> {
@@ -105,5 +130,5 @@ export async function warDayReport(actor: Member, week?: string, db?: Database, 
       if (!listed.has(member.id)) rows.push({ member, name: member.username, days: SPENDING_DAYS.map(() => null), onClanDays: 0, otherDays: 0, blackMark: false });
     }
   }
-  return { week: breakdown.week, weeks, clanDays: breakdown.clanDays, uploads: breakdown.uploads, rows, offDayLimit: OFF_DAY_LIMIT };
+  return { week: breakdown.week, weeks, clanDays: breakdown.clanDays, saveWeek: breakdown.saveWeek, uploads: breakdown.uploads, rows, offDayLimit: OFF_DAY_LIMIT };
 }

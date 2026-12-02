@@ -125,6 +125,7 @@ export const INDIRECT_KEYS = [
   // Clan words explained by the "?" (src/components/first-visit.tsx TERMS)
   "Clan day", "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up.",
   "Hold", "Today isn’t a clan day. Keep your resources and spend them on the next clan day.",
+  "Save week", "A war leadership expects to lose, so the clan saves instead: no clan days, and nobody spends. Keep your resources for the next war, and still update them in the Clan Hub.",
   "Black mark", "Given in a war when more than 10% of your war points came on days that weren’t clan days.",
   "Snipe", "A set time when members spend together, all at once, to get ahead of another clan. Say Yes if you can be online then, or Maybe if you're not sure yet.",
   "Ascending", "Tick a pillar if you plan to ascend it this week, or push the new tiers at Ascension 3. You move up the Spending Order for that pillar, after the snipers. Check your place before you push.",
@@ -179,5 +180,5 @@ export const INDIRECT_KEYS = [
   // Early spend requests (src/lib/server/early-spend.ts, src/components/spending-order.tsx)
   "Waiting", "Approved", "Declined", "That isn’t a clan day for this line.", "That clan day is over.", "No snipe is planned for this line that day, so there’s nothing to spend early for.", "That snipe has already started.", "You’re not in this line.", "Only the top {top} in the line can ask. You’re #{place}.", "You need enough saved to ascend before you can ask.", "You’ve already asked to spend early for this line.", "Pick your time zone in #⏲️-pick-your-timezone on Discord first, then ask again.", "The snipe is at a reasonable time for you, so please say why you can’t make it.", "Write the time like 06:30 (UTC).", "Pick a time before the snipe.", "That time has already passed. Pick a later one, or leave it empty.", "That request can’t be found any more.", "Only the member who asked can cancel it.", "There’s nothing to cancel.", "Only leaders can approve or decline early spends.", "They cancelled this request.", "Pick a line and a clan day.",
   "Only leaders can change the spending order.", "The Discord post isn’t set up yet.",
-  "Switch the Discord post on first.", "There’s no clan day coming up to post for.", "That clan day has passed or isn’t picked any more.", "That day’s post is already up.", "There’s no post up to update.", "Choose a setting to update.",
+  "Switch the Discord post on first.", "There’s no clan day coming up to post for.", "That clan day has passed or isn’t picked any more.", "That day’s post is already up.", "The save week post is already up.", "There’s no post up to update.", "Choose a setting to update.",
 ];

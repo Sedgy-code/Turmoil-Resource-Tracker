@@ -33,9 +33,11 @@ export async function computeAwards(connection: SqlConnection, month: string): P
     if (result) items.push({ award, ...result });
   };
 
+  // Save weeks are left out: leadership asked nobody to spend, so spending anyway shouldn't win the award.
   const war = await connection.query(`SELECT point.member_id, SUM(point.points) AS points FROM war_result_points point
     JOIN war_results result ON result.id = point.result_id
-    WHERE result.kind = 'war' AND result.week_start >= $1::date AND result.week_start < $2::date AND point.member_id IS NOT NULL GROUP BY point.member_id`, [start, end]);
+    WHERE result.kind = 'war' AND result.week_start >= $1::date AND result.week_start < $2::date AND point.member_id IS NOT NULL
+      AND result.week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE) GROUP BY point.member_id`, [start, end]);
   add("war", new Map(war.map((row) => [String(row.member_id), Number(row.points)])));
 
   // Vials: the last upload of each week holds that week's donations.

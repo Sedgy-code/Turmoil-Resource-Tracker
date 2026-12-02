@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, Clock, Plus } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Clock, Plus, Shield } from "lucide-react";
 import { numberFormat } from "@/lib/resources";
 import { WAR_DAYS, countdown, nextWarWeek, utcDateTime, warDay, warStart, warWeekOf } from "@/lib/war-calendar";
 import { activityPoints, dayPoints, pillarCounts, rankPairs, twinDays, type DayPair } from "@/lib/clan-day-planner";
@@ -11,7 +11,7 @@ import { PILLAR_LABELS } from "@/lib/ascension";
 import { estimateWar, WAR_ACTIVITIES, warBoost } from "@/lib/war";
 import { useLanguage, useT, type Translate } from "@/lib/i18n";
 import type { AscensionPillar, AscensionsResponse, ClanDayVotes, ClanDaysResponse, DashboardResponse, WarRates, WarTech } from "@/lib/types";
-import { TermHelp } from "./first-visit";
+import { TermHelp, type Term } from "./first-visit";
 import { NextWarVote } from "./next-war-vote";
 import "./war-week.css";
 
@@ -36,58 +36,65 @@ export function useNow(intervalMs = 30_000) {
 
 const SPENDING_DAYS = [1, 2, 3, 4, 5];
 
-/** The clan days leadership picked for one war, and (for admins) a way to change them. */
+/** The clan days leadership picked for one war (or a save week), and (for admins) a way to change them. */
 export function useClanDays(week: string) {
-  const [state, setState] = useState<{ week: string; days: number[]; failed?: boolean } | null>(null);
+  const [state, setState] = useState<{ week: string; days: number[]; saveWeek: boolean; failed?: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/war-days?week=${week}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() as Promise<ClanDaysResponse> : Promise.reject())
-      .then((result) => { if (!cancelled) setState({ week, days: result.days }); })
+      .then((result) => { if (!cancelled) setState({ week, days: result.days, saveWeek: !!result.saveWeek }); })
       // Couldn't load: say so, rather than "Leadership hasn't picked the clan days yet".
-      .catch(() => { if (!cancelled) setState({ week, days: [], failed: true }); });
+      .catch(() => { if (!cancelled) setState({ week, days: [], saveWeek: false, failed: true }); });
     return () => { cancelled = true; };
   }, [week]);
   const loaded = state?.week === week;
   const days = loaded ? state!.days : [];
+  const saveWeek = loaded && !!state!.saveWeek;
   const failed = loaded && !!state!.failed;
-  async function save(next: number[]): Promise<boolean> {
-    setState({ week, days: next });
+  /** Saves the clan days; with `nextSaveWeek`, makes the war a save week instead (no clan days, nobody spends). */
+  async function save(next: number[], nextSaveWeek = false): Promise<boolean> {
+    const picked = nextSaveWeek ? [] : next;
+    setState({ week, days: picked, saveWeek: nextSaveWeek });
     setSaving(true);
     try {
-      const response = await fetch("/api/war-days", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ week, days: next }) });
+      const response = await fetch("/api/war-days", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ week, days: picked, saveWeek: nextSaveWeek }) });
       if (!response.ok) throw new Error();
-      setState({ week, days: ((await response.json()) as ClanDaysResponse).days });
+      const result = (await response.json()) as ClanDaysResponse;
+      setState({ week, days: result.days, saveWeek: !!result.saveWeek });
       return true;
     } catch {
-      setState({ week, days });
+      setState({ week, days, saveWeek });
       return false;
     } finally { setSaving(false); }
   }
-  return { days, loaded, failed, saving, save };
+  return { days, saveWeek, loaded, failed, saving, save };
 }
 
 export type TodayTone = "on" | "hold" | "battle" | "claim";
 
 /**
  * What the clan is doing today, in the same words on Home and on the War page: spend on a clan day,
- * hold on the other spending days, fight on Day 6, claim on Day 7. `clan` is this war's clan days
- * (on Day 7, the next war's). A hold day never shows the day's spending tip.
+ * hold on the other spending days (and all of a save week), fight on Day 6, claim on Day 7. `clan` is
+ * this war's clan days (on Day 7, the next war's). A hold day never shows the day's spending tip.
+ * `term` is the clan word a "?" next to the badge explains.
  */
-export function todayAdvice(day: number, clan: { days: number[]; loaded: boolean; failed: boolean }, t: Translate): { tone: TodayTone | null; badge: string; main: string; sub: string } {
-  if (day === 6) return { tone: "battle", badge: t("Battle"), main: t("Fight the other clans. Spending doesn't score today."), sub: "" };
+export function todayAdvice(day: number, clan: { days: number[]; saveWeek?: boolean; loaded: boolean; failed: boolean }, t: Translate): { tone: TodayTone | null; badge: string; main: string; sub: string; term: Term | null } {
+  if (day === 6) return { tone: "battle", badge: t("Battle"), main: t("Fight the other clans. Spending doesn't score today."), sub: "", term: null };
   if (day === 7) {
-    const sub = clan.days.length ? t("Next war’s clan days: {days}.", { days: clan.days.map((item) => t("Day {day}", { day: item })).join(", ") }) : "";
-    return { tone: "claim", badge: t("Claim rewards"), main: t("Claim your war rewards. You only have today."), sub };
+    const sub = clan.saveWeek ? t("The next war is a save week: nobody spends.")
+      : clan.days.length ? t("Next war’s clan days: {days}.", { days: clan.days.map((item) => t("Day {day}", { day: item })).join(", ") }) : "";
+    return { tone: "claim", badge: t("Claim rewards"), main: t("Claim your war rewards. You only have today."), sub, term: null };
   }
-  if (!clan.loaded) return { tone: null, badge: "", main: "…", sub: "" };
-  if (clan.failed) return { tone: null, badge: "", main: t("Couldn’t load the clan days. Check your connection, then open this page again."), sub: "" };
-  if (!clan.days.length) return { tone: null, badge: "", main: t("Leadership hasn’t picked the clan days yet. Check announcements before you spend."), sub: "" };
-  if (clan.days.includes(day)) return { tone: "on", badge: t("Clan day"), main: t("Today is a clan day: spend your resources."), sub: t(WAR_DAYS[day - 1].tip) };
+  if (!clan.loaded) return { tone: null, badge: "", main: "…", sub: "", term: null };
+  if (clan.failed) return { tone: null, badge: "", main: t("Couldn’t load the clan days. Check your connection, then open this page again."), sub: "", term: null };
+  if (clan.saveWeek) return { tone: "hold", badge: t("Save week"), main: t("Save week: don’t spend any resources this war."), sub: t("Keep them for the next war."), term: "saveWeek" };
+  if (!clan.days.length) return { tone: null, badge: "", main: t("Leadership hasn’t picked the clan days yet. Check announcements before you spend."), sub: "", term: null };
+  if (clan.days.includes(day)) return { tone: "on", badge: t("Clan day"), main: t("Today is a clan day: spend your resources."), sub: t(WAR_DAYS[day - 1].tip), term: "clanDay" };
   const next = clan.days.find((item) => item > day);
   const sub = next ? t("Next clan day: Day {day}.", { day: next }) : t("No more clan days this war.");
-  return { tone: "hold", badge: t("Hold"), main: t("Today is not a clan day: hold your resources."), sub };
+  return { tone: "hold", badge: t("Hold"), main: t("Today is not a clan day: hold your resources."), sub, term: "hold" };
 }
 
 /**
@@ -136,9 +143,13 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
   const voted = votes ? voteSummary(votes.counts, (day) => t("Day {day}", { day })) : "";
   // On Day 6 the picker above is still this war; the planner picks for the next one.
   const nextClan = useClanDays(nextWarWeek(now));
+  // Picking a day ends a save week (it has no clan days).
   async function toggle(day: number) {
     const next = clan.days.includes(day) ? clan.days.filter((item) => item !== day) : [...clan.days, day].sort((a, b) => a - b);
     if (!(await clan.save(next))) notify?.(t("Please try again."), true);
+  }
+  async function toggleSaveWeek() {
+    if (!(await clan.save([], !clan.saveWeek))) notify?.(t("Please try again."), true);
   }
   // Battle day: this war's days can no longer change; the planner below picks the next war's.
   const lockedToday = current.day === 6;
@@ -149,7 +160,7 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
       <div>
         <span className="war-week-kicker">{t("Today")}</span>
         <h2>{t("War Day {day} of 7", { day: current.day })}</h2>
-        <p className="war-week-verdict">{advice.main}{(advice.tone === "on" || advice.tone === "hold") && <TermHelp term={advice.tone === "on" ? "clanDay" : "hold"} />}</p>
+        <p className="war-week-verdict">{advice.main}{advice.term && <TermHelp term={advice.term} />}</p>
         {advice.sub && <p>{advice.sub}</p>}
       </div>
       <div className="war-week-timer"><Clock size={18} />{current.day < 7 ? t("Day {day} starts in {time}", { day: current.day + 1, time: countdown(current.nextDay, now) }) : t("Next war starts in {time}", { time: countdown(current.weekEnd, now) })}</div>
@@ -166,10 +177,18 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
             {planningNext && !!votes?.counts[day - 1] && <span className="war-clan-day-votes">{votes.counts[day - 1]}</span>}
           </button>
           : <span key={day} className={`war-clan-day${chosen ? " on" : ""}`}>{chosen && <Check size={14} />}{t("Day {day}", { day })}</span>;
-      })}</div>
-      {clan.loaded && <p>{clan.days.length ? t("Only spend on the clan days. Spending on other days earns a black mark.") : t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")}</p>}
-      {admin && <p className="war-week-note">{lockedToday ? t("This war’s clan days are locked on battle day. Pick the next war’s days below.") : t("Tap the days the clan will spend on. Members see them straight away.")}</p>}
-      {admin && voted && !votes?.picked.length && <p className="war-week-note war-clan-votes">🗳️ {t("Members’ votes for the next war: {votes}", { votes: voted })}</p>}
+      })}
+        {/* A save week: leadership expects to lose this war, so there are no clan days and nobody spends. */}
+        {admin && !lockedToday
+          ? <button className={`war-clan-day save${clan.saveWeek ? " on" : ""}`} aria-pressed={clan.saveWeek} disabled={!clan.loaded || clan.saving} onClick={() => void toggleSaveWeek()}>
+            <Shield size={14} />{t("Save week")}
+          </button>
+          : clan.saveWeek && <span className="war-clan-day save on"><Shield size={14} />{t("Save week")}</span>}
+      </div>
+      {clan.loaded && <p>{clan.saveWeek ? <>{t("Save week: nobody spends this war. Keep your resources for the next one.")}<TermHelp term="saveWeek" /></>
+        : clan.days.length ? t("Only spend on the clan days. Spending on other days earns a black mark.") : t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")}</p>}
+      {admin && <p className="war-week-note">{lockedToday ? t("This war’s clan days are locked on battle day. Pick the next war’s days below.") : t("Tap the days the clan will spend on, or Save week if the clan won’t spend this war. Members see it straight away.")}</p>}
+      {admin && voted && !votes?.picked.length && !votes?.saveWeek && <p className="war-week-note war-clan-votes">🗳️ {t("Members’ votes for the next war: {votes}", { votes: voted })}</p>}
     </section>
     {admin && current.day >= 6 && <ClanDayPlanner data={data} rates={rates} tech={tech} votes={votes} target={planningNext ? clan : nextClan} week={nextWarWeek(now)} starts={current.weekEnd} now={now} notify={notify} />}
     <p className="war-week-note">{t("Each war day starts at 00:00 UTC. Leadership may ask you to hold resources for a snipe, so check announcements before you spend.")}</p>
@@ -184,7 +203,8 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
             {state === "done" && <CheckCircle2 size={16} aria-label={t("Finished")} />}
             {state === "today" && <em>{t("Today")}</em>}
           </header>
-          {!planningNext && clan.days.length > 0 && entry.day <= 5 && (clan.days.includes(entry.day)
+          {/* In a save week every spending day is a hold day. */}
+          {!planningNext && (clan.days.length > 0 || clan.saveWeek) && entry.day <= 5 && (clan.days.includes(entry.day)
             ? <span className="war-day-badge clan">{t("Clan day")}</span>
             : <span className="war-day-badge hold">{t("Hold")}</span>)}
           <ul className="war-day-activities">{entry.activities.map((activity) => <li key={activity}>{t(activity)}</li>)}</ul>
@@ -243,6 +263,10 @@ function ClanDayPlanner({ data, rates, tech, votes, target, week, starts, now, n
     if (await target.save(pair.days)) notify?.(t("Clan days saved."));
     else notify?.(t("Please try again."), true);
   }
+  async function pickSaveWeek() {
+    if (await target.save([], true)) notify?.(t("The next war is a save week."));
+    else notify?.(t("Please try again."), true);
+  }
   return <section className="panel war-planner" aria-labelledby="war-planner-title">
     <h2 id="war-planner-title">🧮 {t("Pick the next war’s clan days")}</h2>
     <p className="war-planner-starts">{t("Next war starts {date}, in {time}.", { date: utcDateTime(starts.toISOString(), language), time: countdown(starts, now) })}</p>
@@ -273,6 +297,13 @@ function ClanDayPlanner({ data, rates, tech, votes, target, week, starts, now, n
         </small>
       </li>;
     })}</ol>
+    {/* Or no clan days at all: a save week, when the clan expects to lose. */}
+    <div className="war-planner-save">
+      <p className="war-week-note">{t("Expect to lose the next war? Make it a save week: no clan days, and nobody spends.")}</p>
+      <button className={`button ${target.saveWeek ? "primary" : "secondary"} small-button`} disabled={!target.loaded || target.saving || target.saveWeek} onClick={() => void pickSaveWeek()}>
+        {target.saveWeek ? <Check size={13} /> : <Shield size={13} />}{target.saveWeek ? t("Save week picked") : t("Make it a save week")}
+      </button>
+    </div>
     {twinDays().map(([a, b]) => <p key={`${a},${b}`} className="war-week-note">{t("Days {a} and {b} use the same resources, so pairs with either one score the same.", { a, b })}</p>)}
     <p className="war-week-note">{t("Each day on its own: {days}", { days: dayPoints(points).map((value, index) => `${day(index + 1)} ${compact(value)}`).join(" · ") })}</p>
     <p className="war-week-note">{t("Counts hammers, skills, mounts and pets from saved resources. Forge, tech and dungeon points aren’t tracked.")}</p>

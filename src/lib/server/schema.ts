@@ -210,6 +210,8 @@ CREATE TABLE IF NOT EXISTS clan_war_days (
   updated_by TEXT REFERENCES app_members(id),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- A save week: leadership expects to lose that war, so nobody spends and there are no clan days.
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS save_week BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS hoarding_rules (
   id TEXT PRIMARY KEY,
   large_multiple NUMERIC NOT NULL CHECK (large_multiple >= 1 AND large_multiple <= 20),
@@ -350,6 +352,14 @@ CREATE TABLE IF NOT EXISTS spending_posts (
 );
 -- When the post got the order as it stood at the start of its day (set straight away for a post opened on the day).
 ALTER TABLE spending_posts ADD COLUMN IF NOT EXISTS refreshed_at TIMESTAMPTZ;
+-- A save week's #spending-order post (in place of the clan day posts): one per war, up from the day before Day 1 until Day 5 ends.
+CREATE TABLE IF NOT EXISTS save_week_posts (
+  war_week DATE PRIMARY KEY CHECK (EXTRACT(ISODOW FROM war_week) = 1),
+  channel_id TEXT NOT NULL DEFAULT '',
+  thread_id TEXT NOT NULL DEFAULT '',
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  closed_at TIMESTAMPTZ
+);
 -- Early spend requests: a member who can't make a clan day's snipe asks to spend that line early, and a leader decides.
 -- One per member, day and line (asking again after a decline or cancel reuses it). The notice is the bot's message in that day's post.
 CREATE TABLE IF NOT EXISTS early_spends (

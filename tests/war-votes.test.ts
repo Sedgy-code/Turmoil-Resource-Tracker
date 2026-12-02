@@ -36,10 +36,13 @@ test("the vote is always for the war after the current one", () => {
   assert.equal(nextWarWeek(SUNDAY), "2026-10-19");
   assert.equal(nextWarWeek(MONDAY), "2026-10-19");
   assert.equal(nextWarWeek(TUESDAY), "2026-10-26");
-  assert.equal(votingOpen(THURSDAY, []), false);
-  assert.equal(votingOpen(SUNDAY, []), true);
-  assert.equal(votingOpen(MONDAY, []), true);
-  assert.equal(votingOpen(MONDAY, [1, 3]), false);
+  const none = { days: [], saveWeek: false };
+  assert.equal(votingOpen(THURSDAY, none), false);
+  assert.equal(votingOpen(SUNDAY, none), true);
+  assert.equal(votingOpen(MONDAY, none), true);
+  assert.equal(votingOpen(MONDAY, { days: [1, 3], saveWeek: false }), false);
+  // A save week decides the war too, so the vote closes.
+  assert.equal(votingOpen(MONDAY, { days: [], saveWeek: true }), false);
 });
 
 test("members vote on Days 6 and 7 until leadership picks the days", async () => {
