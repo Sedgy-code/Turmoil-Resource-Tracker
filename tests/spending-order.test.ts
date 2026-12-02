@@ -419,7 +419,7 @@ test("a save week gets one post in place of the clan day posts", async () => {
   assert.deepEqual([preview.saveWeek, preview.day, preview.due, preview.posted], [true, null, true, false]);
   assert.equal(preview.title, "Save week – don't spend this war · Tue 15 Dec");
   assert.equal(preview.embed?.title, "🛡️ Save week – don't spend this war");
-  assert.equal(preview.embed?.description, "We don't expect to win this war, so leadership has made it a save week. Don't spend any resources: keep them for the next war. Please still update your resources in the Clan Hub as usual.");
+  assert.equal(preview.embed?.description, "We don't expect to win this war, so leadership has made it a save week. Forge upgrades, using Hammers and Tech upgrades are still fine, but don't spend anything else: keep it for the next war. Please still update your resources in the Clan Hub as usual.");
 
   // The job puts it up the day before the war: no footer, no fields, pinging nobody.
   calls.length = 0;

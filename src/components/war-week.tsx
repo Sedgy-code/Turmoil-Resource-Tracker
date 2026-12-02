@@ -89,7 +89,7 @@ export function todayAdvice(day: number, clan: { days: number[]; saveWeek?: bool
   }
   if (!clan.loaded) return { tone: null, badge: "", main: "…", sub: "", term: null };
   if (clan.failed) return { tone: null, badge: "", main: t("Couldn’t load the clan days. Check your connection, then open this page again."), sub: "", term: null };
-  if (clan.saveWeek) return { tone: "hold", badge: t("Save week"), main: t("Save week: don’t spend any resources this war."), sub: t("Keep them for the next war."), term: "saveWeek" };
+  if (clan.saveWeek) return { tone: "hold", badge: t("Save week"), main: t("Save week: don’t spend resources this war."), sub: t("Forge upgrades, Hammers and Tech upgrades are still fine. Keep the rest for the next war."), term: "saveWeek" };
   if (!clan.days.length) return { tone: null, badge: "", main: t("Leadership hasn’t picked the clan days yet. Check announcements before you spend."), sub: "", term: null };
   if (clan.days.includes(day)) return { tone: "on", badge: t("Clan day"), main: t("Today is a clan day: spend your resources."), sub: t(WAR_DAYS[day - 1].tip), term: "clanDay" };
   const next = clan.days.find((item) => item > day);
@@ -185,7 +185,7 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
           </button>
           : clan.saveWeek && <span className="war-clan-day save on"><Shield size={14} />{t("Save week")}</span>}
       </div>
-      {clan.loaded && <p>{clan.saveWeek ? <>{t("Save week: nobody spends this war. Keep your resources for the next one.")}<TermHelp term="saveWeek" /></>
+      {clan.loaded && <p>{clan.saveWeek ? <>{t("Save week: nobody spends this war, except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next one.")}<TermHelp term="saveWeek" /></>
         : clan.days.length ? t("Only spend on the clan days. Spending on other days earns a black mark.") : t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")}</p>}
       {admin && <p className="war-week-note">{lockedToday ? t("This war’s clan days are locked on battle day. Pick the next war’s days below.") : t("Tap the days the clan will spend on, or Save week if the clan won’t spend this war. Members see it straight away.")}</p>}
       {admin && voted && !votes?.picked.length && !votes?.saveWeek && <p className="war-week-note war-clan-votes">🗳️ {t("Members’ votes for the next war: {votes}", { votes: voted })}</p>}
