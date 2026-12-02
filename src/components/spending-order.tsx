@@ -449,12 +449,12 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
   const tone = order.nextWar ? (order.warDay === 6 ? "battle" : "claim") : order.saveWeek ? "hold" : !order.clanDays.length ? null : clanToday ? "on" : "hold";
   const main = order.nextWar
     ? order.saveWeek ? t("This war’s spending is over. The next war is a save week: nobody spends.") : t("This war’s spending is over. Here’s the order for the next war.")
-    : order.saveWeek ? t("Save week: don’t spend any resources this war.")
+    : order.saveWeek ? t("Save week: don’t spend resources this war.")
       : !order.clanDays.length ? t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")
         : clanToday ? t("Day {day} is a clan day. Spend in this order.", { day: order.warDay })
           : t("Today is not a clan day: hold your resources.");
   const sub = order.saveWeek
-    ? order.nextWar ? "" : t("Keep them for the next war.")
+    ? order.nextWar ? "" : t("Forge upgrades, Hammers and Tech upgrades are still fine. Keep the rest for the next war.")
     : order.nextWar
       ? order.clanDays.length ? t("Next war’s clan days: {days}.", { days: order.clanDays.map((day) => t("Day {day}", { day })).join(", ") }) : ""
       : order.clanDays.length && !clanToday ? next ? t("Next clan day: Day {day}.", { day: next }) : t("No more clan days this war.") : "";
@@ -471,7 +471,7 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
 
     {order.saveWeek ? <section className="planning-panel spend-save" aria-labelledby="spend-save-title">
       <h2 id="spend-save-title"><Shield size={18} aria-hidden="true" />{t("Save week")}</h2>
-      <p>{t("Nobody spends this war, so there’s no spending order. Keep your resources for the next war, and still update them in the Clan Hub.")}</p>
+      <p>{t("Nobody spends this war, so there’s no spending order. Forge upgrades, Hammers and Tech upgrades are still fine: keep everything else for the next war, and still update your resources in the Clan Hub.")}</p>
       <Link className="home-link" href="/resources">{t("Update my resources")}</Link>
     </section> : <>
     <div className="spend-picker" role="group" aria-label={t("Pick a line")}>

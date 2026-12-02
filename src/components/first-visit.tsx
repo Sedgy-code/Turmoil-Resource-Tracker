@@ -25,7 +25,7 @@ function writeFlag(key: string) {
 export const TERMS = {
   clanDay: { word: "Clan day", text: "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up." },
   hold: { word: "Hold", text: "Today isn’t a clan day. Keep your resources and spend them on the next clan day." },
-  saveWeek: { word: "Save week", text: "A war leadership expects to lose, so the clan saves instead: no clan days, and nobody spends. Keep your resources for the next war, and still update them in the Clan Hub." },
+  saveWeek: { word: "Save week", text: "A war leadership expects to lose, so the clan saves instead: no clan days, and nobody spends except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next war, and still update your resources in the Clan Hub." },
   blackMark: { word: "Black mark", text: "Given in a war when more than 10% of your war points came on days that weren’t clan days." },
   snipe: { word: "Snipe", text: "A set time when members spend together, all at once, to get ahead of another clan. Say Yes if you can be online then, or Maybe if you're not sure yet." },
   ascending: { word: "Ascending", text: "Tick a pillar if you plan to ascend it this week, or push the new tiers at Ascension 3. You move up the Spending Order for that pillar, after the snipers. Check your place before you push." },

@@ -397,7 +397,7 @@ export function saveWeekPost(hub: string): { content: string; embed: SpendingPos
       author: { name: "Turmoil Clan Hub", iconUrl: `${hub}/app-icons/icon-192.png`, url: link },
       title: "🛡️ Save week – don't spend this war",
       url: link,
-      description: "We don't expect to win this war, so leadership has made it a save week. Don't spend any resources: keep them for the next war. Please still update your resources in the Clan Hub as usual.",
+      description: "We don't expect to win this war, so leadership has made it a save week. Forge upgrades, using Hammers and Tech upgrades are still fine, but don't spend anything else: keep it for the next war. Please still update your resources in the Clan Hub as usual.",
       fields: [],
       footer: "",
       button: { label: "Update your resources", url: `${hub}/resources` },
