@@ -8,21 +8,39 @@ click something (for example the pull request to merge).
 
 ## How to work (Superpowers skills)
 
-Use the Superpowers skills for every change, in this order:
+Use **all** the Superpowers skills, whenever they fit. Before starting any
+task, check which skill applies (`using-superpowers`). The usual path for a
+change:
 
 1. **New features or changes to behaviour** — `brainstorming` first. Ask what
    he wants and why, one question at a time, and get the design approved
-   before writing code. Small, fully specified fixes can skip straight to step 3.
+   before writing code. Small, fully specified fixes can skip to step 4.
 2. **Plan** — `writing-plans` for anything with more than a couple of steps.
-3. **Build** — `test-driven-development`: write a failing test in `tests/`,
-   then the code that makes it pass.
-4. **Something broken** — `systematic-debugging`: find the real cause before
+3. **Separate workspace** — `using-git-worktrees`: build on a
+   `claude/<short-name>` branch, never on `main`.
+4. **Build** — for a plan with several tasks, `subagent-driven-development`
+   (a fresh helper builds each task and another checks it); otherwise
+   `executing-plans` (work through the plan task by task). Either way,
+   `test-driven-development`: write a failing test in `tests/` first, then
+   the code that makes it pass.
+5. **Several independent jobs at once** (e.g. separate bugs) —
+   `dispatching-parallel-agents`.
+6. **Something broken** — `systematic-debugging`: find the real cause before
    changing anything.
-5. **Before saying it's done** — `verification-before-completion`: run the
-   checks below and look at the result on a phone-sized screen.
-6. **Review** — `requesting-code-review` before opening the pull request.
-7. **Finish** — work on a `claude/<short-name>` branch and open a pull request
-   for him to approve. Never push straight to `main` (it deploys to Vercel).
+7. **Before saying it's done** — `verification-before-completion`: run the
+   Checks below and look at the result on a phone-sized screen.
+8. **Review** — `requesting-code-review` before opening the pull request.
+   When feedback comes back (from a reviewer, GitHub or the owner),
+   `receiving-code-review`: check each point is right before acting on it.
+9. **Finish** — `finishing-a-development-branch`, always choosing: push the
+   branch and open a pull request for him to approve. Never merge it yourself
+   or push to `main` (it deploys to Vercel).
+
+Also:
+- `writing-skills` — when he asks for a new skill for this project, or to
+  change one.
+- `diagnosing-superpowers` — when a session went wrong (slow, repeated work,
+  plan ignored) and he wants to know why.
 
 ## Checks (the same ones GitHub runs)
 
