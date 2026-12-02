@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Hand, LoaderCircle, Moon, RefreshCw, Send, Star, Target, X } from "lucide-react";
+import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Hand, LoaderCircle, Moon, RefreshCw, Send, Shield, Star, Target, X } from "lucide-react";
 import { errorText } from "@/lib/error-text";
 import { useLanguage } from "@/lib/i18n";
 import { numberFormat } from "@/lib/resources";
@@ -177,7 +177,7 @@ function EmbedPreview({ content, embed }: { content: string; embed: SpendingPost
         {field.name !== "\u200b" && <strong>{field.name}</strong>}
         <p className="spend-embed-text"><DiscordText text={field.value} /></p>
       </div>)}
-      <small className="spend-embed-footer">{embed.footer}</small>
+      {embed.footer && <small className="spend-embed-footer">{embed.footer}</small>}
     </div>
     <span className="spend-embed-buttons">
       <span className="spend-embed-button">{embed.button.label}<ExternalLink size={13} aria-hidden="true" /></span>
@@ -362,13 +362,15 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
   }
   async function postNow() {
     // The day in the preview: once it's up, the preview moves on to the next clan day, which can go up early too.
-    const day = preview?.day ?? undefined;
+    // A save week has no days, just its one post.
+    const saveWeek = !!preview?.saveWeek;
+    const day = saveWeek ? undefined : preview?.day ?? undefined;
     setBusy(true);
     try {
       setPreview(await request<SpendingPostPreview>("/api/spending-order/post", { method: "POST", body: JSON.stringify({ day }) }));
       // The new post joins the list of posts that are up.
       onChange(await request<SpendingOrderResponse>("/api/spending-order"));
-      notify(t("Day {day}’s post is up in #spending-order.", { day: day ?? "" }));
+      notify(saveWeek ? t("The save week post is up in #spending-order.") : t("Day {day}’s post is up in #spending-order.", { day: day ?? "" }));
     } catch (error) { notify(t(errorText(error)), true); } finally { setBusy(false); }
   }
   return <section className="planning-panel spend-post" aria-labelledby="spend-post-title">
@@ -376,6 +378,7 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
       <div>
         <h2 id="spend-post-title"><Send size={16} />{t("Daily post in #spending-order")}</h2>
         <p>{t("Each clan day’s post goes up by itself the day before, so members can talk about it. To give them more notice, post any of this war’s clan days earlier. Each post updates when its day starts (00:00 UTC) and closes when the day ends. Names only: nobody is pinged.")}</p>
+        {order.saveWeek && <p>{t("This war is a save week, so there’s one post saying nobody spends, in place of the clan day posts. It goes up by itself the day before the war and closes when Day 5 ends.")}</p>}
         {!post.configured && <p className="planning-notice">{t("The #spending-order channel isn’t connected yet.")}</p>}
       </div>
       <div className="planning-tabs spend-switch" role="group" aria-label={t("Daily post in #spending-order")}>
@@ -385,7 +388,8 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     </div>
     <div className="planning-inline-actions spend-post-actions">
       <button type="button" className="planning-button planning-button-subtle" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <EyeOff size={15} /> : <Eye size={15} />}{t(open ? "Hide preview" : "Show preview")}</button>
-      {post.enabled && preview?.due && !preview.posted && <button type="button" className="planning-button" disabled={busy || !post.configured} onClick={() => void postNow()}>{busy ? <LoaderCircle size={15} className="spin" /> : <Send size={15} />}{t("Post Day {day} now", { day: preview.day ?? "" })}</button>}
+      {post.enabled && preview?.due && !preview.posted && <button type="button" className="planning-button" disabled={busy || !post.configured} onClick={() => void postNow()}>{busy ? <LoaderCircle size={15} className="spin" /> : <Send size={15} />}{preview.saveWeek ? t("Post the save week notice now") : t("Post Day {day} now", { day: preview.day ?? "" })}</button>}
+      {post.savePostUp && <span className="planning-chip"><Check size={13} />{t("The save week post is up.")}</span>}
       {/* Every post that's up, and one button to update them all: posts for later clan days can be up while the next one is still to post. */}
       {post.openDays.map((day) => <span key={day} className="planning-chip"><Check size={13} />{t("Day {day}’s post is up.", { day })}</span>)}
       {post.openDays.length > 0 && <button type="button" className="planning-button planning-button-subtle" disabled={busy || !post.configured} onClick={() => void updateNow()}>{busy ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{t("Update the post")}</button>}
@@ -401,10 +405,10 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
       </div>
     </div>
     {open && (preview
-      ? preview.day === null
+      ? preview.day === null && !preview.saveWeek
         ? <p className="spend-post-empty">{t("No clan day to post for yet.")}</p>
         : <figure className="spend-post-preview">
-          <figcaption>{t("Preview for Day {day}", { day: preview.day })}</figcaption>
+          <figcaption>{preview.saveWeek ? t("Preview of the save week post") : t("Preview for Day {day}", { day: preview.day ?? "" })}</figcaption>
           <strong>{preview.title}</strong>
           {preview.embed ? <EmbedPreview content={preview.content} embed={preview.embed} /> : <pre><DiscordText text={preview.content} /></pre>}
         </figure>
@@ -439,29 +443,37 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
     try { window.localStorage.setItem(PICKED_KEY, next); } catch { /* private mode: this visit only */ }
   }
 
-  // The banner: the same words as the War page.
+  // The banner: the same words as the War page. A save week has no order to follow: nobody spends.
   const clanToday = !order.nextWar && order.clanDays.includes(order.warDay);
   const next = order.clanDays.find((day) => day > order.warDay);
-  const tone = order.nextWar ? (order.warDay === 6 ? "battle" : "claim") : !order.clanDays.length ? null : clanToday ? "on" : "hold";
+  const tone = order.nextWar ? (order.warDay === 6 ? "battle" : "claim") : order.saveWeek ? "hold" : !order.clanDays.length ? null : clanToday ? "on" : "hold";
   const main = order.nextWar
-    ? t("This war’s spending is over. Here’s the order for the next war.")
-    : !order.clanDays.length ? t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")
-      : clanToday ? t("Day {day} is a clan day. Spend in this order.", { day: order.warDay })
-        : t("Today is not a clan day: hold your resources.");
-  const sub = order.nextWar
-    ? order.clanDays.length ? t("Next war’s clan days: {days}.", { days: order.clanDays.map((day) => t("Day {day}", { day })).join(", ") }) : ""
-    : order.clanDays.length && !clanToday ? next ? t("Next clan day: Day {day}.", { day: next }) : t("No more clan days this war.") : "";
-  const BannerIcon = tone === "on" ? Star : tone === "hold" ? Hand : null;
+    ? order.saveWeek ? t("This war’s spending is over. The next war is a save week: nobody spends.") : t("This war’s spending is over. Here’s the order for the next war.")
+    : order.saveWeek ? t("Save week: don’t spend any resources this war.")
+      : !order.clanDays.length ? t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")
+        : clanToday ? t("Day {day} is a clan day. Spend in this order.", { day: order.warDay })
+          : t("Today is not a clan day: hold your resources.");
+  const sub = order.saveWeek
+    ? order.nextWar ? "" : t("Keep them for the next war.")
+    : order.nextWar
+      ? order.clanDays.length ? t("Next war’s clan days: {days}.", { days: order.clanDays.map((day) => t("Day {day}", { day })).join(", ") }) : ""
+      : order.clanDays.length && !clanToday ? next ? t("Next clan day: Day {day}.", { day: next }) : t("No more clan days this war.") : "";
+  const BannerIcon = order.saveWeek ? Shield : tone === "on" ? Star : tone === "hold" ? Hand : null;
 
   return <div className="war-week spend-page">
     <section className={`panel war-week-now spend-banner${tone ? ` tone-${tone}` : ""}`}>
       <div>
         <span className="war-week-kicker">{BannerIcon && <BannerIcon size={13} aria-hidden="true" />}{t("Today")} · {t("Day {day} of 7", { day: order.warDay })}</span>
-        <p className="war-week-verdict">{main}<TermHelp term="spendingOrder" /></p>
+        <p className="war-week-verdict">{main}<TermHelp term={order.saveWeek ? "saveWeek" : "spendingOrder"} /></p>
         {sub && <p>{sub}</p>}
       </div>
     </section>
 
+    {order.saveWeek ? <section className="planning-panel spend-save" aria-labelledby="spend-save-title">
+      <h2 id="spend-save-title"><Shield size={18} aria-hidden="true" />{t("Save week")}</h2>
+      <p>{t("Nobody spends this war, so there’s no spending order. Keep your resources for the next war, and still update them in the Clan Hub.")}</p>
+      <Link className="home-link" href="/resources">{t("Update my resources")}</Link>
+    </section> : <>
     <div className="spend-picker" role="group" aria-label={t("Pick a line")}>
       {order.orders.map((item) => {
         const Picture = PILLAR_ICONS[SPEND_INFO[item.resource].pillar];
@@ -490,6 +502,7 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
         {t("Ascend? uses the official Forge Master Discord ascension guide (first ascension), with your own discount and extra chance from My Resources. Pillars unlock at summon level {level}.", { level: ASCEND_LEVEL })}
       </p>
     </section>
+    </>}
 
     {admin && order.post && <PostPanel order={order} notify={notify} onChange={setOrder} />}
   </div>;

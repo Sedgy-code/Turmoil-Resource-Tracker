@@ -201,5 +201,9 @@ test("good savers: a typical pile used in wars counts, even when they earn more 
     // More points than the whole pile (they earned during the war) shows as 100%.
     await db.query("UPDATE war_result_points SET points = 9000 WHERE member_id = $1", [steady.id]);
     assert.equal((await hoardingReport(admin, db)).rows.find(({ member }) => member.id === steady.id)!.warUsePercent, 100);
+    // A save week: leadership asked nobody to spend, so that war doesn't count against anyone.
+    await db.query("INSERT INTO clan_war_days (war_week, days, save_week) VALUES ($1, '', TRUE)", [warWeek]);
+    const saved = (await hoardingReport(admin, db)).rows.find(({ member }) => member.id === idle.id)!;
+    assert.deepEqual([saved.reasons.includes("noWarSpending"), saved.warUsePercent], [false, null]);
   });
 });

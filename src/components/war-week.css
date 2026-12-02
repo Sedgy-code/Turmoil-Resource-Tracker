@@ -59,6 +59,11 @@ button.war-clan-day { cursor: pointer; }
 button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var(--gold); color: #f8d67d; }
 .war-clan-day.on, button.war-clan-day.on:hover { border-color: var(--gold); background: var(--gold); color: #1a1406; }
 .war-clan-day:disabled { opacity: 0.6; cursor: default; }
+/* Save week sits after the days, set apart, in steel blue rather than gold. */
+.war-clan-day.save { margin-inline-start: 6px; }
+.war-clan-day.save.on, button.war-clan-day.save.on:hover { border-color: #8fb3d9; background: #8fb3d9; color: #0d1620; }
+.war-planner-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; }
+.war-planner-save p { margin: 0; flex: 1 1 220px; }
 .war-day-badge { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
 .war-day-badge.clan { color: #1a1406; background: var(--gold); }
 .war-day-badge.hold { color: var(--muted); border: 1px solid var(--border); }

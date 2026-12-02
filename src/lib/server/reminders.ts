@@ -4,7 +4,7 @@ import { appUrl } from "./config";
 import { database, type Database } from "./db";
 import { webhookLook } from "./discord-branding";
 import { ApiError } from "./errors";
-import { clanDays } from "./war-days";
+import { decided, warPlan } from "./war-days";
 import { voteCounts } from "./war-votes";
 import { snipeRecognition } from "./war-results";
 
@@ -154,7 +154,8 @@ export async function leadershipDue(db: Database, now = new Date(), tasks: reado
   for (const task of LEADERSHIP_TASKS.filter((item) => tasks.includes(item))) {
     if (task === "clanDays") {
       const week = warWeekOf(due.nextWar ? new Date(now.getTime() + DAY) : now);
-      if (!(await clanDays(db, week)).length) {
+      // A save week counts as decided: there are no clan days to pick.
+      if (!decided(await warPlan(db, week))) {
         due.tasks.push(task);
         due.votes = (await voteCounts(db, week)).counts;
       }

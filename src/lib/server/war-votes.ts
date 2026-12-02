@@ -3,16 +3,16 @@ import type { ClanDayVotes, Member } from "../types";
 import { database, type Database, type SqlConnection } from "./db";
 import { ApiError } from "./errors";
 import { awardWeeklyDew } from "./planning";
-import { clanDays, parseDays, SPENDING_DAYS } from "./war-days";
+import { decided, parseDays, SPENDING_DAYS, warPlan, type WarPlan } from "./war-days";
 
 export { nextWarWeek };
 
 /**
  * Members vote on Day 6 (battle) and Day 7 (claim) for the days they'd like to fight next war.
- * Voting closes once leadership picks that war's clan days, or when it starts.
+ * Voting closes once leadership picks that war's clan days (or makes it a save week), or when it starts.
  */
-export function votingOpen(now: Date, picked: number[]): boolean {
-  return warDay(now).day >= 6 && picked.length === 0;
+export function votingOpen(now: Date, plan: WarPlan): boolean {
+  return warDay(now).day >= 6 && !decided(plan);
 }
 
 async function requireActive(connection: SqlConnection, actorId: string): Promise<void> {
@@ -46,9 +46,9 @@ export async function getVotes(actor: Member, db?: Database, now = new Date()): 
   const connection = db ?? await database();
   await requireActive(connection, actor.id);
   const week = nextWarWeek(now);
-  const picked = await clanDays(connection, week);
+  const plan = await warPlan(connection, week);
   const { counts, pairs, voters, byMember } = await voteCounts(connection, week);
-  return { week, open: votingOpen(now, picked), picked, counts, pairs, voters, mine: byMember.get(actor.id) ?? null };
+  return { week, open: votingOpen(now, plan), picked: plan.days, saveWeek: plan.saveWeek, counts, pairs, voters, mine: byMember.get(actor.id) ?? null };
 }
 
 /**
@@ -61,7 +61,7 @@ export async function setVote(actor: Member, days: number[], db?: Database, now 
   const chosen = parseDays(days.join(","));
   const rewarded = await connection.transaction(async (tx) => {
     await requireActive(tx, actor.id);
-    if (!votingOpen(now, await clanDays(tx, week))) {
+    if (!votingOpen(now, await warPlan(tx, week))) {
       throw new ApiError(409, "Voting for the next war’s clan days is closed.", "VOTING_CLOSED");
     }
     await tx.query(

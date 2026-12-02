@@ -9,9 +9,10 @@ import { initializeSchema, openDatabase, type Database } from "../src/lib/server
 import { ApiError } from "../src/lib/server/errors";
 import { memberFromRow } from "../src/lib/server/mappers";
 import {
-  getSpendingOrder, plainName, postSpendingNow, spendingPost, spendingPostPreview,
+  afterWarPlanChange, getSpendingOrder, plainName, postSpendingNow, spendingPost, spendingPostPreview,
   spendingPostTitle, syncSpendingPosts, updateSpendingPostsNow, updateSpendingSettings,
 } from "../src/lib/server/spending-order";
+import { setClanDays } from "../src/lib/server/war-days";
 import { spendSettingsSchema } from "../src/lib/server/validation";
 
 // The war of Monday 23 November 2026: Day 1 is Tuesday 24th, Day 3 Thursday 26th, Day 6 Sunday 29th.
@@ -381,4 +382,78 @@ test("leaders can post any clan day of the war early, so members get more notice
   assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-13T00:05:00Z") }), { closed: 1, refreshed: null, opened: [] });
   // No clan day left in this war: the order has moved on to the next war, with no clan days picked yet.
   await assert.rejects(postSpendingNow(leader, { db, fetcher, now: new Date("2026-12-13T05:00:00Z") }), (error) => error instanceof ApiError && error.code === "NOT_A_CLAN_DAY");
+});
+
+test("a save week gets one post in place of the clan day posts", async () => {
+  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_BOT_TOKEN: "bot-token", DISCORD_SPENDING_CHANNEL_ID: "555" });
+  const leader = (await db.query("SELECT * FROM app_members WHERE username = 'Lead'")).map(memberFromRow)[0];
+  const ana = (await db.query("SELECT * FROM app_members WHERE username = 'Ana'")).map(memberFromRow)[0];
+  await updateSpendingSettings(leader, { postEnabled: true }, { db, now: new Date("2026-12-13T05:00:00Z") });
+  // Only these wars' posts: earlier ones are done with.
+  await db.query("DELETE FROM spending_posts");
+  // The war of Tuesday 15 December, with clan days 1 and 3 to start with.
+  await setClanDays(leader, { week: "2026-12-14", days: [1, 3] }, db);
+  const calls: { url: string; method: string; body: Record<string, unknown> }[] = [];
+  let threads = 900;
+  const fetcher = (async (url: string, init: RequestInit) => {
+    calls.push({ url, method: String(init.method ?? "GET"), body: init.body ? JSON.parse(String(init.body)) : {} });
+    return new Response(JSON.stringify(url.endsWith("/threads") ? { id: String(++threads) } : {}), { status: 200 });
+  }) as unknown as typeof fetch;
+  const failed = (code: string) => (error: unknown) => error instanceof ApiError && error.code === code;
+
+  // The day before the war, Day 1's clan day post goes up as usual.
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-14T00:05:00Z") }), { closed: 0, refreshed: null, opened: [1] });
+  // Then leadership decides the war can't be won: a save week. Day 1's post closes straight away.
+  await setClanDays(leader, { week: "2026-12-14", days: [], saveWeek: true }, db);
+  calls.length = 0;
+  assert.equal(await afterWarPlanChange({ db, fetcher }), 1);
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [["PATCH", "https://discord.com/api/v10/channels/901"]]);
+
+  // Members see the save week instead of an order to follow; the leaders' preview is its one post.
+  const monday = new Date("2026-12-14T05:00:00Z");
+  const order = await getSpendingOrder(ana, db, monday);
+  assert.deepEqual([order.saveWeek, order.clanDays, order.nextWar], [true, [], true]);
+  const panel = (await getSpendingOrder(leader, db, monday)).post;
+  assert.deepEqual([panel?.openDays, panel?.savePostUp], [[], false]);
+  const preview = await spendingPostPreview(leader, db, monday);
+  assert.deepEqual([preview.saveWeek, preview.day, preview.due, preview.posted], [true, null, true, false]);
+  assert.equal(preview.title, "Save week – don't spend this war · Tue 15 Dec");
+  assert.equal(preview.embed?.title, "🛡️ Save week – don't spend this war");
+  assert.equal(preview.embed?.description, "We don't expect to win this war, so leadership has made it a save week. Don't spend any resources: keep them for the next war. Please still update your resources in the Clan Hub as usual.");
+
+  // The job puts it up the day before the war: no footer, no fields, pinging nobody.
+  calls.length = 0;
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-14T12:05:00Z") }), { closed: 0, refreshed: null, opened: [], saveWeekPost: true });
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [["POST", "https://discord.com/api/v10/channels/555/threads"]]);
+  assert.equal(calls[0].body.name, "Save week – don't spend this war · Tue 15 Dec");
+  assert.equal(calls[0].body.auto_archive_duration, 10080);
+  const message = calls[0].body.message as { content: string; embeds: { footer?: unknown; fields: unknown[] }[]; components: { components: { url?: string }[] }[]; allowed_mentions: unknown };
+  assert.deepEqual([message.content, message.embeds[0].footer, message.embeds[0].fields], ["", undefined, []]);
+  assert.equal(message.components[0].components[0].url, "https://tracker.example/resources");
+  assert.deepEqual(message.allowed_mentions, { parse: [] });
+  assert.equal((await getSpendingOrder(leader, db, monday)).post?.savePostUp, true);
+  // It isn't posted twice, and a save week has no clan days to post.
+  await assert.rejects(postSpendingNow(leader, { db, fetcher, now: monday }), failed("SPENDING_POST_EXISTS"));
+  await assert.rejects(postSpendingNow(leader, { db, fetcher, now: monday }, 1), failed("NOT_A_CLAN_DAY"));
+
+  // During the war the job leaves it up and opens no clan day posts; it closes when Day 5 ends.
+  calls.length = 0;
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-16T00:05:00Z") }), { closed: 0, refreshed: null, opened: [] });
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: new Date("2026-12-20T00:05:00Z") }), { closed: 1, refreshed: null, opened: [] });
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [["PATCH", "https://discord.com/api/v10/channels/902"]]);
+
+  // The next war: a leader posts its save week post early, on battle day, then changes their mind.
+  await setClanDays(leader, { week: "2026-12-21", days: [], saveWeek: true }, db);
+  const sunday = new Date("2026-12-20T05:00:00Z");
+  const posted = await postSpendingNow(leader, { db, fetcher, now: sunday });
+  assert.deepEqual([posted.saveWeek, posted.posted], [true, true]);
+  await setClanDays(leader, { week: "2026-12-21", days: [1, 3] }, db);
+  calls.length = 0;
+  assert.equal(await afterWarPlanChange({ db, fetcher }), 1);
+  assert.deepEqual(calls.map((call) => [call.method, call.url]), [["PATCH", "https://discord.com/api/v10/channels/903"]]);
+  // Back to clan days: the preview is Day 1's post again, and the save week post could go up again later.
+  const back = await spendingPostPreview(leader, db, sunday);
+  assert.deepEqual([back.saveWeek, back.day, back.posted], [false, 1, false]);
+  assert.equal((await db.query("SELECT 1 FROM save_week_posts WHERE war_week = '2026-12-21'")).length, 0);
 });

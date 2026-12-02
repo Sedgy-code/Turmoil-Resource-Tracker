@@ -8,7 +8,7 @@ import { webhookLook } from "./discord-branding";
 import { ApiError } from "./errors";
 import { requireAdmin } from "./leadership";
 import { iso, memberFromRow } from "./mappers";
-import { clanDays } from "./war-days";
+import { decided, warPlan } from "./war-days";
 import { voteCounts, votingOpen } from "./war-votes";
 
 const HOUR = 3_600_000;
@@ -35,7 +35,8 @@ export async function leaderTodo(actor: Member, db?: Database, now = new Date())
   // Days 1–5: this war's spending days. Days 6–7: the next war's, with what members voted for.
   const nextWar = today.day >= 6;
   const week = nextWar ? nextWarWeek(now) : warWeekOf(now);
-  if (!(await clanDays(connection, week)).length) {
+  // A save week counts as decided: there are no clan days to pick.
+  if (!decided(await warPlan(connection, week))) {
     todo.clanDays = { nextWar, voters: nextWar ? (await voteCounts(connection, week)).voters : 0 };
   }
   if (today.day === 7 && !(await uploaded(connection, warWeekOf(now), "war"))) todo.warResults = { closesAt: today.nextDay.toISOString() };
@@ -97,7 +98,7 @@ export async function statusBoard(actor: Member, db?: Database, now = new Date()
   const week = currentWeek(now);
   const weeks = await memberWeeks(connection, now);
   const voteWeek = nextWarWeek(now);
-  const voting = votingOpen(now, await clanDays(connection, voteWeek));
+  const voting = votingOpen(now, await warPlan(connection, voteWeek));
   const votes = voting ? (await voteCounts(connection, voteWeek)).byMember : new Map<string, number[]>();
   const next = await connection.query("SELECT id, title, starts_at, activities FROM snipe_plans WHERE archived = FALSE AND starts_at > $1 ORDER BY starts_at LIMIT 1", [now.toISOString()]);
   const snipe = next[0] ? {

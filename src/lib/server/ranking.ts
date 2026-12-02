@@ -91,8 +91,11 @@ export async function contributionRanking(actor: Member, db?: Database, now = ne
   // Everything counts only from when each member joined, so time in the clan neither helps nor hurts:
   // a record is theirs when it started after they joined (missing from it counts as 0), or when they
   // scored in it anyway (Discord's join date can be a few days after joining in the game).
+  // Save weeks don't count for war points: leadership asked nobody to spend, so saving as asked isn't marked down.
   const recentRecords = async (kind: "war" | "vials") => {
-    const records = await connection.query("SELECT id, week_start::text AS week FROM war_results WHERE kind = $1 ORDER BY week_start DESC, created_at DESC LIMIT $2", [kind, RECENT_RECORDS]);
+    const records = await connection.query(`SELECT id, week_start::text AS week FROM war_results WHERE kind = $1
+      ${kind === "war" ? "AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE)" : ""}
+      ORDER BY week_start DESC, created_at DESC LIMIT $2`, [kind, RECENT_RECORDS]);
     return Promise.all(records.map(async (record) => {
       const week = String(record.week).slice(0, 10);
       const points = new Map((await connection.query("SELECT member_id, SUM(points) AS points FROM war_result_points WHERE result_id = $1 AND member_id IS NOT NULL GROUP BY member_id", [record.id]))

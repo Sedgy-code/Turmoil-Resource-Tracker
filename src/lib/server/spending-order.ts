@@ -8,7 +8,7 @@ import { database, type Database, type SqlConnection } from "./db";
 import { ApiError } from "./errors";
 import { entryFromRow, iso, memberFromRow } from "./mappers";
 import { getSettings } from "./settings";
-import { clanDays } from "./war-days";
+import { saveWeeks, warPlan } from "./war-days";
 import { warBoost } from "../war";
 
 const DAY = 86_400_000;
@@ -24,6 +24,8 @@ export interface Context {
   warDay: number;
   nextWar: boolean;
   clanDays: number[];
+  /** That war is a save week: nobody spends, so there are no clan days and one save week post. */
+  saveWeek: boolean;
   members: Member[];
   entries: ResourceEntry[];
   rates: WarRates;
@@ -71,7 +73,7 @@ export async function loadContext(connection: SqlConnection, now: Date): Promise
     JOIN app_members editor ON editor.id = b.updated_by WHERE owner.active = TRUE`);
   const entries = bankRows.map((row) => entryFromRow({ ...row, id: `bank:${row.member_id}`, week_start: currentWeek(now) }));
   const { warRates: rates, warTech } = await getSettings(undefined, connection);
-  const days = await clanDays(connection, week);
+  const { days, saveWeek } = await warPlan(connection, week);
   // This week's answers on Home ("Planning to ascend (or push the new tiers) this week?").
   const ascensionRows = await connection.query("SELECT member_id, pillars FROM member_ascensions WHERE week_start = $1", [currentWeek(now)]);
   // The war's Days 1–5: snipes start just before a day's reset, so they fall inside that day.
@@ -94,7 +96,7 @@ export async function loadContext(connection: SqlConnection, now: Date): Promise
     };
   });
   return {
-    now, week, warDay, nextWar, clanDays: days, members, entries, rates, warTech,
+    now, week, warDay, nextWar, clanDays: days, saveWeek, members, entries, rates, warTech,
     ascending: new Map(ascensionRows.map((row) => [String(row.member_id), parsePillars(String(row.pillars))])),
     snipes: snipes.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime()),
     early: await earlySpendsFor(connection, week),
@@ -148,6 +150,20 @@ async function postedDays(connection: SqlConnection, week: string): Promise<Set<
   return new Set(rows.map((row) => Number(row.war_day)));
 }
 
+/** A save week's post: whether it went up (`open` only: and isn't closed yet). */
+async function savePosted(connection: SqlConnection, week: string, open = false): Promise<boolean> {
+  const rows = await connection.query(`SELECT 1 FROM save_week_posts WHERE war_week = $1 AND thread_id <> ''${open ? " AND closed_at IS NULL" : ""}`, [week]);
+  return rows.length > 0;
+}
+
+/**
+ * When the job opens a save week's post: the day before the war (Day 7 of the one before), or during
+ * its spending days if it never went up. A leader can post it any time before Day 5 ends.
+ */
+function saveWeekDue(context: Context): boolean {
+  return context.saveWeek && (!context.nextWar || context.warDay === 7);
+}
+
 /**
  * Clan days the job opens a post for: tomorrow's (posts go up the day before, so members can talk
  * about the order), and today's if it never went up. On Day 7, tomorrow is the next war's Day 1.
@@ -191,9 +207,13 @@ export async function getSpendingOrder(actor: Member, db?: Database | SqlConnect
     warDay: context.warDay,
     nextWar: context.nextWar,
     clanDays: context.clanDays,
+    saveWeek: context.saveWeek,
     orders: buildOrders(context),
     early: context.early,
-    ...(me.role === "ADMIN" ? { post: { enabled: context.settings.postEnabled, configured: !!botToken() && !!channelId(), openDays: await openPostDays(connection, context.week), earlyDiscord: context.settings.earlyDiscord } } : {}),
+    ...(me.role === "ADMIN" ? { post: {
+      enabled: context.settings.postEnabled, configured: !!botToken() && !!channelId(), openDays: await openPostDays(connection, context.week),
+      savePostUp: await savePosted(connection, context.week, true), earlyDiscord: context.settings.earlyDiscord,
+    } } : {}),
   };
 }
 
@@ -329,7 +349,8 @@ function discordMessage(post: { content: string; embed: SpendingPostEmbed }) {
       url: embed.url,
       description: embed.description,
       fields: embed.fields.slice(0, MAX_FIELDS).map((field) => ({ name: field.name, value: field.value, inline: false })),
-      footer: { text: embed.footer },
+      // Discord needs footer text when there's a footer (the save week post has none).
+      ...(embed.footer ? { footer: { text: embed.footer } } : {}),
     }],
     // A link button (style 5) opens the Hub; it needs nothing from the bot when tapped. With early spend
     // requests switched on, a second button asks the bot (see early-spend.ts).
@@ -357,26 +378,61 @@ export function draftFor(context: Context, day: number): PostDraft {
   return { day, week: context.week, title: spendingPostTitle(day, starts), ...post };
 }
 
+/** "Save week – don't spend this war · Tue 1 Dec" (the war's Day 1). */
+export function saveWeekTitle(week: string): string {
+  const when = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(dayStart(week, 1));
+  return `Save week – don't spend this war · ${when}`;
+}
+
+/**
+ * A save week's one post, in place of the clan day posts: nobody spends, but resources still get
+ * updated. The wording is leadership's.
+ */
+export function saveWeekPost(hub: string): { content: string; embed: SpendingPostEmbed } {
+  const link = `${hub}/war`;
+  return {
+    content: "",
+    embed: {
+      color: EMBED_COLOR,
+      author: { name: "Turmoil Clan Hub", iconUrl: `${hub}/app-icons/icon-192.png`, url: link },
+      title: "🛡️ Save week – don't spend this war",
+      url: link,
+      description: "We don't expect to win this war, so leadership has made it a save week. Don't spend any resources: keep them for the next war. Please still update your resources in the Clan Hub as usual.",
+      fields: [],
+      footer: "",
+      button: { label: "Update your resources", url: `${hub}/resources` },
+    },
+  };
+}
+
+interface SaveDraft { week: string; title: string; content: string; embed: SpendingPostEmbed }
+
+function saveWeekDraft(context: Context): SaveDraft {
+  return { week: context.week, title: saveWeekTitle(context.week), ...saveWeekPost(appUrl()) };
+}
+
 /**
  * The post leaders see in the preview: the next clan day whose post isn't up yet (a leader can post
  * it now, however far ahead), else the first one that's up.
  */
-async function previewFor(connection: SqlConnection, now: Date): Promise<{ draft: PostDraft | null; due: boolean; posted: boolean }> {
+async function previewFor(connection: SqlConnection, now: Date): Promise<{ draft: PostDraft | SaveDraft | null; day: number | null; saveWeek: boolean; due: boolean; posted: boolean }> {
   const context = await loadContext(connection, now);
+  // A save week has one post for the whole war, which a leader can put up any time before Day 5 ends.
+  if (context.saveWeek) return { draft: saveWeekDraft(context), day: null, saveWeek: true, due: true, posted: await savePosted(connection, context.week) };
   const posted = await postedDays(connection, context.week);
   const postable = postableDays(context);
   const day = postable.find((item) => !posted.has(item)) ?? postable[0] ?? null;
-  if (day === null) return { draft: null, due: false, posted: false };
-  return { draft: draftFor(context, day), due: true, posted: posted.has(day) };
+  if (day === null) return { draft: null, day: null, saveWeek: false, due: false, posted: false };
+  return { draft: draftFor(context, day), day, saveWeek: false, due: true, posted: posted.has(day) };
 }
 
 /** Leaders: the post as it would look right now, before anything goes to Discord. */
 export async function spendingPostPreview(actor: Member, db?: Database | SqlConnection, now = new Date()): Promise<SpendingPostPreview> {
   const connection = db ?? await database();
   await requireLeader(connection, actor.id);
-  const { draft, due, posted } = await previewFor(connection, now);
+  const { draft, day, saveWeek, due, posted } = await previewFor(connection, now);
   const settings = await spendingSettings(connection);
-  return { day: draft?.day ?? null, due, title: draft?.title ?? "", content: draft?.content ?? "", embed: draft?.embed ?? null, enabled: settings.postEnabled, posted };
+  return { day, saveWeek, due, title: draft?.title ?? "", content: draft?.content ?? "", embed: draft?.embed ?? null, enabled: settings.postEnabled, posted };
 }
 
 /** Opens a clan day's post. Returns false when it's already up (or another run is opening it). */
@@ -401,6 +457,31 @@ async function openPost(connection: SqlConnection, token: string, fetcher: typeo
     return true;
   } catch (error) {
     await connection.query("DELETE FROM spending_posts WHERE war_week = $1 AND war_day = $2 AND thread_id = ''", [draft.week, draft.day]);
+    throw error;
+  }
+}
+
+/** Opens a save week's post. Returns false when it's already up (or another run is opening it). */
+async function openSavePost(connection: SqlConnection, token: string, fetcher: typeof fetch, now: Date, draft: SaveDraft): Promise<boolean> {
+  const channel = channelId();
+  if (!channel) return false;
+  const claimed = await connection.query(`INSERT INTO save_week_posts (war_week, channel_id, thread_id, opened_at) VALUES ($1, $2, '', $3)
+    ON CONFLICT (war_week) DO NOTHING RETURNING war_week`, [draft.week, channel, now.toISOString()]);
+  if (!claimed.length) return false;
+  try {
+    const response = await fetcher(`${DISCORD_API}/channels/${channel}/threads`, {
+      method: "POST",
+      headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
+      // Up for most of a week, like a clan day post put up early: Discord's longest auto-archive (7 days).
+      body: JSON.stringify({ name: draft.title, auto_archive_duration: 10080, message: discordMessage(draft) }),
+    });
+    if (!response.ok) throw new ApiError(502, `Discord did not accept the post (${await discordReason(response)}).`, "SPENDING_POST_FAILED");
+    const thread = (await response.json()) as { id?: unknown };
+    if (!thread?.id) throw new ApiError(502, "Discord did not accept the post.", "SPENDING_POST_FAILED");
+    await connection.query("UPDATE save_week_posts SET thread_id = $2 WHERE war_week = $1", [draft.week, String(thread.id)]);
+    return true;
+  } catch (error) {
+    await connection.query("DELETE FROM save_week_posts WHERE war_week = $1 AND thread_id = ''", [draft.week]);
     throw error;
   }
 }
@@ -438,11 +519,46 @@ export async function closeThread(threadId: string, token: string, fetcher: type
 }
 
 /**
- * The job (vercel.json: just after 00:00 UTC, and again at 12:05 UTC for clan days picked late):
- * closes posts for days that have ended; then, when the post is switched on, updates the post for
- * the day that just started, and opens the posts that are due (tomorrow's, or today's if it never went up).
+ * Closes the posts a change of plan left behind: a war's clan day posts once it's a save week, and
+ * its save week post once it isn't. Their rows go too, so the posts can go up again if the plan
+ * changes back.
  */
-export async function syncSpendingPosts(dependencies: Dependencies = {}): Promise<{ closed: number; refreshed: number | null; opened: number[]; skipped?: string }> {
+async function closeStalePosts(connection: SqlConnection, token: string, fetcher: typeof fetch): Promise<number> {
+  const saves = await saveWeeks(connection);
+  let closed = 0;
+  for (const row of await connection.query("SELECT war_week::text AS week, war_day, thread_id FROM spending_posts WHERE closed_at IS NULL AND thread_id <> ''")) {
+    const week = String(row.week).slice(0, 10);
+    if (!saves.has(week) || !(await closeThread(String(row.thread_id), token, fetcher))) continue;
+    await connection.query("DELETE FROM spending_posts WHERE war_week = $1 AND war_day = $2", [week, Number(row.war_day)]);
+    closed++;
+  }
+  for (const row of await connection.query("SELECT war_week::text AS week, thread_id FROM save_week_posts WHERE closed_at IS NULL AND thread_id <> ''")) {
+    const week = String(row.week).slice(0, 10);
+    if (saves.has(week) || !(await closeThread(String(row.thread_id), token, fetcher))) continue;
+    await connection.query("DELETE FROM save_week_posts WHERE war_week = $1", [week]);
+    closed++;
+  }
+  return closed;
+}
+
+/**
+ * After leadership changes a war's plan (War → This Week): closes the posts that no longer fit
+ * straight away, rather than at the job's next run. Quietly does nothing without the bot.
+ */
+export async function afterWarPlanChange(dependencies: { db?: Database; fetcher?: typeof fetch } = {}): Promise<number> {
+  const token = botToken();
+  if (!token) return 0;
+  return closeStalePosts(dependencies.db ?? await database(), token, dependencies.fetcher ?? fetch);
+}
+
+/**
+ * The job (vercel.json: just after 00:00 UTC, and again at 12:05 UTC for clan days picked late):
+ * closes posts for days that have ended (a save week's when Day 5 ends) and posts a change of plan
+ * left behind; then, when the post is switched on, updates the post for the day that just started,
+ * and opens the posts that are due (tomorrow's, or today's if it never went up). In a save week
+ * there are no clan day posts: its one post goes up the day before the war.
+ */
+export async function syncSpendingPosts(dependencies: Dependencies = {}): Promise<{ closed: number; refreshed: number | null; opened: number[]; saveWeekPost?: boolean; skipped?: string }> {
   const token = botToken();
   if (!token) return { closed: 0, refreshed: null, opened: [], skipped: "not configured" };
   const connection = dependencies.db ?? await database();
@@ -458,8 +574,22 @@ export async function syncSpendingPosts(dependencies: Dependencies = {}): Promis
       closed++;
     }
   }
+  // A save week's post closes when its spending days are over (Day 5 ends).
+  for (const row of await connection.query("SELECT war_week::text AS week, thread_id FROM save_week_posts WHERE closed_at IS NULL AND thread_id <> ''")) {
+    const week = String(row.week).slice(0, 10);
+    if (dayStart(week, 6).getTime() > now.getTime()) continue;
+    if (await closeThread(String(row.thread_id), token, fetcher)) {
+      await connection.query("UPDATE save_week_posts SET closed_at = $2 WHERE war_week = $1", [week, now.toISOString()]);
+      closed++;
+    }
+  }
+  closed += await closeStalePosts(connection, token, fetcher);
   if (!(await spendingSettings(connection)).postEnabled) return { closed, refreshed: null, opened: [], skipped: "switched off" };
   const context = await loadContext(connection, now);
+  if (context.saveWeek) {
+    const opened = saveWeekDue(context) && await openSavePost(connection, token, fetcher, now, saveWeekDraft(context));
+    return { closed, refreshed: null, opened: [], ...(opened ? { saveWeekPost: true } : {}) };
+  }
   // Each step on its own: one failing doesn't stop the rest, and the next run tries again.
   let failure: unknown = null;
   let refreshed: number | null = null;
@@ -480,7 +610,7 @@ export async function syncSpendingPosts(dependencies: Dependencies = {}): Promis
 /**
  * Leaders: open a clan day's post now instead of waiting for the job: any clan day of the war that
  * hasn't ended, so members get more notice. `day` is the one in the leader's preview; without it,
- * the next one that isn't up yet.
+ * the next one that isn't up yet. In a save week, its one post.
  */
 export async function postSpendingNow(actor: Member, dependencies: Dependencies = {}, day?: number): Promise<SpendingPostPreview> {
   const connection = dependencies.db ?? await database();
@@ -490,6 +620,14 @@ export async function postSpendingNow(actor: Member, dependencies: Dependencies 
   if (!token || !channelId()) throw new ApiError(503, "The Discord post isn’t set up yet.", "SPENDING_POST_NOT_CONFIGURED");
   if (!(await spendingSettings(connection)).postEnabled) throw new ApiError(409, "Switch the Discord post on first.", "SPENDING_POST_OFF");
   const context = await loadContext(connection, now);
+  if (context.saveWeek) {
+    // A save week has no clan days, just its one post.
+    if (day !== undefined) throw new ApiError(409, "That clan day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
+    if (!(await openSavePost(connection, token, dependencies.fetcher ?? fetch, now, saveWeekDraft(context)))) {
+      throw new ApiError(409, "The save week post is already up.", "SPENDING_POST_EXISTS");
+    }
+    return spendingPostPreview(actor, connection, now);
+  }
   const postable = postableDays(context);
   if (!postable.length) throw new ApiError(409, "There’s no clan day coming up to post for.", "NOT_A_CLAN_DAY");
   if (day !== undefined && !postable.includes(day)) throw new ApiError(409, "That clan day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
