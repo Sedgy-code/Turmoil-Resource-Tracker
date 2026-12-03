@@ -62,7 +62,7 @@ export async function setVote(actor: Member, days: number[], db?: Database, now 
   const rewarded = await connection.transaction(async (tx) => {
     await requireActive(tx, actor.id);
     if (!votingOpen(now, await warPlan(tx, week))) {
-      throw new ApiError(409, "Voting for the next war’s clan days is closed.", "VOTING_CLOSED");
+      throw new ApiError(409, "Voting for the next war’s Fight Days is closed.", "VOTING_CLOSED");
     }
     await tx.query(
       `INSERT INTO clan_day_votes (member_id, war_week, days, updated_at) VALUES ($1, $2, $3, NOW())

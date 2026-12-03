@@ -58,14 +58,14 @@ export function WarDaily({ members, meId, admin, notify }: { members: Member[]; 
     <header>
       <div>
         <h2>{t("Daily war points")}<TermHelp term="blackMark" /></h2>
-        <p>{admin ? t("Upload the clan war screenshot before each war day ends (00:00 UTC). Points on clan days count; points on other days earn a black mark.") : t("Each war day’s points, from the clan war screenshot. Points on clan days count; points on other days earn a black mark.")}</p>
+        <p>{admin ? t("Upload the clan war screenshot before each war day ends (00:00 UTC). Points on Fight Days count; points on other days earn a black mark.") : t("Each war day’s points, from the clan war screenshot. Points on Fight Days count; points on other days earn a black mark.")}</p>
       </div>
       {weeks.length > 1 && <select className="war-daily-week" aria-label={t("Week of {date}", { date: formatWeek(report.week) })} value={report.week} onChange={(event) => setWeek(event.target.value)}>
         {weeks.map((item) => <option key={item} value={item}>{t("Week of {date}", { date: formatWeek(item) })}</option>)}
       </select>}
     </header>
     {report.saveWeek ? <p className="war-message">{t("This war is a save week: nobody spends.")}</p>
-      : !report.clanDays.length && <p className="war-message">{t("No clan days picked for this war yet. Leadership can pick them on War → This Week.")}</p>}
+      : !report.clanDays.length && <p className="war-message">{t("No Fight Days picked for this war yet. Leadership can pick them on War → This Week.")}</p>}
     {admin && <div className="war-daily-days">{DAYS.map((day) => {
       const upload = report.uploads.find((item) => item.warDay === day);
       return <span className="war-daily-day" key={day}>
@@ -104,9 +104,9 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
       <thead><tr>
         {header("member", t("Member"))}
         {DAYS.map((day) => <th key={day} className={clanDays.includes(day) ? "war-daily-clan" : undefined}>
-          {t("Day {day}", { day })}{clanDays.includes(day) && <small>★ {t("Clan day")}</small>}
+          {t("Day {day}", { day })}{clanDays.includes(day) && <small>★ {t("Fight Day")}</small>}
         </th>)}
-        {header("on", t("On clan days"))}
+        {header("on", t("On Fight Days"))}
         {header("other", t("Other days"))}
         {admin && <th>{t("Black mark")}</th>}
       </tr></thead>
@@ -118,7 +118,7 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
         {row.days.map((value, index) => <td key={index} data-label={`${t("Day {day}", { day: index + 1 })}${clanDays.includes(index + 1) ? " ★" : ""}`} className={value && picked && !clanDays.includes(index + 1) ? "war-offday" : undefined}>
           {value === null ? "—" : numberFormat(value)}
         </td>)}
-        <td className="war-points stack-key" data-label={t("On clan days")}>{picked ? numberFormat(row.onClanDays) : "—"}</td>
+        <td className="war-points stack-key" data-label={t("On Fight Days")}>{picked ? numberFormat(row.onClanDays) : "—"}</td>
         <td className={row.otherDays ? "war-offday" : undefined} data-label={t("Other days")}>{picked ? numberFormat(row.otherDays) : "—"}</td>
         {admin && <td data-label={t("Black mark")}>{row.blackMark ? <span className="hoard-level hoard-level-high">{t("Black mark")}</span> : "—"}</td>}
         {fold.toggleCell(keyOf(row))}

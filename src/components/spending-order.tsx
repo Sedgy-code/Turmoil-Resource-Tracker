@@ -78,7 +78,7 @@ function CheckSentence({ check }: { check: AscendCheck }) {
 
 /** "For Day 3 (today)", "For Day 3", or no clan day yet. */
 function dayLine(line: SpendOrder, t: ReturnType<typeof useLanguage>["t"]): string {
-  if (line.day === null) return t("No clan day for this line yet.");
+  if (line.day === null) return t("No Fight Day for this line yet.");
   return line.today ? t("For Day {day} (today)", { day: line.day }) : t("For Day {day}", { day: line.day });
 }
 
@@ -377,8 +377,8 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     <div className="spend-post-head">
       <div>
         <h2 id="spend-post-title"><Send size={16} />{t("Daily post in #spending-order")}</h2>
-        <p>{t("Each clan day’s post goes up by itself the day before, so members can talk about it. To give them more notice, post any of this war’s clan days earlier. Each post updates when its day starts (00:00 UTC) and closes when the day ends. Names only: nobody is pinged.")}</p>
-        {order.saveWeek && <p>{t("This war is a save week, so there’s one post saying nobody spends, in place of the clan day posts. It goes up by itself the day before the war and closes when Day 5 ends.")}</p>}
+        <p>{t("Each Fight Day’s post goes up by itself the day before, so members can talk about it. To give them more notice, post any of this war’s Fight Days earlier. Each post updates when its day starts (00:00 UTC) and closes when the day ends. Names only: nobody is pinged.")}</p>
+        {order.saveWeek && <p>{t("This war is a save week, so there’s one post saying nobody spends, in place of the Fight Day posts. It goes up by itself the day before the war and closes when Day 5 ends.")}</p>}
         {!post.configured && <p className="planning-notice">{t("The #spending-order channel isn’t connected yet.")}</p>}
       </div>
       <div className="planning-tabs spend-switch" role="group" aria-label={t("Daily post in #spending-order")}>
@@ -406,7 +406,7 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     </div>
     {open && (preview
       ? preview.day === null && !preview.saveWeek
-        ? <p className="spend-post-empty">{t("No clan day to post for yet.")}</p>
+        ? <p className="spend-post-empty">{t("No Fight Day to post for yet.")}</p>
         : <figure className="spend-post-preview">
           <figcaption>{preview.saveWeek ? t("Preview of the save week post") : t("Preview for Day {day}", { day: preview.day ?? "" })}</figcaption>
           <strong>{preview.title}</strong>
@@ -450,14 +450,14 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
   const main = order.nextWar
     ? order.saveWeek ? t("This war’s spending is over. The next war is a save week: nobody spends.") : t("This war’s spending is over. Here’s the order for the next war.")
     : order.saveWeek ? t("Save week: don’t spend resources this war.")
-      : !order.clanDays.length ? t("Leadership hasn’t picked the clan days yet. Check announcements before you spend.")
-        : clanToday ? t("Day {day} is a clan day. Spend in this order.", { day: order.warDay })
-          : t("Today is not a clan day: hold your resources.");
+      : !order.clanDays.length ? t("Leadership hasn’t picked the Fight Days yet. Check #war-plan before you spend.")
+        : clanToday ? t("Day {day} is a Fight Day. Spend in this order.", { day: order.warDay })
+          : t("Today is not a Fight Day: hold your resources.");
   const sub = order.saveWeek
     ? order.nextWar ? "" : t("Forge upgrades, Hammers and Tech upgrades are still fine. Keep the rest for the next war.")
     : order.nextWar
-      ? order.clanDays.length ? t("Next war’s clan days: {days}.", { days: order.clanDays.map((day) => t("Day {day}", { day })).join(", ") }) : ""
-      : order.clanDays.length && !clanToday ? next ? t("Next clan day: Day {day}.", { day: next }) : t("No more clan days this war.") : "";
+      ? order.clanDays.length ? t("Next war’s Fight Days: {days}.", { days: order.clanDays.map((day) => t("Day {day}", { day })).join(", ") }) : ""
+      : order.clanDays.length && !clanToday ? next ? t("Next Fight Day: Day {day}.", { day: next }) : t("No more Fight Days this war.") : "";
   const BannerIcon = order.saveWeek ? Shield : tone === "on" ? Star : tone === "hold" ? Hand : null;
 
   return <div className="war-week spend-page">
