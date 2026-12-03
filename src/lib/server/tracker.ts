@@ -1,6 +1,6 @@
 import { strikeCounts } from "./leadership";
 import { randomUUID } from "node:crypto";
-import { EMPTY_RESOURCES, shiftWeek, type ResourceValues, type SummoningCosts } from "../resources";
+import { EMPTY_RESOURCES, effectiveSummoningCosts, shiftWeek, type ResourceValues, type SummoningCosts } from "../resources";
 import type { DashboardResponse, Member, ResourceEntry } from "../types";
 import {
   database,
@@ -231,20 +231,14 @@ export async function dashboard(
   const members = memberRows.map(memberFromRow);
   const entries = entryRows.map(entryFromRow);
   const totals = { ...EMPTY_RESOURCES };
-  const summons = { skills: 0, mounts: 0, missingSkillCosts: 0, missingMountCosts: 0 };
+  const summons = { skills: 0, mounts: 0 };
   for (const entry of entries) {
     for (const key of Object.keys(totals) as (keyof ResourceValues)[])
       totals[key] += entry.resources[key];
-    if (entry.summoningCosts.fiveSkills > 0) {
-      summons.skills += (entry.resources.skillTickets * 5) / entry.summoningCosts.fiveSkills;
-    } else if (entry.resources.skillTickets > 0) {
-      summons.missingSkillCosts++;
-    }
-    if (entry.summoningCosts.mount > 0) {
-      summons.mounts += entry.resources.mountKeys / entry.summoningCosts.mount;
-    } else if (entry.resources.mountKeys > 0) {
-      summons.missingMountCosts++;
-    }
+    // Empty cost boxes use the clan's usual costs.
+    const costs = effectiveSummoningCosts(entry.summoningCosts);
+    summons.skills += (entry.resources.skillTickets * 5) / costs.fiveSkills;
+    summons.mounts += entry.resources.mountKeys / costs.mount;
   }
   summons.skills = Math.round(summons.skills);
   summons.mounts = Math.round(summons.mounts);

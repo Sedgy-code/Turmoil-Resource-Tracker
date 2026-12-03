@@ -102,7 +102,6 @@ test("PostgreSQL preserves legacy data, live banks, snapshots, planning, rewards
     assert.equal(migratedLive.totals.hammers, 82);
     assert.equal(migratedLive.totals.eggsPetsTotal, 5);
     assert.equal(migratedLive.totals.eggshellsTotal, 0);
-    assert.equal(migratedLive.summons.missingSkillCosts, 1);
     assert.deepEqual(migratedLive.entries.find((entry) => entry.memberId === memberId)?.summoningCosts, { fiveSkills: 0, mount: 0 });
     const initialHistory = await bankHistory(leader, db);
     const oldSnapshot = initialHistory.snapshots.find((snapshot) => snapshot.week === oldWeek);

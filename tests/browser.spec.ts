@@ -422,7 +422,7 @@ test("blank resource fields block saving while explicitly entered zero quantitie
     await expect(page.locator(".save-bar")).toContainText("left to fill in");
     await expect(page.getByRole("button", { name: "Save resources", exact: true })).toBeDisabled();
     await expect(page.locator(".bank-completeness")).toContainText("Fill in every box to save");
-    await expect(page.locator(".bank-completeness")).toContainText("20 Clan Points");
+    await expect(page.locator(".page-heading")).toContainText("A complete save earns 20 Clan Points.");
     const tickets = page.getByLabel("Skill Tickets", { exact: true });
     await typeInto(page, tickets, "42");
     await expect(tickets).toHaveValue("42");
@@ -486,7 +486,7 @@ test("blank resource fields block saving while explicitly entered zero quantitie
   }
 });
 
-test("personal summoning costs persist and enforce required decimal ranges", async ({ page, request }) => {
+test("personal summoning costs persist, enforce decimal ranges, and use the usual figures when empty", async ({ page, request }) => {
   await demoSession(request);
   const original = await dashboard(request);
   const own = original.entries.find((entry) => entry.memberId === original.currentUser.id)!;
@@ -515,32 +515,32 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
     // Costs go in number-only boxes. Like the server, the form refuses a cost outside its range:
     // it is listed as still to fill in and Save stays off until it is right.
     const save = page.getByRole("button", { name: "Save resources", exact: true });
-    const completeness = page.locator(".bank-completeness");
+    const missing = page.locator(".bank-missing-fields");
     const costs = [
-      [skillCost, "Cost for 5 skills", ["0", "149.9", "200.1", "175.55"], ["150", "150.1", "175.5", "200"]],
-      [mountCost, "Mount summon cost", ["0", "37.49", "50.01"], ["37.5", "45.25", "50"]],
+      [skillCost, "Cost for 5 skills", ["149.9", "200.1", "175.55"], ["150", "150.1", "175.5", "200"], "200 (usual)"],
+      [mountCost, "Mount summon cost", ["37.49", "50.01"], ["37.5", "45.25", "50"], "50 (usual)"],
     ] as const;
     for (const [input, missingLabel, invalidValues, validValues] of costs) {
-      await expect(input).toHaveAttribute("required", "");
       await expect(input).toHaveAttribute("inputmode", "decimal");
       for (const invalid of invalidValues) {
         await input.fill(invalid);
-        await expect(completeness).toContainText(missingLabel);
+        await expect(missing).toContainText(missingLabel);
         await expect(save).toBeDisabled();
       }
       for (const valid of validValues) {
         await input.fill(valid);
-        await expect(completeness).not.toContainText(missingLabel);
+        await expect(missing).toHaveCount(0);
         await expect(save).toBeEnabled();
       }
     }
-    // An empty cost is missing too, and the box itself is required.
-    for (const [input, missingLabel] of costs) {
+    // An empty cost is fine: it shows the usual figure, which the Hub then uses.
+    for (const [input, , , , usual] of costs) {
       await input.fill("");
       await expect(input).toHaveValue("");
-      expect(await input.evaluate((field: HTMLInputElement) => field.checkValidity())).toBeFalsy();
-      await expect(completeness).toContainText(missingLabel);
-      await expect(save).toBeDisabled();
+      await expect(input).toHaveAttribute("placeholder", usual);
+      expect(await input.evaluate((field: HTMLInputElement) => field.checkValidity())).toBeTruthy();
+      await expect(missing).toHaveCount(0);
+      await expect(save).toBeEnabled();
     }
     await typeInto(page, skillCost, "175.5");
     await typeInto(page, mountCost, "37.5");
@@ -555,10 +555,9 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
     expect(saved.entries.find((entry) => entry.memberId === own.memberId)?.summoningCosts)
       .toEqual({ fiveSkills: 175.5, mount: 37.5 });
     const baseline = original.entries.filter((entry) => entry.memberId !== own.memberId && entry.memberId !== other.memberId);
-    const baselineSkills = baseline.reduce((sum, entry) => sum + (entry.summoningCosts.fiveSkills > 0
-      ? Math.floor(entry.resources.skillTickets * 5 / entry.summoningCosts.fiveSkills) : 0), 0);
-    const baselineMounts = baseline.reduce((sum, entry) => sum + (entry.summoningCosts.mount > 0
-      ? Math.floor(entry.resources.mountKeys / entry.summoningCosts.mount) : 0), 0);
+    // Members with an empty cost are counted at the usual 200 and 50.
+    const baselineSkills = baseline.reduce((sum, entry) => sum + Math.floor(entry.resources.skillTickets * 5 / (entry.summoningCosts.fiveSkills || 200)), 0);
+    const baselineMounts = baseline.reduce((sum, entry) => sum + Math.floor(entry.resources.mountKeys / (entry.summoningCosts.mount || 50)), 0);
     expect(saved.summons.skills).toBe(baselineSkills + 40);
     expect(saved.summons.mounts).toBe(baselineMounts + 4);
     // The clan's totals and summon counts are on the Clan tab.
@@ -575,49 +574,34 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
     await expect(headers).toContainText("Skill Tickets");
     await expect(headers).not.toContainText(/summon|cost/i);
     await page.getByRole("link", { name: "My Resources", exact: true }).click();
+    // Emptying the costs is allowed; an empty resource box still blocks the save.
     await page.getByLabel(skillCostLabel, { exact: true }).fill("");
     await page.getByLabel(mountCostLabel, { exact: true }).fill("");
     await page.getByLabel("Total eggs/pets", { exact: true }).fill("");
     await expect(page.getByRole("button", { name: "Save resources", exact: true })).toBeDisabled();
     await expect(page.locator(".bank-completeness")).toContainText("Fill in every box to save");
+    await expect(page.locator(".bank-missing-fields")).not.toContainText("Cost for 5 skills");
+    await expect(page.locator(".bank-missing-fields")).not.toContainText("Mount summon cost");
     expect(costSaves).toBe(1);
-    const blocked = await dashboard(request, original.week);
-    expect(blocked.entries.find((entry) => entry.memberId === own.memberId)?.summoningCosts)
-      .toEqual({ fiveSkills: 175.5, mount: 37.5 });
-    await page.getByLabel(skillCostLabel, { exact: true }).fill("0");
-    await page.getByLabel(mountCostLabel, { exact: true }).fill("0");
-    // A zero cost is not a cost: both are still to fill in.
-    await expect(page.locator(".bank-missing-fields")).toContainText("Cost for 5 skills");
-    await expect(page.locator(".bank-missing-fields")).toContainText("Mount summon cost");
-    await page.getByLabel(skillCostLabel, { exact: true }).fill("200");
-    await page.getByLabel(mountCostLabel, { exact: true }).fill("50");
     await page.getByLabel("Total eggs/pets", { exact: true }).fill("0");
     await page.getByRole("button", { name: "Save resources", exact: true }).click();
     await expect(page.locator(".toast")).toContainText(/Saved!|resources are saved/);
     expect(costSaves).toBe(2);
     const cleared = await dashboard(request, original.week);
-    expect(cleared.entries.find((entry) => entry.memberId === own.memberId)?.summoningCosts).toEqual({ fiveSkills: 200, mount: 50 });
+    expect(cleared.entries.find((entry) => entry.memberId === own.memberId)?.summoningCosts).toEqual({ fiveSkills: 0, mount: 0 });
     expect(cleared.entries.find((entry) => entry.memberId === own.memberId)?.resources.eggsPetsTotal).toBe(0);
+    // 702 tickets at the usual 200 = 17, plus the other member's 20; 75 keys at the usual 50 = 1, plus 2.
     expect(cleared.summons.skills).toBe(baselineSkills + 37);
     expect(cleared.summons.mounts).toBe(baselineMounts + 3);
-    expect(cleared.summons.missingSkillCosts).toBe(saved.summons.missingSkillCosts);
-    expect(cleared.summons.missingMountCosts).toBe(saved.summons.missingMountCosts);
     await page.reload();
-    await expect(page.getByLabel(skillCostLabel, { exact: true })).toHaveValue("200");
-    await expect(page.getByLabel(mountCostLabel, { exact: true })).toHaveValue("50");
+    await expect(page.getByLabel(skillCostLabel, { exact: true })).toHaveValue("");
+    await expect(page.getByLabel(mountCostLabel, { exact: true })).toHaveValue("");
     await expect(page.getByLabel("Total eggs/pets", { exact: true })).toHaveValue("0");
     await page.getByRole("link", { name: "Clan", exact: true }).click();
-    if (cleared.summons.missingSkillCosts > 0) {
-      await expect(skillCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toContainText(String(cleared.summons.missingSkillCosts));
-    } else {
-      await expect(skillCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toHaveCount(0);
-    }
+    // Nobody is flagged for a summon cost any more.
+    await expect(skillCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toHaveCount(0);
     await expect(skillCard.locator(".war-points-total")).toHaveText(new Intl.NumberFormat("en-US").format(cleared.summons.skills * R.skillSummons));
-    if (cleared.summons.missingMountCosts > 0) {
-      await expect(mountCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toContainText(String(cleared.summons.missingMountCosts));
-    } else {
-      await expect(mountCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toHaveCount(0);
-    }
+    await expect(mountCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toHaveCount(0);
   } finally {
     for (const entry of [own, other]) {
       const restored = await request.put("/api/bank", {
