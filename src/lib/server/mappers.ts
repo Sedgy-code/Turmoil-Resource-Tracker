@@ -36,6 +36,8 @@ export function memberFromRow(row: Record<string, unknown>): Member {
     ...(row.reminders_allowed === true ? { remindersAllowed: true } : {}),
     // When they joined the Turmoil Discord server, once Discord has told us.
     ...(row.discord_joined_at ? { discordJoinedAt: iso(row.discord_joined_at)! } : {}),
+    // Has the Turmoil Troublemakers role on Discord (read in the Discord check).
+    ...(row.troublemaker === true ? { troublemaker: true } : {}),
   };
 }
 export function entryFromRow(row: Record<string, unknown>): ResourceEntry {

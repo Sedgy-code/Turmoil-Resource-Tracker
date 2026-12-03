@@ -1580,5 +1580,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} minggu berturut-turut! Terima kasih sudah menjaga angka klan tetap terkini.",
  "{days}d {hours}h": "{days} hr {hours} j",
  "{hours}h {minutes}m": "{hours} j {minutes} mnt",
- "{minutes}m": "{minutes} mnt"
+ "{minutes}m": "{minutes} mnt",
+ "Troublemakers to check on": "Troublemakers yang perlu dicek",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Turmoil Troublemakers ini punya skor di bawah {count} atau peringatan. Para pemimpin yang memutuskan apakah mereka keluar.",
+ "Score {count}": "Skor {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "Tidak bisa dimuat. Periksa koneksimu, lalu buka halaman ini lagi.",
+ "You’re one of the Turmoil Troublemakers.": "Kamu salah satu Turmoil Troublemakers.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Channel pribadimu di Discord adalah #troublemakers, tempat para pemimpin meminta idemu.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "Anggota aktif dan tepercaya yang membantu pemimpin merencanakan, dengan channel Discord sendiri. Pemimpin memilih siapa yang bergabung. Inilah yang mereka lihat:",
+ "{count}+ weeks in the clan": "{count}+ minggu di klan",
+ "{count} days": "{count} hari",
+ "Contribution score of {count}+": "Skor kontribusi {count}+",
+ "No strikes": "Tanpa peringatan",
+ "Your score shows after your first two weeks and your first full war.": "Skormu muncul setelah dua minggu pertamamu dan perang penuh pertamamu.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "Kamu memenuhi panduan. Pertahankan, dan pemimpin mungkin akan mengundangmu.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

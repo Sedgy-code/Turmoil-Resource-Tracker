@@ -1580,5 +1580,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 連續 {count} 週！感謝你讓公會的數字保持最新。",
  "{days}d {hours}h": "{days} 天 {hours} 小時",
  "{hours}h {minutes}m": "{hours} 小時 {minutes} 分鐘",
- "{minutes}m": "{minutes} 分鐘"
+ "{minutes}m": "{minutes} 分鐘",
+ "Troublemakers to check on": "需要關注的 Troublemakers",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "這些 Turmoil Troublemakers 的分數低於 {count} 或有警告。是否退出由領袖決定。",
+ "Score {count}": "分數 {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "無法載入。請檢查網路連線，然後重新開啟此頁面。",
+ "You’re one of the Turmoil Troublemakers.": "你是 Turmoil Troublemakers 的一員。",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "你在 Discord 上的專屬頻道是 #troublemakers，領袖會在那裡徵求你的想法。",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "值得信賴、積極活躍、幫助領袖做計畫的成員，擁有自己的 Discord 頻道。由領袖決定誰加入。他們看重的是：",
+ "{count}+ weeks in the clan": "在部落 {count}+ 週",
+ "{count} days": "{count} 天",
+ "Contribution score of {count}+": "貢獻分數 {count}+",
+ "No strikes": "沒有警告",
+ "Your score shows after your first two weeks and your first full war.": "你的分數會在你的前兩週和第一次完整參加戰爭後顯示。",
+ "You meet the guide. Keep it up, and a leader may invite you.": "你已符合標準。繼續保持，領袖可能會邀請你。",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

@@ -1580,5 +1580,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} semaines d’affilée ! Grâce à toi, les chiffres du clan restent à jour.",
  "{days}d {hours}h": "{days} j {hours} h",
  "{hours}h {minutes}m": "{hours} h {minutes} min",
- "{minutes}m": "{minutes} min"
+ "{minutes}m": "{minutes} min",
+ "Troublemakers to check on": "Troublemakers à surveiller",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Ces Turmoil Troublemakers ont un score inférieur à {count} ou un avertissement. Les chefs décident s’ils quittent le groupe.",
+ "Score {count}": "Score {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "Impossible de charger. Vérifie ta connexion, puis rouvre cette page.",
+ "You’re one of the Turmoil Troublemakers.": "Tu fais partie des Turmoil Troublemakers.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Ton salon privé sur Discord est #troublemakers, où les chefs demandent tes idées.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "Des membres actifs et de confiance qui aident les chefs à planifier, avec leur propre salon Discord. Les chefs choisissent qui rejoint. Voici ce qu’ils regardent :",
+ "{count}+ weeks in the clan": "{count}+ semaines dans le clan",
+ "{count} days": "{count} jours",
+ "Contribution score of {count}+": "Score de contribution de {count}+",
+ "No strikes": "Aucun avertissement",
+ "Your score shows after your first two weeks and your first full war.": "Ton score apparaît après tes deux premières semaines et ta première guerre complète.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "Tu remplis les critères. Continue comme ça, et un chef pourrait t’inviter.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }
