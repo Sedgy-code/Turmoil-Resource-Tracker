@@ -385,7 +385,7 @@
   display: inline-flex;
 }
 .guide-section {
-  margin-top: 30px;
+  margin-top: 22px;
 }
 .guide-section h2 {
   font-size: 18px;
@@ -395,7 +395,7 @@
 .guide-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 8px;
 }
 .guide-card {
   padding: 14px;
@@ -429,11 +429,53 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.guide-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
+/* Each card is one row: number, picture and the box's name. Tapping the name opens the game
+   screen below it, as "Where do I find this?" does on My Resources. */
+.guide-cards {
+  align-items: start;
+}
+.guide-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 12px;
+}
+.guide-card .field-guide {
+  display: contents;
+}
+.guide-card .field-guide-toggle {
+  flex: 1 1 auto;
+  min-height: 44px;
+  gap: 7px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.guide-card .field-guide-toggle > svg:first-child {
+  color: var(--gold);
+}
+.guide-card .field-guide-toggle > svg:last-child {
+  margin-left: auto;
+  color: var(--gold);
+}
+.guide-card .field-guide-panel {
+  flex: 1 0 100%;
+  margin: 0 0 8px;
+}
+.guide-card .field-guide-panel p {
+  font-size: 13px;
+}
+/* The three summon levels: one card, a button for each screen. */
+.guide-levels .field-guide-toggle {
+  flex: 0 1 auto;
+  font-size: 14px;
+}
+.guide-levels .field-guide-toggle > svg:last-child {
+  margin-left: 0;
+}
+.guide-section .guide-levels-heading {
+  margin-top: 22px;
 }
 .guide-footer {
   margin-top: 34px;

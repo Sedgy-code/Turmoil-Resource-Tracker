@@ -210,6 +210,9 @@
 .planning-equipped-slots dd { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 .planning-equipped-profile > p { margin-top: 18px; color: var(--subtle); font-size: 12px; line-height: 1.7; }
 .planning-shop-filters { gap: 8px; }
+/* One tier at a time: five equal buttons, each at least 44 px tall. */
+.planning-tier-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.planning-tier-picker button { min-height: 44px; padding: 8px 4px; font-size: 13px; }
 .planning-shop-load-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0; }
 .planning-tier-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 0 15px; }
 .planning-tier-heading .planning-eyebrow { margin-bottom: 7px; }

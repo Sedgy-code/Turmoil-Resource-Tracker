@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorText } from "@/lib/error-text";
 import { Check, ChevronDown, Coins, LoaderCircle, Sparkles } from "lucide-react";
-import { COSMETIC_CATEGORIES, COSMETIC_CATEGORY_LABELS, REWARD_TIERS } from "@/lib/dew";
+import { COSMETIC_CATEGORIES, COSMETIC_CATEGORY_LABELS, openingTier, REWARD_TIERS, type RewardTier } from "@/lib/dew";
 import { announceClanPointsUpdate } from "@/lib/clan-points";
 import { numberFormat } from "@/lib/resources";
 import type { CosmeticCategory, DashboardResponse, DewItem, DewResponse, Member } from "@/lib/types";
@@ -52,6 +52,8 @@ export function DewStore({ data, notify, refresh }: Props) {
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [category, setCategory] = useState<CosmeticCategory | "all">("all");
+  // One tier at a time. It's picked once, when the shop first loads, then stays where the member puts it.
+  const [tier, setTier] = useState<RewardTier | null>(null);
   // Spending points asks first, in the card itself, so a stray tap never buys anything.
   const [confirming, setConfirming] = useState<string | null>(null);
   const loading = useRef<AbortController | null>(null);
@@ -68,6 +70,7 @@ export function DewStore({ data, notify, refresh }: Props) {
       const result = await request<DewResponse>("/api/dew", { signal: controller.signal });
       if (generation === requestGeneration.current) {
         setWallet(result);
+        setTier((old) => old ?? openingTier(result.items, result.owned, result.balance));
         announceClanPointsUpdate(data.currentUser.id, result.balance);
         setLoadError("");
       }
@@ -138,6 +141,7 @@ export function DewStore({ data, notify, refresh }: Props) {
   const equippedMember = { ...data.currentUser, badge: wallet.equippedCosmetics.badge, cosmetics: wallet.equippedCosmetics };
   const filtered = (items: DewItem[]) => items.filter((item) => category === "all" || item.category === category);
   const legacyItems = filtered(wallet.items.filter((item) => item.legacy));
+  const shownTier = tier ?? openingTier(wallet.items, wallet.owned, wallet.balance);
 
   function rewardCard(item: DewItem) {
     if (!wallet) return null;
@@ -213,15 +217,24 @@ export function DewStore({ data, notify, refresh }: Props) {
         {COSMETIC_CATEGORIES.map((slot) => <button key={slot} aria-pressed={category === slot} onClick={() => setCategory(slot)}>{categoryLabel(slot)}</button>)}
       </div>
 
-      {REWARD_TIERS.map((price, index) => {
-        const items = filtered(wallet.items.filter((item) => !item.legacy && item.cost === price));
+      <div className="planning-tabs planning-tier-picker" role="group" aria-label={t("Reward tiers")}>
+        {REWARD_TIERS.map((price, index) => (
+          <button key={price} aria-pressed={shownTier === price} onClick={() => setTier(price)} aria-label={t("Tier {number}: {count} Clan Points each", { number: index + 1, count: numberFormat(price) })}>
+            <Coins size={14} aria-hidden="true" />{numberFormat(price)}
+          </button>
+        ))}
+      </div>
+
+      {(() => {
+        const index = REWARD_TIERS.indexOf(shownTier);
+        const items = filtered(wallet.items.filter((item) => !item.legacy && item.cost === shownTier));
         return items.length ? (
-          <section className="planning-reward-tier" key={price} aria-label={t("Tier {number}: {count} Clan Points each", { number: index + 1, count: numberFormat(price) })}>
-            <div className="planning-tier-heading"><div><span className="planning-eyebrow">{t("Tier {number}", { number: index + 1 })}</span><h2>{t("{count} Clan Points", { count: numberFormat(price) })} <small>{t("per item")}</small></h2></div><span>{category === "all" ? t("Four ways to make your profile yours") : categoryLabel(category)}</span></div>
+          <section className="planning-reward-tier" aria-label={t("Tier {number}: {count} Clan Points each", { number: index + 1, count: numberFormat(shownTier) })}>
+            <div className="planning-tier-heading"><div><span className="planning-eyebrow">{t("Tier {number}", { number: index + 1 })}</span><h2>{t("{count} Clan Points", { count: numberFormat(shownTier) })} <small>{t("per item")}</small></h2></div><span>{category === "all" ? t("Four ways to make your profile yours") : categoryLabel(category)}</span></div>
             <div className="planning-store-grid">{items.map(rewardCard)}</div>
           </section>
         ) : null;
-      })}
+      })()}
 
       {/* The original collection folds away: it's older, cheaper badges most members already know. */}
       {legacyItems.length > 0 && <details className="planning-reward-tier planning-legacy-rewards" aria-label={t("The original collection")}><summary className="planning-tier-heading"><div><span className="planning-eyebrow">{t("The original collection")}</span><h2>{t("Classic badges")}</h2></div><span>{t("Your earlier purchases are still yours")}</span><ChevronDown size={18} className="planning-legacy-chevron" aria-hidden="true" /></summary><div className="planning-store-grid">{legacyItems.map(rewardCard)}</div></details>}

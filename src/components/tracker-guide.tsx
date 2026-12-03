@@ -6,19 +6,23 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, LogIn, Save } from "lucide-react";
 import { ClanBrand } from "./clan-brand";
 import { LanguagePicker } from "./language-picker";
-import { FIELD_PICTURES, type GuidedField } from "./field-guide";
+import { FieldGuide, type GuidedField } from "./field-guide";
 import { RESOURCE_ICONS } from "./resource-icons";
 import type { ResourceKey } from "@/lib/resources";
 import { LANGUAGES, LanguageProvider, useLanguage, type Language } from "@/lib/i18n";
 
-/** The 13 boxes on My Resources, grouped by the game screen they come from. */
-const SECTIONS: { screen: string; fields: { field: GuidedField; label: string; where: string }[] }[] = [
+type Guided = { field: GuidedField; label: string; where: string };
+
+/**
+ * The 13 boxes on My Resources, grouped by the game screen they come from. The three summon levels
+ * are found the same way on each screen, so they share one card (LEVELS).
+ */
+const SECTIONS: { screen: string; fields: Guided[] }[] = [
   {
     screen: "Skills screen",
     fields: [
       { field: "skillTickets", label: "Skill Tickets", where: "Skills screen → the green ticket number at the top left." },
       { field: "fiveSkills", label: "Skill summon cost (×5)", where: "Skills screen → the number on the blue “Summon x5” button." },
-      { field: "skillLevel", label: "Skill level", where: "Skills screen → tap ⓘ next to Summon. Use the Level number at the top." },
     ],
   },
   {
@@ -26,7 +30,6 @@ const SECTIONS: { screen: string; fields: { field: GuidedField; label: string; w
     fields: [
       { field: "mountKeys", label: "Mount Keys", where: "Mounts screen → the key number at the top." },
       { field: "mount", label: "Mount summon cost (×1)", where: "Mounts screen → the number on the blue “Summon x1” button." },
-      { field: "mountLevel", label: "Mount level", where: "Mounts screen → tap ⓘ next to Summon. Use the Level number at the top." },
       { field: "mountsToMerge", label: "Mounts to Merge", where: "Tap a mount → Upgrade → select all spare mounts → use the “Selected” number." },
     ],
   },
@@ -34,7 +37,6 @@ const SECTIONS: { screen: string; fields: { field: GuidedField; label: string; w
     screen: "Pets screen",
     fields: [
       { field: "eggshellsTotal", label: "Eggshells total", where: "Pets screen → the eggshell number at the top left." },
-      { field: "eggLevel", label: "Egg/pet level", where: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." },
       { field: "eggsPetsTotal", label: "Total eggs/pets", where: "Tap a pet → Upgrade → select all spare eggs/pets → use the “Selected” number." },
     ],
   },
@@ -53,6 +55,25 @@ const SECTIONS: { screen: string; fields: { field: GuidedField; label: string; w
     ],
   },
 ];
+
+const LEVELS: Guided[] = [
+  { field: "skillLevel", label: "Skill level", where: "Skills screen → tap ⓘ next to Summon. Use the Level number at the top." },
+  { field: "mountLevel", label: "Mount level", where: "Mounts screen → tap ⓘ next to Summon. Use the Level number at the top." },
+  { field: "eggLevel", label: "Egg/pet level", where: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." },
+];
+
+/** A box on My Resources: its name opens the picture of the game screen, as on My Resources. */
+function GuideCard({ number, field, label, where }: Guided & { number: number }) {
+  const { t } = useLanguage();
+  const Picture = field in RESOURCE_ICONS ? RESOURCE_ICONS[field as ResourceKey] : null;
+  return (
+    <article className="guide-card">
+      <span className="guide-number">{number}</span>
+      {Picture && <Picture size={24} />}
+      <FieldGuide field={field} hint={t(where)} label={t(label)} />
+    </article>
+  );
+}
 
 function GuideContent() {
   const { t, setLanguage } = useLanguage();
@@ -86,22 +107,22 @@ function GuideContent() {
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
-      {SECTIONS.map(({ screen, fields }) => (
+      {SECTIONS.map(({ screen, fields }, index) => (
         <section className="guide-section" key={screen}>
           <h2>{t(screen)}</h2>
           <div className="guide-cards">
-            {fields.map(({ field, label, where }) => {
-              number += 1;
-              return (
-                <article className="guide-card" key={field}>
-                  <h3><span className="guide-number">{number}</span>{field in RESOURCE_ICONS && (() => { const Picture = RESOURCE_ICONS[field as ResourceKey]; return <Picture size={24} />; })()}{t(label)}</h3>
-                  <p>{t(where)}</p>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small static screenshots */}
-                  <img src={FIELD_PICTURES[field]} alt={t(where)} loading="lazy" decoding="async" />
-                </article>
-              );
-            })}
+            {fields.map((item) => <GuideCard key={item.field} number={++number} {...item} />)}
           </div>
+          {/* After the Pets screen: the three summon levels, found the same way on each screen. */}
+          {index === 2 && <>
+            <h2 className="guide-levels-heading">{t("Summon levels")}</h2>
+            <div className="guide-cards">
+              <article className="guide-card guide-levels">
+                <span className="guide-number">{++number}</span>
+                {LEVELS.map(({ field, label, where }) => <FieldGuide key={field} field={field} hint={t(where)} label={t(label)} />)}
+              </article>
+            </div>
+          </>}
         </section>
       ))}
       <footer className="guide-footer">
