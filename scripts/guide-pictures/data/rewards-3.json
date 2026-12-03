@@ -1,0 +1,21 @@
+{
+  "replaces": "rewards-3.webp",
+  "version": 2,
+  "guide": "Rewards",
+  "title": "Clan Tiers",
+  "subtitle": "Win Clan Wars to earn Tier Points. The higher Turmoil's tier, the better everyone's rewards.",
+  "note": "Tier sets the Clan War Rewards row you get",
+  "cards": [
+    {"tier": "SSS", "points": "50+", "label": "tier points"},
+    {"tier": "SS", "points": "35+", "label": "tier points"},
+    {"tier": "S", "points": "25+", "label": "tier points"},
+    {"tier": "A", "points": "20+", "label": "tier points"},
+    {"tier": "B", "points": "15+", "label": "tier points"},
+    {"tier": "C", "points": "10+", "label": "tier points"},
+    {"tier": "D", "points": "5+", "label": "tier points"},
+    {"tier": "E", "points": "0+", "label": "tier points"}
+  ],
+  "parts": [
+    {}
+  ]
+}

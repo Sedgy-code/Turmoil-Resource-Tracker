@@ -1,0 +1,339 @@
+/*
+ * Shared look of the Turmoil guide pictures (render.mjs puts this in every page).
+ * Crest palette: charcoal background, gold titles and borders, emerald accents.
+ * Pictures are 1080 px wide; table text is 34 px so it stays readable on a phone.
+ *
+ * Fonts (all offline):
+ *   titles  "Liberation Serif" bold  (same letter widths as Times New Roman)
+ *   text    "Carlito"                (same letter widths as Calibri; narrow, so wide tables fit)
+ *   labels  "Liberation Sans" bold   (same letter widths as Arial)
+ */
+:root {
+  --title-font: "Liberation Serif", "Times New Roman", Times, serif;
+  --text-font: "Carlito", Calibri, sans-serif;
+  --label-font: "Liberation Sans", Arial, Helvetica, sans-serif;
+
+  --bg: #080808;
+  --frame: #8b6518;
+  --frame-inner: #2b2b2b;
+  --gold-top: #f8dd82;
+  --gold-bottom: #d8a028;
+  --gold: #e1c574;
+  --emerald: #56c26a;
+  --cream: #f0eee2;
+  --cream-key: #e7e2c8;
+  --subtitle: #c6cbb6;
+  --muted: #8f9088;
+  --mint: #e5fbe8;
+  --accent: #b8f2c2;
+
+  --table-border: #74653f;
+  --head-top: #393736;
+  --head-bottom: #23241f;
+  --head-line: #806329;
+  --row-a: #151812;
+  --row-b: #0f120e;
+  --cell-line: #2b2f26;
+  --empty: #33372f;
+
+  --box-border: #cfa33b;
+  --box-top: #4a3a12;
+  --box-bottom: #332809;
+  --box-text: #fce79a;
+}
+
+* { box-sizing: border-box; }
+html { background: #050505; }
+body {
+  margin: 0;
+  width: 1080px;
+  background: #050505;
+  color: var(--cream);
+  font-family: var(--text-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Frame: thin gold edge, a dark inner line, emerald glow at the top, warm glow at the bottom. */
+.frame {
+  position: relative;
+  border: 3px solid var(--frame);
+  border-radius: 16px;
+  padding: 30px 26px 24px;
+  background:
+    radial-gradient(ellipse 620px 250px at 52% 0, #11401bcc, #11401b00 100%),
+    radial-gradient(ellipse 520px 150px at 50% 100%, #33200acc, #33200a00 100%),
+    var(--bg);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--frame-inner);
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+/* Header: crest, small guide name, gold title, one-line explanation. */
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.crest {
+  flex: none;
+  width: 124px;
+  height: 124px;
+  filter: drop-shadow(0 0 14px #2fbf4a33);
+}
+.head-text { min-width: 0; }
+.kicker {
+  margin: 0 0 4px;
+  font: 700 27px/1.2 var(--label-font);
+  letter-spacing: 0.3em;
+  color: var(--emerald);
+  text-transform: uppercase;
+}
+.title {
+  margin: 0;
+  font: 700 56px/1.04 var(--title-font);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, var(--gold-top) 15%, var(--gold-bottom) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #3a2506);
+}
+.title .keep { white-space: nowrap; }
+.subtitle {
+  position: relative;
+  margin: 18px 0 0;
+  font: 400 34px/1.22 var(--text-font);
+  color: var(--subtitle);
+}
+
+/* Tables */
+.block { position: relative; margin-top: 24px; }
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px 10px;
+  border: 2px solid var(--table-border);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, var(--caption-bg, #2a2a26), #151614 70%);
+}
+.caption h2 {
+  margin: 0;
+  font: 700 44px/1.1 var(--title-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--caption-color, var(--gold));
+}
+.caption p {
+  margin: 0;
+  font: 400 30px/1.2 var(--text-font);
+  color: #e5dfcc;
+  text-align: right;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid var(--table-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--row-b);
+}
+.caption + table { border-radius: 0 0 14px 14px; }
+th {
+  padding: 10px 4px;
+  background: linear-gradient(180deg, var(--head-top), var(--head-bottom));
+  border-bottom: 2px solid var(--head-line);
+  border-left: 1px solid var(--cell-line);
+  font: 700 22px/1.15 var(--text-font);
+  color: var(--gold);
+  text-transform: uppercase;
+  text-align: center;
+  vertical-align: middle;
+}
+th:first-child { border-left: 0; }
+th.key {
+  padding-left: 14px;
+  text-align: left;
+  font: 700 21px/1.2 var(--label-font);
+  letter-spacing: 0.06em;
+  color: var(--cream-key);
+}
+th small {
+  display: block;
+  margin-top: 2px;
+  font: 400 22px/1.15 var(--text-font);
+  color: var(--subtitle);
+  text-transform: none;
+}
+th .dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 2px;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 7px 2px;
+  border-radius: 7px;
+  font: 700 20px/1.15 var(--text-font);
+  color: #15130c;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 4px 4px;
+  border-top: 1px solid var(--cell-line);
+  border-left: 1px solid var(--cell-line);
+  font: 700 34px/1.1 var(--text-font);
+  color: var(--cream);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+td:first-child { border-left: 0; }
+tbody tr:first-child td { border-top: 0; }
+tbody tr:nth-child(odd) td { background: var(--row-a); }
+tbody tr:nth-child(even) td { background: var(--row-b); }
+td.key {
+  padding-left: 14px;
+  text-align: left;
+  color: var(--cream-key);
+}
+td.empty { color: var(--empty); }
+td.mint { color: var(--mint); }
+
+/* The most likely result: gold box. */
+tbody tr td.best {
+  background: linear-gradient(180deg, var(--box-top), var(--box-bottom));
+  box-shadow: inset 0 0 0 2px var(--box-border);
+  color: var(--box-text);
+}
+
+/* Base, Ascend and Total lines: emerald text. */
+tr.accent td { color: var(--accent); }
+tr.accent td.key { font-weight: 700; }
+
+/* Tech groups (T1–T5): one big gold label per group. */
+td.group {
+  background: linear-gradient(180deg, #1b1d18, #121410) !important;
+  border-right: 1px solid var(--cell-line);
+  font: 700 46px/1 var(--title-font);
+  color: #ecc661;
+  text-align: center;
+  padding: 0 10px;
+}
+tr.group-start td { border-top: 2px solid var(--table-border); }
+
+/* Clan war tiers: coloured tier badge, then the points. */
+.tier {
+  display: inline-block;
+  min-width: 84px;
+  margin-right: 14px;
+  padding: 4px 10px 3px;
+  border-radius: 8px;
+  font: 700 30px/1.1 var(--text-font);
+  color: #15130c;
+  text-align: center;
+}
+
+/* Win and loss tables. */
+.tone-win td:not(.key) { color: #e5faec; }
+.tone-loss td:not(.key) { color: #b8b9ab; font-weight: 400; }
+
+/* Clan tier cards. */
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 26px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 24px;
+  border: 2px solid var(--table-border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #13160f, #0d0f0b);
+}
+.card .tier {
+  min-width: 132px;
+  margin: 0;
+  padding: 12px 10px 10px;
+  font-size: 44px;
+}
+.card-text strong { display: block; font: 700 46px/1.05 var(--text-font); color: #f2f0e1; }
+.card-text span { display: block; font: 400 34px/1.15 var(--text-font); color: #b3b5ab; }
+
+/* Footer: note on the left, TURMOIL · S27 between two emerald diamonds on the right. */
+.foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 18px;
+  padding: 0 4px;
+}
+.note {
+  margin: 0;
+  font: 400 34px/1.2 var(--text-font);
+  color: var(--muted);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 0 auto;
+  font: 700 27px/1 var(--label-font);
+  letter-spacing: 0.3em;
+  color: #dfc577;
+  white-space: nowrap;
+}
+.brand .gem {
+  width: 24px;
+  height: 24px;
+  transform: rotate(45deg);
+  border: 3px solid #c9a646;
+  background: linear-gradient(135deg, #9ff28a, #2fb24a 55%, #157a2c);
+  box-shadow: 0 0 10px #2fbf4a55;
+}
+.brand .gem:last-child { margin-left: -6px; }
+
+/* Rarity, era and tier colours (from the old pictures). */
+.c-common, .c-primitive, .c-c, .c-d, .c-e { background: #d8d5c8; }
+.c-rare, .c-medieval, .c-b { background: #5dc8ef; }
+.c-epic, .c-early-modern, .c-a { background: #5ee07a; }
+.c-legendary, .c-modern, .c-s { background: #ffd84d; }
+.c-ultimate, .c-space, .c-ss { background: #ff6b6b; }
+.c-mythic, .c-interstellar { background: #d57dff; }
+.c-sss { background: #c77dff; }
+.c-multiverse { background: #72f1e3; }
+.c-quantum { background: #9b7dff; }
+.c-underworld { background: #ca8a6a; }
+.c-divine { background: #efa339; }
+
+/* League colours (ranked league tables). */
+.l-diamond { --caption-color: #c781fd; --caption-bg: #2d2039; }
+.l-platinum { --caption-color: #5ec7f1; --caption-bg: #1c493c; }
+.l-gold { --caption-color: #e8a44e; --caption-bg: #342811; }
+.l-silver { --caption-color: #d2d4d6; --caption-bg: #2e3130; }
+.l-bronze { --caption-color: #c68e77; --caption-bg: #2f221b; }
+.l-unranked { --caption-color: #9b978f; --caption-bg: #242422; }
+.l-win { --caption-color: #bfefc6; --caption-bg: #173a20; }
+.l-loss { --caption-color: #cecdb6; --caption-bg: #2a2a26; }

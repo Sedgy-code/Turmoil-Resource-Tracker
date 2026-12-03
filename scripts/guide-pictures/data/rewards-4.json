@@ -1,0 +1,153 @@
+{
+  "replaces": "rewards-4.webp",
+  "version": 2,
+  "guide": "Rewards",
+  "title": "Ranked League Rewards",
+  "subtitle": "Rewards for your finishing rank in each league. Claim within 1 day or they're gone for good.",
+  "note": "Up = promoted · down = demoted",
+  "tables": [
+    {
+      "caption": "Diamond",
+      "captionNote": "1–60 stay · 61–100 down",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "2.73k", "136k", "3.27k", "906", "2.73k", "1.36k"],
+        ["2nd", "2.52k", "126k", "3.02k", "837", "2.52k", "1.26k"],
+        ["3rd", "2.31k", "115k", "2.77k", "767", "2.31k", "1.15k"],
+        ["4–5", "2.1k", "105k", "2.52k", "697", "2.1k", "1.05k"],
+        ["6–10", "1.89k", "94.5k", "2.26k", "627", "1.89k", "945"],
+        ["11–20", "1.68k", "84k", "2.01k", "558", "1.68k", "840"],
+        ["21–50", "1.47k", "73.5k", "1.76k", "488", "1.47k", "735"],
+        ["51–100", "1.26k", "63k", "1.51k", "418", "1.26k", "630"]
+      ]
+    },
+    {
+      "caption": "Platinum",
+      "captionNote": "1–10 up · 11–69 stay · 70–100 down",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "1.59k", "79.6k", "1.91k", "529", "1.59k", "796"],
+        ["2nd", "1.47k", "73.5k", "1.76k", "488", "1.47k", "735"],
+        ["3rd", "1.34k", "67.3k", "1.61k", "447", "1.34k", "674"],
+        ["4–5", "1.22k", "61.2k", "1.47k", "407", "1.22k", "613"],
+        ["6–10", "1.1k", "55.1k", "1.32k", "366", "1.1k", "551"],
+        ["11–20", "980", "49k", "1.17k", "325", "980", "490"],
+        ["21–50", "858", "42.8k", "1.02k", "285", "858", "429"],
+        ["51–100", "735", "36.7k", "882", "244", "735", "368"]
+      ]
+    },
+    {
+      "caption": "Gold",
+      "captionNote": "1–20 up · 21–79 stay · 80–100 down",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "910", "45.5k", "1.09k", "302", "910", "455"],
+        ["2nd", "840", "42k", "1k", "279", "840", "420"],
+        ["3rd", "770", "38.5k", "924", "256", "770", "385"],
+        ["4–5", "700", "35k", "840", "232", "700", "350"],
+        ["6–10", "630", "31.5k", "756", "209", "630", "315"],
+        ["11–20", "560", "28k", "672", "186", "560", "280"],
+        ["21–50", "490", "24.5k", "588", "163", "490", "245"],
+        ["51–100", "420", "21k", "504", "139", "420", "210"]
+      ]
+    },
+    {
+      "caption": "Silver",
+      "captionNote": "1–50 up · 51–89 stay · 90–100 down",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "455", "22.7k", "546", "151", "455", "228"],
+        ["2nd", "420", "21k", "504", "139", "420", "210"],
+        ["3rd", "385", "19.2k", "462", "128", "385", "193"],
+        ["4–5", "350", "17.5k", "420", "116", "350", "175"],
+        ["6–10", "315", "15.7k", "378", "105", "315", "158"],
+        ["11–20", "280", "14k", "336", "93", "280", "140"],
+        ["21–50", "245", "12.2k", "294", "81", "245", "123"],
+        ["51–100", "210", "10.5k", "252", "70", "210", "105"]
+      ]
+    },
+    {
+      "caption": "Bronze",
+      "captionNote": "1–80 up · 81–100 stay",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "228", "11.3k", "273", "76", "228", "114"],
+        ["2nd", "210", "10.5k", "252", "70", "210", "105"],
+        ["3rd", "193", "9.62k", "231", "64", "193", ""],
+        ["4–5", "175", "8.75k", "210", "58", "175", ""],
+        ["6–10", "158", "7.87k", "189", "52", "", ""],
+        ["11–20", "140", "7k", "168", "46", "", ""],
+        ["21–50", "123", "6.12k", "147", "41", "", ""],
+        ["51–100", "105", "5.25k", "126", "35", "", ""]
+      ]
+    },
+    {
+      "caption": "Unranked",
+      "captionNote": "1–90 up · 91–100 stay",
+      "columns": [
+        {"label": "Rank", "key": true},
+        {"label": "Hammers"},
+        {"label": "Coins"},
+        {"label": "Skill tix"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"}
+      ],
+      "rows": [
+        ["1st", "114", "5.68k", "137", "38", "114", ""],
+        ["2nd", "105", "5.25k", "126", "35", "105", ""],
+        ["3rd", "96", "4.81k", "116", "32", "96", ""],
+        ["4–5", "88", "4.37k", "105", "29", "", ""],
+        ["6–10", "79", "3.93k", "95", "", "", ""],
+        ["11–20", "70", "3.5k", "", "", "", ""],
+        ["21–50", "61", "3.06k", "", "", "", ""],
+        ["51–100", "53", "2.62k", "", "", "", ""]
+      ]
+    }
+  ],
+  "parts": [
+    {"title": "Ranked League Rewards · Diamond & Platinum", "tables": ["Diamond", "Platinum"]},
+    {"title": "Ranked League Rewards · Gold & Silver", "tables": ["Gold", "Silver"]},
+    {"title": "Ranked League Rewards · Bronze & Unranked", "tables": ["Bronze", "Unranked"]}
+  ]
+}
