@@ -133,7 +133,7 @@ export function MePage({ data, notify, refresh, onSignOut, onOpenGuide }: {
         <p className="me-points-week">{t("This week")}</p>
         <ul className="me-earn">
           <li className={wallet.resourceRewardEarned ? "done" : ""}><span aria-hidden="true">{wallet.resourceRewardEarned ? <Check size={14} strokeWidth={3} /> : null}</span>{t("Save your resources")}<b>+20</b></li>
-          <li className={wallet.voteRewardEarned ? "done" : ""}><span aria-hidden="true">{wallet.voteRewardEarned ? <Check size={14} strokeWidth={3} /> : null}</span>{t("Vote for clan days")}<b>+10</b></li>
+          <li className={wallet.voteRewardEarned ? "done" : ""}><span aria-hidden="true">{wallet.voteRewardEarned ? <Check size={14} strokeWidth={3} /> : null}</span>{t("Vote for Fight Days")}<b>+10</b></li>
           <li className={wallet.snipeRewardEarned ? "done" : ""}><span aria-hidden="true">{wallet.snipeRewardEarned ? <Check size={14} strokeWidth={3} /> : null}</span>{t("Join a snipe")}<b>+10</b></li>
         </ul>
         {spent > 0 && <p className="me-spent">{t("Spent in the shop: {count}", { count: numberFormat(spent) })}</p>}

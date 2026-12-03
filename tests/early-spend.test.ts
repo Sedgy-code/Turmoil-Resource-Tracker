@@ -115,8 +115,8 @@ test("on a snipe day, the top 20 who can ascend may ask; outside their night the
   // Pets score on Day 3 too, but the snipe is Skills only: nothing to ask for. Day 1 is over.
   const noSnipe = await earlySpendCheck(gulf, { day: 3, resource: "pets" }, deps);
   assert.deepEqual([noSnipe.canAsk, noSnipe.blocked], [false, "No snipe is planned for this line that day, so there’s nothing to spend early for."]);
-  assert.equal((await earlySpendCheck(gulf, { day: 1, resource: "skills" }, deps)).blocked, "That clan day is over.");
-  assert.equal((await earlySpendCheck(gulf, { day: 2, resource: "skills" }, deps)).blocked, "That isn’t a clan day for this line.");
+  assert.equal((await earlySpendCheck(gulf, { day: 1, resource: "skills" }, deps)).blocked, "That Fight Day is over.");
+  assert.equal((await earlySpendCheck(gulf, { day: 2, resource: "skills" }, deps)).blocked, "That isn’t a Fight Day for this line.");
 
   // The Gulf: 01:30–03:30, their night. No reason needed.
   const night = await earlySpendCheck(gulf, { day: 3, resource: "skills" }, deps);

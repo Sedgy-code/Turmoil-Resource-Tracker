@@ -116,7 +116,7 @@ test("the post is an embed like the app's table, in English, never pinging anyon
   });
   const { content, embed } = spendingPost(3, [line], "https://tracker.example");
   assert.equal(content, "Find your place below, and ask questions here.");
-  assert.equal(embed.title, "📋 Spending order – Day 3 (clan day)");
+  assert.equal(embed.title, "📋 Spending order – Day 3 (Fight Day)");
   assert.equal(embed.url, "https://tracker.example/spending-order");
   assert.equal(embed.author.iconUrl, "https://tracker.example/app-icons/icon-192.png");
   assert.equal(embed.description, "Day 3 is on now. Spend in this order.\n🎯 Snipers first, then ⏫ ascending, then the biggest stockpiles (war points).");

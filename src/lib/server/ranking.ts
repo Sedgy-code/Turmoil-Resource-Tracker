@@ -113,9 +113,10 @@ async function computeRanking(connection: Database, now: Date, options: { fetche
   // a record is theirs when it started after they joined (missing from it counts as 0), or when they
   // scored in it anyway (Discord's join date can be a few days after joining in the game).
   // Save weeks don't count for war points: leadership asked nobody to spend, so saving as asked isn't marked down.
+  // Likewise Hold all donations weeks don't count for vials (the race week is the war's week).
   const recentRecords = async (kind: "war" | "vials") => {
     const records = await connection.query(`SELECT id, week_start::text AS week FROM war_results WHERE kind = $1
-      ${kind === "war" ? "AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE)" : ""}
+      ${kind === "war" ? "AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE)" : "AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE vials = 'hold')"}
       ORDER BY week_start DESC, created_at DESC LIMIT $2`, [kind, RECENT_RECORDS]);
     return Promise.all(records.map(async (record) => {
       const week = String(record.week).slice(0, 10);

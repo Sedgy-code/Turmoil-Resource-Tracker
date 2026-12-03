@@ -23,13 +23,13 @@ function writeFlag(key: string) {
 
 /** Clan words a newcomer meets on the first screens, each explained in one or two sentences. */
 export const TERMS = {
-  clanDay: { word: "Clan day", text: "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up." },
-  hold: { word: "Hold", text: "Today isn’t a clan day. Keep your resources and spend them on the next clan day." },
-  saveWeek: { word: "Save week", text: "A war leadership expects to lose, so the clan saves instead: no clan days, and nobody spends except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next war, and still update your resources in the Clan Hub." },
-  blackMark: { word: "Black mark", text: "Given in a war when more than 10% of your war points came on days that weren’t clan days." },
+  clanDay: { word: "Fight Day", text: "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up." },
+  hold: { word: "Hold", text: "Today isn’t a Fight Day. Keep your resources and spend them on the next Fight Day." },
+  saveWeek: { word: "Save week", text: "A war leadership expects to lose, so the clan saves instead: no Fight Days, and nobody spends except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next war, and still update your resources in the Clan Hub." },
+  blackMark: { word: "Black mark", text: "Given in a war when more than 10% of your war points came on days that weren’t Fight Days." },
   snipe: { word: "Snipe", text: "A set time when members spend together, all at once, to get ahead of another clan. Say Yes if you can be online then, or Maybe if you're not sure yet." },
   ascending: { word: "Ascending", text: "Tick a pillar if you plan to ascend it this week, or push the new tiers at Ascension 3. You move up the Spending Order for that pillar, after the snipers. Check your place before you push." },
-  spendingOrder: { word: "Spending order", text: "Who spends first on a clan day. Members in that day’s snipe go first, then members ascending that pillar, then the biggest stockpiles." },
+  spendingOrder: { word: "Spending order", text: "Who spends first on a Fight Day. Members in that day’s snipe go first, then members ascending that pillar, then the biggest stockpiles." },
   techRace: { word: "Clan Tech Race", text: "A week-long race where clans donate Clan Tech Vials. Each day at 00:00 UTC the lowest clans are knocked out." },
   warPoints: { word: "Potential war points", text: "An estimate of the war points the clan could score if everyone spent what they’ve saved on the right days." },
 } as const;
@@ -90,7 +90,7 @@ export function WelcomeCard() {
     <p className="welcome-lead">{t("Three jobs each week, and the Hub tells you when each one is done.")}</p>
     <ul className="welcome-jobs">
       <li><span className="welcome-mark gold" aria-hidden="true"><CoinStack size={22} /></span><div><strong>{t("Save your resources")}</strong><small>{t("Copy your numbers from the game. It takes about 2 minutes and earns 20 Clan Points.")}</small></div></li>
-      <li><span className="welcome-mark" aria-hidden="true"><Swords size={20} /></span><div><strong>{t("Check Today before you spend")}</strong><small>{t("Spend only on clan days. Spending on other days can earn a black mark.")}</small></div></li>
+      <li><span className="welcome-mark" aria-hidden="true"><Swords size={20} /></span><div><strong>{t("Check Today before you spend")}</strong><small>{t("Spend only on Fight Days. Spending on other days can earn a black mark.")}</small></div></li>
       <li><span className="welcome-mark" aria-hidden="true"><Target size={20} /></span><div><strong>{t("Answer snipes and votes")}</strong><small>{t("Say if you can join a snipe, and vote for next war’s days. Each earns 10 Clan Points.")}</small></div></li>
     </ul>
     <div className="welcome-actions">

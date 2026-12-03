@@ -109,9 +109,9 @@ type LineCheck =
 /** Whether a member can ask to spend a line early on a clan day: a snipe planned and not started, top 20, ready to ascend. */
 export function lineCheck(context: Context, memberId: string, day: number, resource: SpendResource): LineCheck {
   if (!SPEND_RESOURCES.includes(resource) || !resourcesOnDay(day).includes(resource) || !context.clanDays.includes(day)) {
-    return { ok: false, why: "That isn’t a clan day for this line." };
+    return { ok: false, why: "That isn’t a Fight Day for this line." };
   }
-  if (context.now.getTime() >= dayStart(context.week, day + 1).getTime()) return { ok: false, why: "That clan day is over." };
+  if (context.now.getTime() >= dayStart(context.week, day + 1).getTime()) return { ok: false, why: "That Fight Day is over." };
   const snipe = lineSnipe(context, day, resource);
   if (!snipe) return { ok: false, why: "No snipe is planned for this line that day, so there’s nothing to spend early for." };
   if (snipe.startsAt.getTime() <= context.now.getTime()) return { ok: false, why: "That snipe has already started.", snipe };

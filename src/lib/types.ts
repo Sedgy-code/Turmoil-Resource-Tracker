@@ -266,8 +266,19 @@ export interface AscensionsResponse {
 export interface ClanDaysResponse {
   week: string;
   days: number[];
-  /** A save week: leadership expects to lose this war, so nobody spends (there are no clan days). */
+  /** A save week: leadership expects to lose this war, so nobody spends (there are no Fight Days). */
   saveWeek: boolean;
+  /** The vials plan for that week's Clan Tech Race: null until someone sets it. */
+  vials: import("./war-plan").Vials | null;
+  /** Donate X: the vials each member donates this race. */
+  vialsAmount: number | null;
+  vialsNote: string;
+  vialsSource: import("./war-plan").VialsSource;
+  /**
+   * After a leader's save (or for leaders, when a ping is still owed): whether #war-plan got the
+   * change, and whether members still need their ping. Absent when #war-plan isn't involved.
+   */
+  post?: { updated: boolean; pingOwed: boolean } | null;
 }
 export interface WarDayRow {
   member: Member | null;
@@ -360,8 +371,8 @@ export interface ContributionRow {
 }
 /** Leadership jobs that are due right now, for the to-do card at the top of Home. */
 export interface LeaderTodo {
-  /** The clan days aren't picked: this war's (Days 1–5) or the next war's (Days 6–7, with members' votes). */
-  clanDays: { nextWar: boolean; voters: number } | null;
+  /** The war plan isn't complete (Fight Days, vials or both): this war's (Days 1–5) or the next war's (Days 6–7, with members' votes). */
+  clanDays: { nextWar: boolean; voters: number; missing: "days" | "vials" | "both" } | null;
   /** Day 7: the end-of-war screenshots are missing (they reset when the next war starts). */
   warResults: { closesAt: string } | null;
   /** Day 6: the vial donation list is missing (the race resets on Monday 00:00 UTC). */

@@ -1,10 +1,12 @@
 import { warDay, warWeekOf } from "../war-calendar";
 import { currentWeek } from "../resources";
+import { WAR_PLAN_FROM } from "../war-plan";
 import { appUrl } from "./config";
 import { database, type Database } from "./db";
-import { webhookLook } from "./discord-branding";
+import { botSend, remindersChannel } from "./discord-channels";
 import { ApiError } from "./errors";
-import { decided, warPlan } from "./war-days";
+import { SNIPE_CHANNEL_ID } from "./snipe-discord";
+import { complete, decided, vialsUploadDue, warPlan } from "./war-days";
 import { voteCounts } from "./war-votes";
 import { snipeRecognition } from "./war-results";
 
@@ -43,18 +45,18 @@ export function reminderMessage(mentions: string[], link: string): string {
   ].join("\n");
 }
 
-/** Posts the reminder to the Discord channel webhook set in DISCORD_REMINDER_WEBHOOK_URL. */
+/** Posts the reminder in #reminders with the site's bot. Nothing is sent while #reminders is a placeholder. */
 export async function sendWeeklyReminder(
   dependencies: { db?: Database; fetcher?: typeof fetch } = {},
 ): Promise<ReminderResult> {
-  const webhook = process.env.DISCORD_REMINDER_WEBHOOK_URL;
-  if (!webhook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(webhook)) {
-    throw new ApiError(503, "Set DISCORD_REMINDER_WEBHOOK_URL to a Discord webhook to send reminders.", "REMINDER_NOT_CONFIGURED");
-  }
+  const token = process.env.DISCORD_BOT_TOKEN;
+  if (!token) throw new ApiError(503, "Set DISCORD_BOT_TOKEN so the bot can post reminders.", "REMINDER_NOT_CONFIGURED");
   const db = dependencies.db ?? await database();
   const week = currentWeek();
   const pending = await membersWithoutWeeklyUpdate(db, week);
   if (!pending.length) return { week, pending: 0, posted: false };
+  const channel = remindersChannel();
+  if (!channel) return { week, pending: pending.length, posted: false };
   // Discord messages are capped at 2,000 characters; long lists are split.
   const link = `${appUrl()}/resources`;
   const chunks: string[][] = [[]];
@@ -65,17 +67,11 @@ export async function sendWeeklyReminder(
   }
   const fetcher = dependencies.fetcher ?? fetch;
   for (const mentions of chunks) {
-    const response = await fetcher(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...webhookLook(),
-        content: reminderMessage(mentions, link),
-        // Only ping the listed members, never @everyone or roles.
-        allowed_mentions: { parse: [], users: mentions.map((mention) => mention.slice(2, -1)) },
-      }),
-    });
-    if (!response.ok) throw new ApiError(502, "Discord did not accept the reminder.", "REMINDER_FAILED");
+    await botSend(channel, {
+      content: reminderMessage(mentions, link),
+      // Only ping the listed members, never @everyone or roles.
+      allowed_mentions: { parse: [], users: mentions.map((mention) => mention.slice(2, -1)) },
+    }, token, fetcher).catch(() => { throw new ApiError(502, "Discord did not accept the reminder.", "REMINDER_FAILED"); });
   }
   return { week, pending: pending.length, posted: true };
 }
@@ -96,8 +92,8 @@ export function shoutoutMessage(lines: string[], link: string): string {
 export async function sendSnipeShoutout(
   dependencies: { db?: Database; fetcher?: typeof fetch; now?: Date } = {},
 ): Promise<{ posted: boolean; members: number }> {
-  const webhook = process.env.DISCORD_REMINDER_WEBHOOK_URL;
-  if (!webhook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(webhook)) return { posted: false, members: 0 };
+  const token = process.env.DISCORD_BOT_TOKEN;
+  if (!token) return { posted: false, members: 0 };
   const db = dependencies.db ?? await database();
   const counts = await snipeRecognition(db, dependencies.now ?? new Date());
   if (!counts.lastWeek.length) return { posted: false, members: 0 };
@@ -108,17 +104,12 @@ export async function sendSnipeShoutout(
     .sort((a, b) => (counts.recent[b] ?? 0) - (counts.recent[a] ?? 0))
     .slice(0, 40);
   const lines = champions.map((id, index) => `${index < 3 ? ["🥇", "🥈", "🥉"][index] : "🎯"} <@${discordIds.get(id)}> — ${counts.recent[id] ?? 0} (8 wk)`);
-  const response = await (dependencies.fetcher ?? fetch)(webhook, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ...webhookLook(),
-      content: shoutoutMessage(lines, `${appUrl()}/snipes`),
-      // Mention only the thanked members.
-      allowed_mentions: { parse: [], users: champions.map((id) => discordIds.get(id)) },
-    }),
-  });
-  if (!response.ok) throw new ApiError(502, "Discord did not accept the snipe thank-you.", "SHOUTOUT_FAILED");
+  // Posted by the bot in #snipe-chat, where the snipers are.
+  await botSend(process.env.DISCORD_SNIPE_CHANNEL_ID || SNIPE_CHANNEL_ID, {
+    content: shoutoutMessage(lines, `${appUrl()}/snipes`),
+    // Mention only the thanked members.
+    allowed_mentions: { parse: [], users: champions.map((id) => discordIds.get(id)) },
+  }, token, dependencies.fetcher ?? fetch).catch(() => { throw new ApiError(502, "Discord did not accept the snipe thank-you.", "SHOUTOUT_FAILED"); });
   return { posted: true, members: champions.length };
 }
 
@@ -129,9 +120,9 @@ const DAY = 86_400_000;
 /**
  * Jobs the bot reminds leadership about, in the order they appear in a reminder. Daily war screenshots
  * (Days 1–5) aren't one any more: leadership stopped keeping them.
- * - clanDays: pick the clan days (Monday, before the next war's Day 1 starts on Tuesday 00:00 UTC)
+ * - clanDays: the war plan: Fight Days and vials (Monday, before the next war's Day 1 starts on Tuesday 00:00 UTC)
  * - war: the end-of-war screenshots (Monday, Day 7)
- * - vials: the clan tech donation list (Sunday; the race resets Monday 00:00 UTC)
+ * - vials: the clan tech donation list, made on Sunday (the race resets Monday 00:00 UTC); not in a Hold week
  */
 export const LEADERSHIP_TASKS = ["clanDays", "war", "vials"] as const;
 export type LeadershipTask = (typeof LEADERSHIP_TASKS)[number];
@@ -154,14 +145,17 @@ export async function leadershipDue(db: Database, now = new Date(), tasks: reado
   for (const task of LEADERSHIP_TASKS.filter((item) => tasks.includes(item))) {
     if (task === "clanDays") {
       const week = warWeekOf(due.nextWar ? new Date(now.getTime() + DAY) : now);
-      // A save week counts as decided: there are no clan days to pick.
-      if (!decided(await warPlan(db, week))) {
+      // A save week counts as decided: there are no Fight Days to pick. Before the next war, the
+      // vials plan is asked for too (from #war-plan's first war); during the war it's carried over.
+      const plan = await warPlan(db, week);
+      if (due.nextWar && week >= WAR_PLAN_FROM ? !complete(plan) : !decided(plan)) {
         due.tasks.push(task);
         due.votes = (await voteCounts(db, week)).counts;
       }
+    } else if (task === "vials") {
+      if (await vialsUploadDue(db, currentWeek(now))) due.tasks.push(task);
     } else {
-      const week = task === "war" ? warWeekOf(now) : currentWeek(now);
-      const rows = await db.query("SELECT 1 FROM war_results WHERE week_start = $1 AND kind = $2 LIMIT 1", [week, task]);
+      const rows = await db.query("SELECT 1 FROM war_results WHERE week_start = $1 AND kind = 'war' LIMIT 1", [warWeekOf(now)]);
       if (!rows.length) due.tasks.push(task);
     }
   }
@@ -176,8 +170,8 @@ export function leadershipReminderMessage(due: LeadershipDue, base: string): str
         .sort((a, b) => b.count - a.count || a.day - b.day);
       const how = voted.length ? `Members voted for: ${voted.map((item) => `Day ${item.day} (${item.count})`).join(", ")}.` : "Tap the days the clan will spend on.";
       return due.nextWar
-        ? [`🗓️ **Clan days for the next war**: pick them before Day 1 starts (Tuesday 00:00 UTC) → ${base}/war`, how]
-        : [`🗓️ **Clan days this war**: pick them so members know when to spend → ${base}/war`, how];
+        ? [`🗓️ **War plan for the next war**: pick the Fight Days (or Save week) and the vials plan before Day 1 starts (Tuesday 00:00 UTC) → ${base}/war`, how]
+        : [`🗓️ **Fight Days this war**: pick them so members know when to spend → ${base}/war`, how];
     }
     if (task === "war") {
       return [

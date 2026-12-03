@@ -212,6 +212,24 @@ CREATE TABLE IF NOT EXISTS clan_war_days (
 );
 -- A save week: leadership expects to lose that war, so nobody spends and there are no clan days.
 ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS save_week BOOLEAN NOT NULL DEFAULT FALSE;
+-- The war's vials plan (Donate all, Donate X each, or Hold all donations), with the leaders' note.
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials TEXT CHECK (vials IS NULL OR vials IN ('donate_all', 'donate_amount', 'hold'));
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_amount INTEGER CHECK (vials_amount IS NULL OR vials_amount BETWEEN 1 AND 100000);
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_note TEXT NOT NULL DEFAULT '' CHECK (LENGTH(vials_note) <= 200);
+-- 'leaders' (a leader saved it), 'last_week' (carried over by the job) or 'default' (nothing to carry: Donate all).
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_source TEXT NOT NULL DEFAULT 'leaders' CHECK (vials_source IN ('leaders', 'last_week', 'default'));
+-- The one #war-plan post per war, edited in place. content_hash: what was last sent, so an unchanged plan never edits or pings.
+-- ping_owed: a change members must hear about whose ping didn't go out yet. claimed_at: a run is posting it right now.
+CREATE TABLE IF NOT EXISTS war_plan_posts (
+  war_week DATE PRIMARY KEY CHECK (EXTRACT(ISODOW FROM war_week) = 1),
+  channel_id TEXT NOT NULL DEFAULT '',
+  message_id TEXT NOT NULL DEFAULT '',
+  content_hash TEXT NOT NULL DEFAULT '',
+  ping_owed BOOLEAN NOT NULL DEFAULT FALSE,
+  claimed_at TIMESTAMPTZ,
+  posted_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ
+);
 CREATE TABLE IF NOT EXISTS hoarding_rules (
   id TEXT PRIMARY KEY,
   large_multiple NUMERIC NOT NULL CHECK (large_multiple >= 1 AND large_multiple <= 20),

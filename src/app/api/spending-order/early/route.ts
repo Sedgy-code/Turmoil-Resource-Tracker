@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const day = Number(url.searchParams.get("day"));
     const resource = url.searchParams.get("resource") as SpendResource;
-    if (!Number.isInteger(day) || day < 1 || day > 5 || !["skills", "pets", "mounts"].includes(resource)) throw new ApiError(400, "Pick a line and a clan day.", "VALIDATION_ERROR");
+    if (!Number.isInteger(day) || day < 1 || day > 5 || !["skills", "pets", "mounts"].includes(resource)) throw new ApiError(400, "Pick a line and a Fight Day.", "VALIDATION_ERROR");
     return privateResponse(await earlySpendCheck(actor, { day, resource }));
   } catch (error) { return errorResponse(error); }
 }

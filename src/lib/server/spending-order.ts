@@ -312,7 +312,7 @@ export function spendingPost(day: number, orders: SpendOrder[], hub: string, sta
   const write = (limit: number): SpendingPostEmbed => ({
     color: EMBED_COLOR,
     author: { name: "Turmoil Clan Hub", iconUrl: `${hub}/app-icons/icon-192.png`, url: link },
-    title: `📋 Spending order – Day ${day} (clan day)`,
+    title: `📋 Spending order – Day ${day} (Fight Day)`,
     url: link,
     description: [
       starts ? `Day ${day} starts ${utcStart(starts)}. The order updates when it starts.` : `Day ${day} is on now. Spend in this order.`,
@@ -510,7 +510,7 @@ async function refreshTodaysPost(connection: SqlConnection, token: string, fetch
 
 /** Archives and locks a post so the day's talk stays readable but closed. */
 export async function closeThread(threadId: string, token: string, fetcher: typeof fetch): Promise<boolean> {
-  const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json", "X-Audit-Log-Reason": "Clan day over" };
+  const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json", "X-Audit-Log-Reason": "Fight Day over" };
   const locked = await fetcher(`${DISCORD_API}/channels/${threadId}`, { method: "PATCH", headers, body: JSON.stringify({ archived: true, locked: true }) }).catch(() => null);
   if (locked?.ok) return true;
   // Without Manage Threads the bot can still archive its own post.
@@ -622,15 +622,15 @@ export async function postSpendingNow(actor: Member, dependencies: Dependencies 
   const context = await loadContext(connection, now);
   if (context.saveWeek) {
     // A save week has no clan days, just its one post.
-    if (day !== undefined) throw new ApiError(409, "That clan day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
+    if (day !== undefined) throw new ApiError(409, "That Fight Day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
     if (!(await openSavePost(connection, token, dependencies.fetcher ?? fetch, now, saveWeekDraft(context)))) {
       throw new ApiError(409, "The save week post is already up.", "SPENDING_POST_EXISTS");
     }
     return spendingPostPreview(actor, connection, now);
   }
   const postable = postableDays(context);
-  if (!postable.length) throw new ApiError(409, "There’s no clan day coming up to post for.", "NOT_A_CLAN_DAY");
-  if (day !== undefined && !postable.includes(day)) throw new ApiError(409, "That clan day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
+  if (!postable.length) throw new ApiError(409, "There’s no Fight Day coming up to post for.", "NOT_A_CLAN_DAY");
+  if (day !== undefined && !postable.includes(day)) throw new ApiError(409, "That Fight Day has passed or isn’t picked any more.", "NOT_A_CLAN_DAY");
   const posted = await postedDays(connection, context.week);
   const target = day ?? postable.find((item) => !posted.has(item));
   if (target === undefined || posted.has(target) || !(await openPost(connection, token, dependencies.fetcher ?? fetch, now, draftFor(context, target), dayIsOn(context, target)))) {

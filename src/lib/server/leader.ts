@@ -4,11 +4,12 @@ import type { LeaderTodo, Member, SnipeAnswer, StatusResponse, StatusRow, WarAct
 import { randomUUID } from "node:crypto";
 import { appUrl, isDemo } from "./config";
 import { database, lockAdministration, type Database, type SqlConnection } from "./db";
-import { webhookLook } from "./discord-branding";
+import { botSend, remindersChannel } from "./discord-channels";
 import { ApiError } from "./errors";
 import { requireAdmin } from "./leadership";
 import { iso, memberFromRow } from "./mappers";
-import { decided, warPlan } from "./war-days";
+import { WAR_PLAN_FROM } from "../war-plan";
+import { decided, vialsUploadDue, warPlan } from "./war-days";
 import { voteCounts, votingOpen } from "./war-votes";
 
 const HOUR = 3_600_000;
@@ -35,12 +36,16 @@ export async function leaderTodo(actor: Member, db?: Database, now = new Date())
   // Days 1–5: this war's spending days. Days 6–7: the next war's, with what members voted for.
   const nextWar = today.day >= 6;
   const week = nextWar ? nextWarWeek(now) : warWeekOf(now);
-  // A save week counts as decided: there are no clan days to pick.
-  if (!decided(await warPlan(connection, week))) {
-    todo.clanDays = { nextWar, voters: nextWar ? (await voteCounts(connection, week)).voters : 0 };
+  // The war plan: the Fight Days (a save week counts) and, from #war-plan's first war, the vials plan.
+  const plan = await warPlan(connection, week);
+  const days = !decided(plan);
+  const vials = week >= WAR_PLAN_FROM && plan.vials === null;
+  if (days || vials) {
+    todo.clanDays = { nextWar, voters: nextWar ? (await voteCounts(connection, week)).voters : 0, missing: days && vials ? "both" : days ? "days" : "vials" };
   }
   if (today.day === 7 && !(await uploaded(connection, warWeekOf(now), "war"))) todo.warResults = { closesAt: today.nextDay.toISOString() };
-  if (today.day === 6 && !(await uploaded(connection, currentWeek(now), "vials"))) todo.vials = { closesAt: raceEnd(now).toISOString() };
+  // Day 6: the race's last day. Only an upload made today shows who donated nothing (each is a running total).
+  if (today.day === 6 && await vialsUploadDue(connection, currentWeek(now))) todo.vials = { closesAt: raceEnd(now).toISOString() };
   const snipes = await connection.query(
     `SELECT p.id, p.title, p.starts_at,
        (SELECT COUNT(*) FROM snipe_attendance a WHERE a.snipe_id = p.id)::int AS checked_in,
@@ -139,10 +144,6 @@ export function nudgeMessage(leader: string, link: string): string {
   return `👋 **Turmoil Clan Hub**: ${leader} is reminding you to save your resources this week (+20 Clan Points): ${link}`;
 }
 
-function reminderWebhook(): string | null {
-  const webhook = process.env.DISCORD_REMINDER_WEBHOOK_URL;
-  return webhook && /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(webhook) ? webhook : null;
-}
 
 /**
  * Sends the nudge: a private Discord message from the site's bot for members who allowed it, otherwise
@@ -150,9 +151,8 @@ function reminderWebhook(): string | null {
  */
 async function deliverNudge(discordId: string, content: string, fetcher: typeof fetch, privateMessage: boolean): Promise<"dm" | "mention"> {
   const token = process.env.DISCORD_BOT_TOKEN;
-  const webhook = reminderWebhook();
-  const webhookOk = !!webhook;
-  if (!(privateMessage && token) && !webhookOk) throw new ApiError(503, "Discord reminders aren’t set up yet.", "NUDGE_NOT_CONFIGURED");
+  const channel = token ? remindersChannel() : null;
+  if (!(privateMessage && token) && !channel) throw new ApiError(503, "Discord reminders aren’t set up yet.", "NUDGE_NOT_CONFIGURED");
   if (privateMessage && token && /^\d+$/.test(discordId)) {
     const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json" };
     const channel = await fetcher(`${DISCORD_API}/users/@me/channels`, { method: "POST", headers, body: JSON.stringify({ recipient_id: discordId }) }).catch(() => null);
@@ -166,13 +166,9 @@ async function deliverNudge(discordId: string, content: string, fetcher: typeof 
       if (sent?.ok) return "dm";
     }
   }
-  if (webhookOk) {
-    const posted = await fetcher(webhook!, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...webhookLook(), content: `<@${discordId}> ${content}`, allowed_mentions: { parse: [], users: [discordId] } }),
-    }).catch(() => null);
-    if (posted?.ok) return "mention";
+  if (channel && token) {
+    const posted = await botSend(channel, { content: `<@${discordId}> ${content}`, allowed_mentions: { parse: [], users: [discordId] } }, token, fetcher).then(() => true, () => false);
+    if (posted) return "mention";
   }
   throw new ApiError(502, "Discord didn’t deliver the reminder. Try again later, or remind them in the clan chat.", "NUDGE_FAILED");
 }
@@ -240,24 +236,20 @@ export async function remindNotSaved(actor: Member, dependencies: { db?: Databas
       .sort((a, b) => a.username.localeCompare(b.username, undefined, { sensitivity: "base" }));
     if (!pending.length) throw new ApiError(409, "Nobody needs a reminder right now.", "REMIND_ALL_NOBODY");
     if (!isDemo()) {
-      const webhook = reminderWebhook();
-      if (!webhook) throw new ApiError(503, "Discord reminders aren’t set up yet.", "NUDGE_NOT_CONFIGURED");
+      const token = process.env.DISCORD_BOT_TOKEN;
+      const channel = token ? remindersChannel() : null;
+      if (!token || !channel) throw new ApiError(503, "Discord reminders aren’t set up yet.", "NUDGE_NOT_CONFIGURED");
       const fetcher = dependencies.fetcher ?? fetch;
       const link = `${appUrl()}/resources`;
       // Discord messages are capped at 2,000 characters: 40 mentions per post.
       for (let start = 0; start < pending.length; start += 40) {
         const ids = pending.slice(start, start + 40).map((member) => member.discordId);
-        const posted = await fetcher(webhook, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...webhookLook(),
-            content: remindAllMessage(leader.username, ids.map((id) => `<@${id}>`), link),
-            // Only ping the listed members, never @everyone or roles.
-            allowed_mentions: { parse: [], users: ids },
-          }),
-        }).catch(() => null);
-        if (!posted?.ok) throw new ApiError(502, "Discord didn’t deliver the reminder. Try again later, or remind them in the clan chat.", "NUDGE_FAILED");
+        const posted = await botSend(channel, {
+          content: remindAllMessage(leader.username, ids.map((id) => `<@${id}>`), link),
+          // Only ping the listed members, never @everyone or roles.
+          allowed_mentions: { parse: [], users: ids },
+        }, token, fetcher).then(() => true, () => false);
+        if (!posted) throw new ApiError(502, "Discord didn’t deliver the reminder. Try again later, or remind them in the clan chat.", "NUDGE_FAILED");
       }
     }
     await tx.query("INSERT INTO clan_reminders (id, week_start, sent_by, sent_at, member_count) VALUES ($1, $2::date, $3, $4, $5)",

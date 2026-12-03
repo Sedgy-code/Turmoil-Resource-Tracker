@@ -5,7 +5,7 @@ export const INDIRECT_KEYS = [
   "CLAN OVERVIEW", "YOUR CONTRIBUTION", "CLAN ROSTER", "BATTLE PREPARATION", "PLAN TOGETHER", "YOUR CLAN REWARDS", "THE CLAN ARCHIVE",
   "All the clan’s resources in one place.", "Copy your numbers from the game, then press Save.", "Manage who can use the tracker.",
   "Pick activities to estimate the clan’s war points.", "Plan events and say when you can join.",
-  "Earn Clan Points by saving your resources each week, voting for clan days and joining snipes.", "Saved weekly totals for the clan.",
+  "Earn Clan Points by saving your resources each week, voting for Fight Days and joining snipes.", "Saved weekly totals for the clan.",
   "View saved resources", "Update my resources", "Add my resources", "Resources saved", "Not saved yet",
   // Guide page sections
   "Skills screen", "Mounts screen", "Pets screen", "Summon levels", "Tech Tree", "Forge screen",
@@ -41,7 +41,7 @@ export const INDIRECT_KEYS = [
   "Dashboard", "My Resources", "Manage Members", "Weekly History", "Estimated War Points", "Snipe Plans", "Reward Shop", "Player Resource Management", "Nobody is hoarding right now.", "No good savers right now.",
   "Spot members who hold a lot but don’t spend it. Only admins can see this page.",
   "War Results", "Final clan war scores, read from the end-of-war screenshots.",
-  "Vial Donations", "Contribution Ranking", "Snipes joined", "War points", "Vials donated", "Weekly updates", "Spent in wars", "Spent on clan days", "Clan tech vial donations, read from the donation screenshots.",
+  "Vial Donations", "Contribution Ranking", "Snipes joined", "War points", "Vials donated", "Weekly updates", "Spent in wars", "Spent on Fight Days", "Clan tech vial donations, read from the donation screenshots.",
   "Everyone ranked by how much they contribute. The bottom of the list is who to talk to first when space is needed.",
   // War and vial record wording (src/components/war-results.tsx TEXT)
   "Add war results", "Add the end-of-war screenshots (clan total and the member list).", "Clan total", "Points", "War results saved.", "War result deleted.", "Delete this war result? This can’t be undone.", "Save war results", "No war results yet. An admin can add them from the end-of-war screenshots.", "Clan total over time", "Clan war totals", "Final clan scores from each war.", "War Results", "Top scorer", "e.g. Season 30 · War 4", "War date", "War", "Add vial donations", "Add the clan tech donation screenshots (the member list with vials).", "Total vials", "Vials", "Vial donations saved.", "Vial record deleted.", "Delete this vial record? This can’t be undone.", "Save vial donations", "No vial donations yet. An admin can add them from the clan tech screenshots.", "Vials donated over time", "Tech vial donations", "Vials donated to clan tech, from each upload.", "Vial Donations", "Top donor", "e.g. Week 4 donations", "Date", "Record",
@@ -122,17 +122,19 @@ export const INDIRECT_KEYS = [
   "This snipe plan could not be found.",
   "Unable to load snipe plans.", "Unable to save your response.", "Unable to load your Clan Points.",
   "Unable to unlock this reward.", "Unable to change your reward.", "Unable to load war rates.",
-  "Voting for the next war’s clan days is closed.",
+  "Voting for the next war’s Fight Days is closed.",
+  // War plan vials choices (src/components/war-plan-form.tsx VIALS_CHOICES)
+  "Donate all", "Donate X", "Hold all donations",
   // Five tabs (src/components/tracker.tsx SECTIONS) and the Me, Clan and Status pages
   "Clan", "Me", "Rankings", "Status board", "Weekly History", "War Results", "Reward Shop", "My Resources",
   // Clan words explained by the "?" (src/components/first-visit.tsx TERMS)
-  "Clan day", "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up.",
-  "Hold", "Today isn’t a clan day. Keep your resources and spend them on the next clan day.",
-  "Save week", "A war leadership expects to lose, so the clan saves instead: no clan days, and nobody spends except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next war, and still update your resources in the Clan Hub.",
-  "Black mark", "Given in a war when more than 10% of your war points came on days that weren’t clan days.",
+  "Fight Day", "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up.",
+  "Hold", "Today isn’t a Fight Day. Keep your resources and spend them on the next Fight Day.",
+  "Save week", "A war leadership expects to lose, so the clan saves instead: no Fight Days, and nobody spends except on Forge upgrades, Hammers and Tech upgrades. Keep the rest for the next war, and still update your resources in the Clan Hub.",
+  "Black mark", "Given in a war when more than 10% of your war points came on days that weren’t Fight Days.",
   "Snipe", "A set time when members spend together, all at once, to get ahead of another clan. Say Yes if you can be online then, or Maybe if you're not sure yet.",
   "Ascending", "Tick a pillar if you plan to ascend it this week, or push the new tiers at Ascension 3. You move up the Spending Order for that pillar, after the snipers. Check your place before you push.",
-  "Spending order", "Who spends first on a clan day. Members in that day’s snipe go first, then members ascending that pillar, then the biggest stockpiles.",
+  "Spending order", "Who spends first on a Fight Day. Members in that day’s snipe go first, then members ascending that pillar, then the biggest stockpiles.",
   "Clan Tech Race", "A week-long race where clans donate Clan Tech Vials. Each day at 00:00 UTC the lowest clans are knocked out.",
   "Potential war points", "An estimate of the war points the clan could score if everyone spent what they’ve saved on the right days.",
   // Reward names (src/lib/dew.ts DEW_ITEMS)
@@ -181,7 +183,7 @@ export const INDIRECT_KEYS = [
   // Spending order (src/lib/spending-order.ts, src/lib/server/spending-order.ts): the tab, rarities from the ascension guide, server messages
   "Spending Order", "Epic", "Legendary", "Ultimate", "Mythic",
   // Early spend requests (src/lib/server/early-spend.ts, src/components/spending-order.tsx)
-  "Waiting", "Approved", "Declined", "That isn’t a clan day for this line.", "That clan day is over.", "No snipe is planned for this line that day, so there’s nothing to spend early for.", "That snipe has already started.", "You’re not in this line.", "Only the top {top} in the line can ask. You’re #{place}.", "You need enough saved to ascend before you can ask.", "You’ve already asked to spend early for this line.", "Pick your time zone in #⏲️-pick-your-timezone on Discord first, then ask again.", "The snipe is at a reasonable time for you, so please say why you can’t make it.", "Write the time like 06:30 (UTC).", "Pick a time before the snipe.", "That time has already passed. Pick a later one, or leave it empty.", "That request can’t be found any more.", "Only the member who asked can cancel it.", "There’s nothing to cancel.", "Only leaders can approve or decline early spends.", "They cancelled this request.", "Pick a line and a clan day.",
+  "Waiting", "Approved", "Declined", "That isn’t a Fight Day for this line.", "That Fight Day is over.", "No snipe is planned for this line that day, so there’s nothing to spend early for.", "That snipe has already started.", "You’re not in this line.", "Only the top {top} in the line can ask. You’re #{place}.", "You need enough saved to ascend before you can ask.", "You’ve already asked to spend early for this line.", "Pick your time zone in #⏲️-pick-your-timezone on Discord first, then ask again.", "The snipe is at a reasonable time for you, so please say why you can’t make it.", "Write the time like 06:30 (UTC).", "Pick a time before the snipe.", "That time has already passed. Pick a later one, or leave it empty.", "That request can’t be found any more.", "Only the member who asked can cancel it.", "There’s nothing to cancel.", "Only leaders can approve or decline early spends.", "They cancelled this request.", "Pick a line and a Fight Day.",
   "Only leaders can change the spending order.", "The Discord post isn’t set up yet.",
-  "Switch the Discord post on first.", "There’s no clan day coming up to post for.", "That clan day has passed or isn’t picked any more.", "That day’s post is already up.", "The save week post is already up.", "There’s no post up to update.", "Choose a setting to update.",
+  "Switch the Discord post on first.", "There’s no Fight Day coming up to post for.", "That Fight Day has passed or isn’t picked any more.", "That day’s post is already up.", "The save week post is already up.", "There’s no post up to update.", "Choose a setting to update.",
 ];

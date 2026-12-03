@@ -79,7 +79,7 @@ export function ContributionRanking() {
         <ul className="rank-weights">{weights.map(([metric, weight]) => <li key={metric}><strong>{weight}%</strong> {t(METRIC_LABELS[metric])}</li>)}</ul>
         <p>{t("Everything counts only from when each member joined, so time in the clan doesn’t raise or lower the score.")}</p>
         <p>{t("Weekly updates: weeks saved out of their own weeks in the clan (last 8 weeks).")}</p>
-        <p>{t("Snipes and spending on clan days don’t count: not everyone can make snipes (time zones, other commitments), and the daily war screenshots aren’t kept.")}</p>
+        <p>{t("Snipes and spending on Fight Days don’t count: not everyone can make snipes (time zones, other commitments), and the daily war screenshots aren’t kept.")}</p>
         <p>{t("Vials: donating at least 80% of what a typical member gives earns full marks, as ascension bonuses differ (5% to 60%).")}</p>
         <p>{t("Minus 40 for never signing in to the Clan Hub.")}</p>
         <p>{t("Minus 5 for each strike leaders have given (up to 15).")}</p>

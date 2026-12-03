@@ -589,9 +589,9 @@ function TrackerApp({ view }: { view: View }) {
                       : view === "ranking" ? "Everyone ranked by how much they contribute. The bottom of the list is who to talk to first when space is needed."
                       : view === "war" ? "Pick activities to estimate the clan’s war points."
                       : view === "warWeek" ? "What scores on each war day, and how much the clan has saved for it."
-                      : view === "spending" ? "Who spends first on each clan day, and whether you’re ready to ascend."
+                      : view === "spending" ? "Who spends first on each Fight Day, and whether you’re ready to ascend."
                         : view === "snipes" ? "Plan events and say when you can join."
-                          : view === "store" ? "Earn Clan Points by saving your resources each week, voting for clan days and joining snipes."
+                          : view === "store" ? "Earn Clan Points by saving your resources each week, voting for Fight Days and joining snipes."
                           : view === "weeks" ? "Saved every Monday at 00:00 UTC, with who was in the clan then. Saved weeks can’t be changed."
                             : "Saved weekly totals for the clan.")}
               </p>}

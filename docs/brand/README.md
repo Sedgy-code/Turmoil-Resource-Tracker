@@ -9,7 +9,7 @@ Turmoil is a Forge Masters clan (tag TM, Server 27). Its look comes from the cla
 - Write for members who read English as a second language: simple words, short sentences, no slang or idioms. Discord's translation bot and the Clan Hub's translations (16 languages) carry it to everyone, and plain English translates best.
 - Write Discord posts in English. Open with a bold title, then short bullet points. No @everyone.
 - Give every time in UTC, never a local time. In Discord, add a timestamp (`<t:UNIX:F>`) so each member also sees their own time.
-- Write app text in sentence case with curly apostrophes (’): "Check Today before you spend", "Couldn’t load the clan days. Check your connection, then open this page again." Game items and events keep their in-game capitals: Clan Tech Vials, Clan Tech Race, Clan War.
+- Write app text in sentence case with curly apostrophes (’): "Check Today before you spend", "Couldn’t load the Fight Days. Check your connection, then open this page again." Game items and events keep their in-game capitals: Clan Tech Vials, Clan Tech Race, Clan War.
 - Use emoji with the meanings members already know from the app and Discord: ⚔️ war, 🧪 Clan Tech Vials, 🎯 snipes, 💾 saved resources, 🏆 Top War Scorer, 📋 reminders and the spending order, ⚠️ strikes and warnings.
 - "The Turmoil Way" is the clan's only slogan. End important posts with it where it fits.
 

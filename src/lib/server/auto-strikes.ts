@@ -40,7 +40,8 @@ export function autoStrikeLeadershipMessage(week: string, names: string[], notMe
   ].join("\n");
 }
 
-async function sendPrivateMessage(discordId: string, content: string, fetcher: typeof fetch, token: string): Promise<boolean> {
+/** A private message from the site's bot: no pings, no link previews. False when it couldn't be delivered. */
+export async function sendPrivateMessage(discordId: string, content: string, fetcher: typeof fetch, token: string): Promise<boolean> {
   if (!/^\d+$/.test(discordId)) return false;
   const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json" };
   const channel = await fetcher(`${DISCORD_API}/users/@me/channels`, { method: "POST", headers, body: JSON.stringify({ recipient_id: discordId }) }).catch(() => null);

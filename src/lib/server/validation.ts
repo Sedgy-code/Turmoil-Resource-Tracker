@@ -189,7 +189,22 @@ export const updateWarSchema = z.object({
 export const addScreenshotsSchema = z.object({ images: z.array(screenshotSchema).min(1).max(3) }).strict();
 export const ascensionSchema = z.object({ pillars: z.array(z.enum(["forge", "skills", "mounts", "pets"])).max(4) }).strict();
 export const clanDayVoteSchema = z.object({ days: z.array(z.number().int().min(1).max(5)).max(2) }).strict();
-export const clanDaysSchema = z.object({ week: weekSchema, days: z.array(z.number().int().min(1).max(5)).max(5), saveWeek: z.boolean().optional() }).strict();
+/**
+ * A leader saves a war's whole plan (War → This Week): the Fight Days (or save week) and the vials
+ * plan, which is required. Donate X needs a whole number of vials each (1–100,000); the note is one line.
+ */
+export const warPlanSchema = z.object({
+  week: weekSchema,
+  days: z.array(z.number().int().min(1).max(5)).max(5),
+  saveWeek: z.boolean().optional(),
+  vials: z.enum(["donate_all", "donate_amount", "hold"]),
+  vialsAmount: z.number().int().min(1).max(100_000).nullable().optional(),
+  vialsNote: z.string().max(200).refine((value) => !/[\r\n]/.test(value), "Keep the note on one line.").optional(),
+}).strict()
+  .refine((value) => value.saveWeek === true || value.days.length > 0, "Pick the Fight Days or Save week.")
+  .refine((value) => (value.vials === "donate_amount") === (value.vialsAmount !== undefined && value.vialsAmount !== null), "Enter the vials each member donates.");
+/** A leader asks #war-plan to catch up (the post, or the members' ping) after Discord failed. */
+export const warPlanRetrySchema = z.object({ week: weekSchema }).strict();
 export const hoardingRulesSchema = z.object({
   largeMultiple: z.number().min(1).max(20),
   spendPercent: z.number().min(0).max(100),

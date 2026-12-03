@@ -957,3 +957,57 @@ test("Monday rollover refreshes the default live bank and preserves an explicitl
   await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(previousMonday);
   expect(calls.every((call) => call.week === previousMonday && call.snapshot === snapshotId)).toBeTruthy();
 });
+
+test("leaders set the whole war plan on a phone; members see the vials plan on War and Home", async ({ page, request }) => {
+  const session = await demoSession(request);
+  // A war far from today, so the clock is pinned and no other test sees this plan: Wednesday is Day 2.
+  await page.clock.install({ time: new Date("2027-06-09T12:00:00Z") });
+  // The clan's saved resources as they are today, for that week.
+  const current = await dashboard(request);
+  let role: Member["role"] = "ADMIN";
+  await page.route(/\/api\/bank(?:\?|$)/, (route) => route.fulfill({ json: {
+    ...current, week: new URL(route.request().url()).searchParams.get("week") ?? current.week, live: true, currentUser: { ...current.currentUser, role },
+  } }));
+  // Start from a known plan: Day 1, Donate all.
+  const start = await request.put("/api/war-days", { headers: { Origin: baseURL }, data: { week: "2027-06-07", days: [1], vials: "donate_all", vialsNote: "" } });
+  expect(start.ok(), await start.text()).toBeTruthy();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/war");
+  const card = page.locator(".war-clan-days");
+  await expect(card.getByRole("heading", { name: "War plan this war" })).toBeVisible();
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+  // Tapping only changes the form. During Days 1–5 a save pings members once, and the button says so.
+  await card.getByRole("button", { name: "Day 1", exact: true }).click();
+  const save = card.getByRole("button", { name: "Save and notify members" });
+  await expect(save).toBeDisabled();
+  await expect(card.getByText("Members get one ping in #war-plan.")).toBeVisible();
+  await card.getByRole("button", { name: "Day 2", exact: true }).click();
+  await card.getByRole("button", { name: "Day 4", exact: true }).click();
+  await expect(save).toBeEnabled();
+  // Donate X needs the number of vials each.
+  await card.getByRole("button", { name: "Donate X" }).click();
+  await expect(save).toBeDisabled();
+  await expect(card.getByText("vials each")).toBeVisible();
+  await typeInto(page, card.getByRole("textbox").first(), "50");
+  await card.getByLabel("Note for members (optional)").fill("Aim high this week");
+  await expect(save).toBeEnabled();
+  await noPageOverflow(page);
+  await save.click();
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(card.getByRole("button", { name: "Day 4", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByRole("button", { name: "Donate X" })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+
+  // A member sees the plan, not the form.
+  role = "MEMBER";
+  await page.route(/\/api\/session$/, (route) => route.fulfill({ json: { ...session, user: { ...session.user!, role } } }));
+  await page.goto("/war");
+  await expect(card.getByText("Vials this week: Donate 50 each")).toBeVisible();
+  await expect(card.getByText("📝 Aim high this week")).toBeVisible();
+  await expect(card.getByRole("button", { name: /Save/ })).toHaveCount(0);
+  await noPageOverflow(page);
+  await page.goto("/");
+  await expect(page.locator(".home-today")).toContainText("In clan missions, pick Clan Tech Vials first and donate 50 this week.");
+  await noPageOverflow(page);
+});

@@ -197,7 +197,7 @@ export function DewStore({ data, notify, refresh }: Props) {
           </div>
           <div className={`planning-weekly-reward${wallet.voteRewardEarned ? " earned" : ""}`}>
             {wallet.voteRewardEarned ? <Check size={19} /> : <Sparkles size={19} />}
-            <div><strong>{t("Vote for clan days")} <span>{t("+10 points")}</span></strong><p>{t(wallet.voteRewardEarned ? "Done. Thanks for voting!" : "On Days 6 and 7, vote on Home for the days to fight next war.")}</p></div>
+            <div><strong>{t("Vote for Fight Days")} <span>{t("+10 points")}</span></strong><p>{t(wallet.voteRewardEarned ? "Done. Thanks for voting!" : "On Days 6 and 7, vote on Home for the days to fight next war.")}</p></div>
             <span className="planning-reward-status">{t(wallet.voteRewardEarned ? "Earned" : "Pending")}</span>
           </div>
         </div>
