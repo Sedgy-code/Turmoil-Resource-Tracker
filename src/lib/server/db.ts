@@ -41,12 +41,22 @@ function pgConnection(client: Pool | PoolClient): SqlConnection {
   };
 }
 
+/**
+ * pg treats sslmode=require (Neon's default), prefer and verify-ca as verify-full, and logs a
+ * security warning every time the server starts until the URL says so. Writing verify-full out
+ * keeps today's checks and stops the warning. A URL that opts into libpq's meaning is left alone.
+ */
+export function explicitSslMode(url: string): string {
+  if (/[?&]uselibpqcompat=true(?:&|$)/i.test(url)) return url;
+  return url.replace(/([?&]sslmode=)(?:require|prefer|verify-ca)(?=&|$)/i, "$1verify-full");
+}
+
 export async function openDatabase(
   options: { url?: string; localPath?: string } = {},
 ): Promise<Database> {
   if (options.url) {
     const pool = new Pool({
-      connectionString: options.url,
+      connectionString: explicitSslMode(options.url),
       max: 5,
       connectionTimeoutMillis: 10000,
       types: postgresTypes,
