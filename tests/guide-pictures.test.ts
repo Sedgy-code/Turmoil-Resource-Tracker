@@ -75,3 +75,27 @@ test("every new picture is drawn, 1080 px wide and short enough to read on a pho
     }
   }
 });
+
+test("the Skills, Pets and Mounts ascension pictures use the same figures as the Clan Hub's guide", async () => {
+  const { ASCENSION_GUIDE } = await import("../src/lib/spending-order");
+  const number = (text: string) => Number(text.replaceAll(",", ""));
+  for (const [name, resource] of [["ascension-5", "skills"], ["ascension-6", "mounts"], ["ascension-7", "pets"]] as const) {
+    const picture = pictures.find((p: { name: string }) => p.name === name);
+    assert.ok(picture, name);
+    const table = picture.tables[0];
+    const labels: string[] = table.columns.map((c: { label: string }) => c.label);
+    const base: (string | null)[] = table.rows.find((row: string[]) => row[0] === "Base");
+    for (const { rarity, base: expected } of ASCENSION_GUIDE[resource].tiers) {
+      const column = labels.indexOf(rarity);
+      if (column < 0) continue;
+      assert.equal(number(base[column]!), expected, `${name} ${rarity} base`);
+      // Skills tickets are Cost × (1 − discount). Pets and mounts use their own sums, checked above by their base.
+      if (resource !== "skills") continue;
+      for (const row of table.rows) {
+        if (row[0] === "Base") continue;
+        const discount = Number(String(row[1]).replace("%", "")) / 100;
+        assert.equal(number(row[column]), Math.round(expected * (1 - discount)), `${name} ${rarity} ${row[1]}`);
+      }
+    }
+  }
+});
