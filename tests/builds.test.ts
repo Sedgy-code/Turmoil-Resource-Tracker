@@ -282,7 +282,19 @@ test("the Discord builds thread: off until a leader switches it on, then a new m
   assert.ok(size < 6000, `Discord takes up to 6,000 characters of embeds (${size})`);
   assert.equal((await loadBuildsPage(leader, db)).discord?.threadId, "thread-1");
 
+  // The channel message says the Hub checks 1vcian's site every day.
+  assert.match((calls[3].body as { embeds: { description: string }[] }).embeds[0].description, /checked against 1vcian's site every day/);
+
   // Nothing new: nothing is sent.
+  calls.length = 0;
+  assert.deepEqual(await syncBuildsThread({ db, fetcher }), { posted: false, edited: false });
+  assert.equal(calls.length, 0);
+
+  // The channel message's wording changed since it was last written: only that message is rewritten, once.
+  await db.query("UPDATE build_sync SET discord_intro_hash = 'older wording' WHERE id = 'clan'");
+  assert.deepEqual(await syncBuildsThread({ db, fetcher }), { posted: false, edited: false });
+  assert.deepEqual(calls.map((call) => `${call.method} ${call.url.replace("https://discord.com/api/v10", "")}`), ["PATCH /channels/888/messages/intro-1"]);
+  assert.match((calls[0].body as { embeds: { description: string }[] }).embeds[0].description, /checked against 1vcian's site every day/);
   calls.length = 0;
   assert.deepEqual(await syncBuildsThread({ db, fetcher }), { posted: false, edited: false });
   assert.equal(calls.length, 0);

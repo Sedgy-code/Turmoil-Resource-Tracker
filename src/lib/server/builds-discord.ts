@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   mountName, petName, pieceKey, skillName, statName, BUILDS_PAGE_URL,
   type Build, type BuildChanges, type BuildGoal, type BuildPiece, type BuildSnapshot, type BuildsDiscordState, type BuildsEmbed, type BuildsResponse,
@@ -126,7 +127,7 @@ function introMessage(updated: string | null) {
     embeds: [{
       title: BUILDS_THREAD_NAME,
       description: [
-        "The strongest builds right now, from 1vcian's Forge Master fight simulator. The Hub updates them after each game update.",
+        "The strongest builds right now, from 1vcian's Forge Master fight simulator, checked against 1vcian's site every day.",
         "Open the thread below for the best build for each goal. Older builds stay in the thread.",
         updated ? `\n**Last updated:** ${day(updated)}` : "",
       ].filter(Boolean).join("\n"),
@@ -157,13 +158,14 @@ function apiMessage(message: { content: string; embeds: BuildsEmbed[] }) {
   };
 }
 
-interface DiscordSettings { enabled: boolean; introId: string | null; threadId: string | null; error: string | null }
+interface DiscordSettings { enabled: boolean; introId: string | null; introHash: string | null; threadId: string | null; error: string | null }
 
 async function settings(connection: SqlConnection): Promise<DiscordSettings> {
-  const row = (await connection.query("SELECT discord_enabled, discord_intro_id, discord_thread_id, discord_error FROM build_sync WHERE id = 'clan'"))[0];
+  const row = (await connection.query("SELECT discord_enabled, discord_intro_id, discord_intro_hash, discord_thread_id, discord_error FROM build_sync WHERE id = 'clan'"))[0];
   return {
     enabled: row?.discord_enabled === true,
     introId: row?.discord_intro_id ? String(row.discord_intro_id) : null,
+    introHash: row?.discord_intro_hash ? String(row.discord_intro_hash) : null,
     threadId: row?.discord_thread_id ? String(row.discord_thread_id) : null,
     error: row?.discord_error ? String(row.discord_error) : null,
   };
@@ -209,7 +211,7 @@ async function openThread(connection: SqlConnection, fetcher: typeof fetch, toke
   const threadId = String(((await thread.json()) as { id?: unknown }).id ?? "");
   if (!introId || !threadId) throw new ApiError(502, "Discord didn’t open the builds thread.", "BUILDS_DISCORD_FAILED");
   await connection.query(`INSERT INTO build_sync (id, discord_channel_id, discord_intro_id, discord_thread_id) VALUES ('clan', $1, $2, $3)
-    ON CONFLICT (id) DO UPDATE SET discord_channel_id = EXCLUDED.discord_channel_id, discord_intro_id = EXCLUDED.discord_intro_id, discord_thread_id = EXCLUDED.discord_thread_id`,
+    ON CONFLICT (id) DO UPDATE SET discord_channel_id = EXCLUDED.discord_channel_id, discord_intro_id = EXCLUDED.discord_intro_id, discord_thread_id = EXCLUDED.discord_thread_id, discord_intro_hash = NULL`,
   [channel, introId, threadId]);
   // A new thread holds none of the old messages.
   await connection.query("UPDATE build_snapshots SET discord_message_id = NULL, discord_posted_hash = NULL");
@@ -230,7 +232,18 @@ export async function syncBuildsThread(dependencies: { db?: Database | SqlConnec
   if (!token) return { posted: false, edited: false, skipped: "no bot" };
   const { current, older } = await snapshotRows(connection);
   if (!current) return { posted: false, edited: false, skipped: "no builds" };
-  if (current.messageId && current.postedHash === current.hash && state.threadId) return { posted: false, edited: false };
+  const intro = { ...introMessage(current.data.gameDate ?? current.firstSeen), components: linkButtons(), allowed_mentions: { parse: [] } };
+  const introHash = createHash("sha256").update(JSON.stringify(intro)).digest("hex");
+  /** Rewrites the channel message: always when the builds changed, otherwise only when its wording changed since it was last written. */
+  const syncIntro = async ({ introId, introHash: written }: DiscordSettings, always = false) => {
+    if (!introId || (!always && written === introHash)) return;
+    const response = await discordCall(fetcher, token, `/channels/${channelId()}/messages/${introId}`, "PATCH", intro).catch(() => null);
+    if (response?.ok) await connection.query("UPDATE build_sync SET discord_intro_hash = $1 WHERE id = 'clan'", [introHash]);
+  };
+  if (current.messageId && current.postedHash === current.hash && state.threadId) {
+    await syncIntro(state);
+    return { posted: false, edited: false };
+  }
   try {
     let threadId = state.threadId;
     if (threadId) {
@@ -264,11 +277,7 @@ export async function syncBuildsThread(dependencies: { db?: Database | SqlConnec
     }
     await connection.query("UPDATE build_snapshots SET discord_posted_hash = $2 WHERE id = $1", [current.id, current.hash]);
     // The channel message says when the builds last changed.
-    const after = await settings(connection);
-    if (after.introId) {
-      await discordCall(fetcher, token, `/channels/${channelId()}/messages/${after.introId}`, "PATCH",
-        { ...introMessage(current.data.gameDate ?? current.firstSeen), components: linkButtons(), allowed_mentions: { parse: [] } }).catch(() => null);
-    }
+    await syncIntro(await settings(connection), true);
     await connection.query("UPDATE build_sync SET discord_error = NULL WHERE id = 'clan'");
     return { posted, edited };
   } catch (error) {
