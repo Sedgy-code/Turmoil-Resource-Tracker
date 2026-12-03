@@ -1557,5 +1557,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} สัปดาห์ติดต่อกัน! ขอบคุณที่ช่วยให้ตัวเลขของแคลนอัปเดตอยู่เสมอ",
  "{days}d {hours}h": "{days} วัน {hours} ชม.",
  "{hours}h {minutes}m": "{hours} ชม. {minutes} นาที",
- "{minutes}m": "{minutes} นาที"
+ "{minutes}m": "{minutes} นาที",
+ "Troublemakers to check on": "Troublemakers ที่ต้องดู",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Turmoil Troublemakers เหล่านี้มีคะแนนต่ำกว่า {count} หรือมีการตักเตือน ผู้นำจะตัดสินว่าจะให้ออกจากกลุ่มหรือไม่",
+ "Score {count}": "คะแนน {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "โหลดไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วเปิดหน้านี้อีกครั้ง",
+ "You’re one of the Turmoil Troublemakers.": "คุณเป็นหนึ่งใน Turmoil Troublemakers",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "ช่องส่วนตัวของคุณใน Discord คือ #troublemakers ที่ผู้นำมาขอความคิดเห็นจากคุณ",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "สมาชิกที่ไว้ใจได้และแอคทีฟ ซึ่งช่วยผู้นำวางแผน และมีช่อง Discord ของตัวเอง ผู้นำเป็นคนเลือกว่าใครจะได้เข้าร่วม สิ่งที่ผู้นำดู:",
+ "{count}+ weeks in the clan": "อยู่ในแคลน {count}+ สัปดาห์",
+ "{count} days": "{count} วัน",
+ "Contribution score of {count}+": "คะแนนการมีส่วนร่วม {count}+",
+ "No strikes": "ไม่มีการตักเตือน",
+ "Your score shows after your first full war.": "คะแนนของคุณจะแสดงหลังสงครามเต็มครั้งแรก",
+ "You meet the guide. Keep it up, and a leader may invite you.": "คุณผ่านเกณฑ์แล้ว ทำแบบนี้ต่อไป แล้วผู้นำอาจเชิญคุณ",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

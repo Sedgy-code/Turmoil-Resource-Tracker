@@ -1557,5 +1557,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} semanas seguidas! Obrigado por manter os números do clã em dia.",
  "{days}d {hours}h": "{days} d {hours} h",
  "{hours}h {minutes}m": "{hours} h {minutes} min",
- "{minutes}m": "{minutes} min"
+ "{minutes}m": "{minutes} min",
+ "Troublemakers to check on": "Troublemakers para verificar",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Estes Turmoil Troublemakers têm pontuação abaixo de {count} ou uma advertência. Os líderes decidem se saem do grupo.",
+ "Score {count}": "Pontuação {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "Não foi possível carregar. Verifique sua conexão e abra esta página de novo.",
+ "You’re one of the Turmoil Troublemakers.": "Você é um dos Turmoil Troublemakers.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Seu canal privado no Discord é #troublemakers, onde os líderes pedem suas ideias.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "Membros ativos e de confiança que ajudam os líderes a planejar, com seu próprio canal no Discord. Os líderes escolhem quem entra. É isto que eles observam:",
+ "{count}+ weeks in the clan": "{count}+ semanas no clã",
+ "{count} days": "{count} dias",
+ "Contribution score of {count}+": "Pontuação de contribuição de {count}+",
+ "No strikes": "Sem advertências",
+ "Your score shows after your first full war.": "Sua pontuação aparece depois da sua primeira guerra completa.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "Você cumpre o guia. Continue assim e um líder pode te convidar.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

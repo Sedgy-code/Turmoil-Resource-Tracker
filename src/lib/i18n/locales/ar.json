@@ -1557,5 +1557,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 للأسبوع {count} على التوالي! شكرًا لأنك تُبقي أرقام العشيرة محدّثة.",
  "{days}d {hours}h": "{days} ي {hours} س",
  "{hours}h {minutes}m": "{hours} س {minutes} د",
- "{minutes}m": "{minutes} د"
+ "{minutes}m": "{minutes} د",
+ "Troublemakers to check on": "Troublemakers للمتابعة",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "لدى أعضاء Turmoil Troublemakers هؤلاء نتيجة أقل من {count} أو إنذار. يقرر القادة ما إذا كانوا سيغادرون المجموعة.",
+ "Score {count}": "النتيجة {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "تعذّر التحميل. تحقّق من اتصالك ثم افتح هذه الصفحة مجددًا.",
+ "You’re one of the Turmoil Troublemakers.": "أنت أحد أعضاء Turmoil Troublemakers.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "قناتك الخاصة على Discord هي #troublemakers، حيث يطلب القادة أفكارك.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "أعضاء نشطون وموثوقون يساعدون القادة في التخطيط، ولهم قناتهم الخاصة على Discord. يختار القادة من ينضم. هذا ما يبحثون عنه:",
+ "{count}+ weeks in the clan": "{count}+ أسابيع في العشيرة",
+ "{count} days": "{count} يوم",
+ "Contribution score of {count}+": "نتيجة مساهمة {count}+",
+ "No strikes": "لا إنذارات",
+ "Your score shows after your first full war.": "تظهر نتيجتك بعد أول حرب كاملة لك.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "أنت تستوفي الدليل. واصل هكذا، وقد يدعوك أحد القادة.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

@@ -1557,5 +1557,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} linggo nang sunod-sunod! Salamat sa laging pag-update ng mga numero ng clan.",
  "{days}d {hours}h": "{days}d {hours}h",
  "{hours}h {minutes}m": "{hours}h {minutes}m",
- "{minutes}m": "{minutes}m"
+ "{minutes}m": "{minutes}m",
+ "Troublemakers to check on": "Mga Troublemaker na titingnan",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Ang mga Turmoil Troublemaker na ito ay may score na mas mababa sa {count} o may strike. Ang mga lider ang magpapasya kung aalis sila.",
+ "Score {count}": "Score {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "Hindi ma-load. Tingnan ang iyong koneksyon, saka buksan ulit ang page na ito.",
+ "You’re one of the Turmoil Troublemakers.": "Isa ka sa mga Turmoil Troublemaker.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Ang private channel mo sa Discord ay #troublemakers, kung saan humihingi ng ideya mo ang mga lider.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "Mga pinagkakatiwalaan at aktibong miyembro na tumutulong sa pagpaplano ng mga lider, may sariling Discord channel. Ang mga lider ang pumipili kung sino ang sasali. Ito ang hinahanap nila:",
+ "{count}+ weeks in the clan": "{count}+ linggo sa clan",
+ "{count} days": "{count} araw",
+ "Contribution score of {count}+": "Contribution score na {count}+",
+ "No strikes": "Walang strike",
+ "Your score shows after your first full war.": "Lalabas ang score mo pagkatapos ng una mong buong war.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "Pasok ka sa gabay. Ituloy mo lang, at baka imbitahan ka ng isang lider.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

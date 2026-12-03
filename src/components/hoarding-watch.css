@@ -68,6 +68,12 @@
 .rule-input { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 700; }
 .rule-input input { width: 90px; height: 38px; padding: 0 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px; font-weight: 700; }
 @media (max-width: 650px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
+.rank-tm { display: inline-block; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 99px; background: #12301f; color: var(--emerald, #69d58b); font-size: 12px; }
+.rank-slipping h2 { margin: 0 0 6px; font-size: 18px; }
+.rank-slipping p { margin: 0 0 10px; color: var(--hw-cool, #c9d4e3); font-size: 14.5px; line-height: 1.45; }
+.rank-slipping ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rank-slipping li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid #69d58b55; border-radius: 12px; background: #101816; }
+.rank-slipping li span { margin-inline-start: auto; color: #ff9b94; font-size: 13.5px; }
 .rank-never { display: inline-block; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 99px; background: #3a1715; color: #ff9b94; font-size: 12px; }
 
 /* Ranking: a plain place number (the lowest scores are who to talk to first, not an award). */
