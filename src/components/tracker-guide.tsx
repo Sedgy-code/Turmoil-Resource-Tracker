@@ -13,11 +13,15 @@ import { LANGUAGES, LanguageProvider, useLanguage, type Language } from "@/lib/i
 
 type Guided = { field: GuidedField; label: string; where: string };
 
-/**
- * The 13 boxes on My Resources, grouped by the game screen they come from. The three summon levels
- * are found the same way on each screen, so they share one card (LEVELS).
- */
-const SECTIONS: { screen: string; fields: Guided[] }[] = [
+/** The three summon levels are found the same way on each screen, so they share one card. */
+const LEVELS: Guided[] = [
+  { field: "skillLevel", label: "Skill level", where: "Skills screen → tap ⓘ next to Summon. Use the Level number at the top." },
+  { field: "mountLevel", label: "Mount level", where: "Mounts screen → tap ⓘ next to Summon. Use the Level number at the top." },
+  { field: "eggLevel", label: "Egg/pet level", where: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." },
+];
+
+/** The 13 boxes on My Resources, grouped by the game screen they come from. */
+const SECTIONS: { screen: string; fields: Guided[]; oneCard?: true }[] = [
   {
     screen: "Skills screen",
     fields: [
@@ -40,6 +44,7 @@ const SECTIONS: { screen: string; fields: Guided[] }[] = [
       { field: "eggsPetsTotal", label: "Total eggs/pets", where: "Tap a pet → Upgrade → select all spare eggs/pets → use the “Selected” number." },
     ],
   },
+  { screen: "Summon levels", fields: LEVELS, oneCard: true },
   {
     screen: "Tech Tree",
     fields: [
@@ -54,12 +59,6 @@ const SECTIONS: { screen: string; fields: Guided[] }[] = [
       { field: "hammers", label: "Hammers", where: "Forge screen → the hammer number on the anvil." },
     ],
   },
-];
-
-const LEVELS: Guided[] = [
-  { field: "skillLevel", label: "Skill level", where: "Skills screen → tap ⓘ next to Summon. Use the Level number at the top." },
-  { field: "mountLevel", label: "Mount level", where: "Mounts screen → tap ⓘ next to Summon. Use the Level number at the top." },
-  { field: "eggLevel", label: "Egg/pet level", where: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." },
 ];
 
 /** A box on My Resources: its name opens the picture of the game screen, as on My Resources. */
@@ -107,22 +106,17 @@ function GuideContent() {
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
-      {SECTIONS.map(({ screen, fields }, index) => (
+      {SECTIONS.map(({ screen, fields, oneCard }) => (
         <section className="guide-section" key={screen}>
           <h2>{t(screen)}</h2>
           <div className="guide-cards">
-            {fields.map((item) => <GuideCard key={item.field} number={++number} {...item} />)}
+            {oneCard
+              ? <article className="guide-card guide-levels">
+                  <span className="guide-number">{++number}</span>
+                  {fields.map(({ field, label, where }) => <FieldGuide key={field} field={field} hint={t(where)} label={t(label)} />)}
+                </article>
+              : fields.map((item) => <GuideCard key={item.field} number={++number} {...item} />)}
           </div>
-          {/* After the Pets screen: the three summon levels, found the same way on each screen. */}
-          {index === 2 && <>
-            <h2 className="guide-levels-heading">{t("Summon levels")}</h2>
-            <div className="guide-cards">
-              <article className="guide-card guide-levels">
-                <span className="guide-number">{++number}</span>
-                {LEVELS.map(({ field, label, where }) => <FieldGuide key={field} field={field} hint={t(where)} label={t(label)} />)}
-              </article>
-            </div>
-          </>}
         </section>
       ))}
       <footer className="guide-footer">
