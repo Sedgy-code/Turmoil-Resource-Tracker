@@ -100,19 +100,20 @@
 .app-shell .bank-completeness.incomplete strong,
 .app-shell .bank-completeness .bank-missing-fields { color: #f2f5f8; }
 
-/* 2 (continued). No label smaller than 11 px anywhere: small print people still need to read. */
+/* 2 (continued). No label smaller than 11 px anywhere, and 12 px on the pages members read most
+   on phones (War → This Week, the Reward Shop): small print people still need to read. */
 .app-shell .sidebar-label,
 .app-shell .sidebar small,
 .app-shell .brand small,
-.app-shell .page-footer span,
 .app-shell .optional-badge,
 .app-shell .you-badge { font-size: 11px; }
 .app-shell .count-badge,
 .app-shell .status-badge,
-.app-shell .role-badge,
+.app-shell .role-badge { font-size: 11.5px; }
+.app-shell .page-footer span,
 .app-shell .planning-reward-status,
 .app-shell .planning-eyebrow,
-.app-shell .planning-reward-category { font-size: 11.5px; }
+.app-shell .planning-reward-category,
 .app-shell .character-count,
 .app-shell .war-bar-label,
 .app-shell .war-daily-clan small,
