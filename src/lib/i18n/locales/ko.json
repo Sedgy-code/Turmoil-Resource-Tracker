@@ -1551,5 +1551,8 @@
  "🎉 Your first save! Two quick extras": "🎉 첫 저장이에요! 간단한 두 가지만 더",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 첫 저장이에요! 이제 내 숫자도 클랜 합계에 들어가요.",
  "💰 Good saver": "💰 모범 저축가",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count}주 연속! 클랜 숫자를 늘 최신으로 유지해 줘서 고마워요."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count}주 연속! 클랜 숫자를 늘 최신으로 유지해 줘서 고마워요.",
+ "{days}d {hours}h": "{days}일 {hours}시간",
+ "{hours}h {minutes}m": "{hours}시간 {minutes}분",
+ "{minutes}m": "{minutes}분"
 }

@@ -1551,5 +1551,8 @@
  "🎉 Your first save! Two quick extras": "🎉 Первое сохранение! Ещё две мелочи",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 Первое сохранение! Теперь ты в цифрах клана.",
  "💰 Good saver": "💰 Разумная копилка",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 Уже {count}-ю неделю подряд! Спасибо, что регулярно обновляешь цифры клана."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 Уже {count}-ю неделю подряд! Спасибо, что регулярно обновляешь цифры клана.",
+ "{days}d {hours}h": "{days} дн. {hours} ч",
+ "{hours}h {minutes}m": "{hours} ч {minutes} мин",
+ "{minutes}m": "{minutes} мин"
 }
