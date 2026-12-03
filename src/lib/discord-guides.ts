@@ -485,7 +485,7 @@ export const GUIDE_CHANNELS: GuideChannel[] = [
           "**Day 6:** Battle day. Beat all but 5 of the other clan to reset the board (e.g. 35 of 40)",
           "**Day 7:** Claim your rewards (1 day only!)",
           "",
-          "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check announcements before you spend.",
+          "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check #war-plan before you spend.",
         ),
         images: [],
         footer: `${REWARDS} · source: official Forge Master Discord`,
