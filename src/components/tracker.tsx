@@ -2,26 +2,18 @@
 
 import Link from "next/link";
 import { ClanBrand } from "./clan-brand";
-import { WarPlanner } from "./war-planner";
 import { SnipePlanner } from "./snipe-planner";
-import { DewStore } from "./dew-store";
-import { HoardingWatch } from "./hoarding-watch";
 import { RecognitionProvider } from "./recognition";
-import { WarResults } from "./war-results";
-import { ContributionRanking } from "./contribution-ranking";
 import { WarWeek } from "./war-week";
 import { ResourcesVote } from "./resources-vote";
 import { AscendPrompt } from "./ascend-prompt";
 import { SpendingOrder } from "./spending-order";
-import { Builds } from "./builds";
-import { ClanTech } from "./clan-tech";
-import { LeadershipSettings } from "./leadership-settings";
-import { ClanRankings, ClanTotals } from "./clan-rankings";
-import { MembersManager } from "./members-manager";
-import { WeeklyHistory } from "./weekly-history";
 import { HomeGreeting, HomeWeek } from "./home-week";
+import {
+  Builds, ClanRankings, ClanTech, ClanTotals, ContributionRanking, DashboardSkeleton, DewStore, HoardingWatch,
+  LeadershipSettings, MembersManager, StatusBoard, WarPlanner, WarResults, WeeklyHistory, preloadScreen, useBackgroundScreens,
+} from "./lazy-screens";
 import { LeaderTodoCard } from "./leader-todo";
-import { StatusBoard } from "./status-board";
 import { MePage } from "./me-page";
 import { AfterSaveSheet, shouldOfferAfterSave } from "./first-visit";
 import { celebrate, Celebrations } from "./celebrate";
@@ -33,7 +25,7 @@ import { announceClanPointsUpdate } from "@/lib/clan-points";
 import { SNIPE_ANSWERED } from "@/lib/snipe-day";
 import { MemberAvatar as Avatar, MemberName, MemberTitle } from "./member-identity";
 import { ago } from "./freshness";
-import { dashboardResources, essentials } from "./war-resources";
+import { essentials } from "./war-resources";
 import { api, OFFLINE_MESSAGE } from "@/lib/api-client";
 import { DEFAULT_WAR_RATES } from "@/lib/war";
 import { FORGE_MAX_LEVEL } from "@/lib/forge";
@@ -349,6 +341,12 @@ function TrackerApp({ view }: { view: View }) {
     }, 30000);
     return () => clearInterval(interval);
   }, [view, sessionUserId, refresh]);
+  // The page's own screen starts downloading now, alongside its numbers (when it isn't in the first download).
+  useEffect(() => {
+    preloadScreen(view);
+  }, [view]);
+  // Once the first screen is up, the other screens download quietly while the phone is idle.
+  useBackgroundScreens(data ? session?.user?.role : undefined);
   function selectWeek(value: string) {
     const next = new URLSearchParams(params.toString());
     next.set("week", currentWeek(new Date(`${value}T00:00:00Z`)));
@@ -1458,23 +1456,5 @@ function ResourceForm({
       </div>}
     </form>
     </>
-  );
-}
-
-function DashboardSkeleton() {
-  const t = useT();
-  return (
-    <div
-      className="dashboard-skeleton"
-      aria-label={t("Loading…")}
-      aria-busy="true"
-    >
-      <div className="skeleton skeleton-hero" />
-      <div className="stat-grid arsenal-grid">
-        {[...dashboardResources, { key: "war-summary" }].map((item) => (
-          <div className="skeleton skeleton-stat" key={item.key} />
-        ))}
-      </div>
-    </div>
   );
 }
