@@ -27,6 +27,8 @@ class FakeDiscord {
   /** Messages in each channel, by id: who wrote them. */
   messages = new Map<string, { channel: string; author: "bot" | "sapphire" }>([["sapphire-1", { channel: "c-about", author: "sapphire" }]]);
   next = 1;
+  /** Discord answers "slow down" to every new message. */
+  rateLimited = false;
   fetcher = (async (url: string, init: RequestInit = {}) => {
     const method = String(init.method ?? "GET");
     const path = url.replace("https://discord.com/api/v10", "");
@@ -36,6 +38,7 @@ class FakeDiscord {
     if (method === "GET" && path === "/guilds/guild-1/channels") return Response.json(this.channels);
     const create = /^\/channels\/([^/]+)\/messages$/.exec(path);
     if (create && method === "POST") {
+      if (this.rateLimited) return Response.json({ message: "You are being rate limited.", retry_after: 0.01 }, { status: 429 });
       const id = `bot-${this.next++}`;
       this.messages.set(id, { channel: create[1], author: "bot" });
       return Response.json({ id });
@@ -226,4 +229,12 @@ test("the content hash changes when a post's text or pictures change", () => {
   const changed = { ...about, messages: [[...about.messages[0].slice(0, 5), { ...about.messages[0][5], description: "👑 Clan Leader - Someone" }]] };
   assert.equal(guideHash(about), guideHash(about));
   assert.notEqual(guideHash(about), guideHash(changed));
+});
+
+test("when Discord says to slow down, the post waits and tries once more, then stops with an error", async () => {
+  discord = new FakeDiscord();
+  discord.rateLimited = true;
+  await assert.rejects(postGuideChannel(owner, "aboutUs", deps()), code("GUIDE_POST_FAILED"));
+  assert.equal(discord.messageCalls().filter((call) => call.method === "POST").length, 2);
+  assert.equal(await status(owner, "aboutUs"), "new");
 });

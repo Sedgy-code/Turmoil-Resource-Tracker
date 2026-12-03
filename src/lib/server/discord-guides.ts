@@ -74,7 +74,7 @@ function token(): string {
   return value;
 }
 
-async function discord(fetcher: typeof fetch, path: string, method = "GET", body?: unknown): Promise<Response> {
+async function discord(fetcher: typeof fetch, path: string, method = "GET", body?: unknown, retried = false): Promise<Response> {
   const response = await fetcher(`${DISCORD_API}${path}`, {
     method,
     headers: { Authorization: `Bot ${token()}`, "Content-Type": "application/json" },
@@ -82,11 +82,11 @@ async function discord(fetcher: typeof fetch, path: string, method = "GET", body
     signal: AbortSignal.timeout(15000),
   }).catch(() => null);
   if (!response) throw new ApiError(502, "Couldn’t reach Discord. Please try again.", "DISCORD_UNAVAILABLE");
-  if (response.status === 429) {
+  if (response.status === 429 && !retried) {
     // Discord asks to slow down: wait as long as it says (a few seconds at most) and try once more.
     const wait = Number(((await response.json().catch(() => ({}))) as { retry_after?: unknown }).retry_after);
     await new Promise((resolve) => setTimeout(resolve, Math.min(Number.isFinite(wait) ? wait * 1000 : 1000, 5000)));
-    return discord(fetcher, path, method, body);
+    return discord(fetcher, path, method, body, true);
   }
   return response;
 }
