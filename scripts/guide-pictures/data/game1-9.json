@@ -1,0 +1,54 @@
+{
+  "replaces": "game1-9.webp",
+  "version": 2,
+  "guide": "Game",
+  "title": "Egg Hatching Times",
+  "subtitle": "How long each egg takes to hatch at every level of Egg Hatch Timer in the Tech Tree.",
+  "note": "Hatch time = base ÷ (1 + timer speed)",
+  "tables": [
+    {
+      "columns": [
+        {"label": "Level", "key": true},
+        {"label": "Timer Speed", "tone": "mint"},
+        {"label": "Common", "badge": "common"},
+        {"label": "Rare", "badge": "rare"},
+        {"label": "Epic", "badge": "epic"},
+        {"label": "Legendary", "badge": "legendary"},
+        {"label": "Ultimate", "badge": "ultimate"},
+        {"label": "Mythic", "badge": "mythic"}
+      ],
+      "rows": [
+        ["Base", "0%", "30m", "2h", "4h", "8h", "16h", "32h"],
+        ["1", "10%", "27m 16s", "1h 49m", "3h 38m", "7h 16m", "14h 33m", "29h 5m"],
+        ["2", "20%", "25m", "1h 40m", "3h 20m", "6h 40m", "13h 20m", "26h 40m"],
+        ["3", "30%", "23m 5s", "1h 32m", "3h 5m", "6h 9m", "12h 18m", "24h 37m"],
+        ["4", "40%", "21m 26s", "1h 26m", "2h 51m", "5h 43m", "11h 26m", "22h 51m"],
+        ["5", "50%", "20m", "1h 20m", "2h 40m", "5h 20m", "10h 40m", "21h 20m"],
+        ["6", "60%", "18m 45s", "1h 15m", "2h 30m", "5h", "10h", "20h"],
+        ["7", "70%", "17m 39s", "1h 11m", "2h 21m", "4h 42m", "9h 24m", "18h 49m"],
+        ["8", "80%", "16m 40s", "1h 7m", "2h 13m", "4h 27m", "8h 53m", "17h 47m"],
+        ["9", "90%", "15m 47s", "1h 3m", "2h 6m", "4h 13m", "8h 25m", "16h 51m"],
+        ["10", "100%", "15m", "1h", "2h", "4h", "8h", "16h"],
+        ["11", "110%", "14m 17s", "57m 9s", "1h 54m", "3h 49m", "7h 37m", "15h 14m"],
+        ["12", "120%", "13m 38s", "54m 33s", "1h 49m", "3h 38m", "7h 16m", "14h 33m"],
+        ["13", "130%", "13m 3s", "52m 10s", "1h 44m", "3h 29m", "6h 57m", "13h 55m"],
+        ["14", "140%", "12m 30s", "50m", "1h 40m", "3h 20m", "6h 40m", "13h 20m"],
+        ["15", "150%", "12m", "48m", "1h 36m", "3h 12m", "6h 24m", "12h 48m"],
+        ["16", "160%", "11m 32s", "46m 9s", "1h 32m", "3h 5m", "6h 9m", "12h 18m"],
+        ["17", "170%", "11m 7s", "44m 27s", "1h 29m", "2h 58m", "5h 56m", "11h 51m"],
+        ["18", "180%", "10m 43s", "42m 51s", "1h 26m", "2h 51m", "5h 43m", "11h 26m"],
+        ["19", "190%", "10m 21s", "41m 23s", "1h 23m", "2h 46m", "5h 31m", "11h 2m"],
+        ["20", "200%", "10m", "40m", "1h 20m", "2h 40m", "5h 20m", "10h 40m"],
+        ["21", "210%", "9m 41s", "38m 43s", "1h 17m", "2h 35m", "5h 10m", "10h 19m"],
+        ["22", "220%", "9m 23s", "37m 30s", "1h 15m", "2h 30m", "5h", "10h"],
+        ["23", "230%", "9m 5s", "36m 22s", "1h 13m", "2h 25m", "4h 51m", "9h 42m"],
+        ["24", "240%", "8m 49s", "35m 18s", "1h 11m", "2h 21m", "4h 42m", "9h 25m"],
+        ["25", "250%", "8m 34s", "34m 17s", "1h 9m", "2h 17m", "4h 34m", "9h 9m"]
+      ]
+    }
+  ],
+  "parts": [
+    {"title": "Egg Hatching Times · Base–Lv 12", "from": "Base", "to": "12"},
+    {"title": "Egg Hatching Times · Lv 13–25", "from": "13", "to": "25"}
+  ]
+}
