@@ -30,7 +30,7 @@ The browser tab icon (`src/app/icon.png`), the iPhone home screen icon (`src/app
 
 The core palette is defined at the beginning of `src/app/globals.css`; clan-specific surfaces, controls, and responsive crest layouts are in `src/app/clan-theme.css`. Publishing design changes to the GitHub branch connected to Vercel triggers a new website deployment. Editing the downloaded Windows folder updates only the local copy.
 
-`public/discord/` holds the pictures used by the Sapphire posts in the Discord server: the #about-us banners in `about-us/` and the guide channel pictures in `guides/`. The posts link straight to these files, so renaming or deleting one removes that picture from Discord.
+`public/discord/` holds the pictures used by the Sapphire posts in the Discord server: the #about-us banners in `about-us/` and the guide channel pictures in `guides/`. The posts link straight to these files, so renaming or deleting one removes that picture from Discord. The #about-us banners are `welcome-v2.webp`, `rules-v2.webp` and `mods-v2.webp` (1092x364); the older `.png` versions stay until no post links to them. Discord keeps its own copy of a picture, so a changed banner gets a new file name rather than replacing the old file.
 
 ## Run locally
 
