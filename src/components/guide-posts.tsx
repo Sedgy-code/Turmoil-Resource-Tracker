@@ -66,11 +66,12 @@ function Preview({ channel }: { channel: GuideChannel }) {
   </div>;
 }
 
-function ChannelCard({ channel, info, canPost, busy, onPost }: {
+function ChannelCard({ channel, info, canPost, busy, failure, onPost }: {
   channel: GuideChannel;
   info: GuidePostsState["channels"][number];
   canPost: boolean;
   busy: boolean;
+  failure: string;
   onPost: () => void;
 }) {
   const { t, language } = useLanguage();
@@ -93,6 +94,7 @@ function ChannelCard({ channel, info, canPost, busy, onPost }: {
         {busy ? <LoaderCircle size={15} className="spin" /> : <Send size={15} aria-hidden="true" />}
         {t(info.status === "new" ? "Post to #{channel}" : "Update #{channel}", { channel: channel.name })}
       </button>}
+    {failure && <p className="guide-error" role="alert">{failure}</p>}
     <button type="button" className="guide-more" aria-expanded={open} onClick={() => setOpen(!open)}>
       <ChevronDown size={14} aria-hidden="true" /> {open ? t("Hide the preview") : t("Show the preview")}
     </button>
@@ -106,6 +108,7 @@ export function GuidePosts({ notify }: { notify: (message: string, error?: boole
   const [state, setState] = useState<GuidePostsState | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [failures, setFailures] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     setError("");
     try { setState(await request<GuidePostsState>()); } catch (failure) { setError((failure as Error).message); }
@@ -118,12 +121,15 @@ export function GuidePosts({ notify }: { notify: (message: string, error?: boole
       : t("Update the Clan Hub bot’s messages in #{channel}? Only its own messages change.", { channel: channel.name });
     if (!window.confirm(question)) return;
     setBusy(channel.key);
+    setFailures((current) => ({ ...current, [channel.key]: "" }));
     try {
       const result = await request<GuidePostResult>({ method: "POST", body: JSON.stringify({ channel: channel.key }) });
       setState(result.state);
       notify(result.upToDate ? t("Up to date") : t(status === "new" ? "Posted to #{channel}." : "Updated #{channel}.", { channel: channel.name }));
     } catch (failure) {
-      notify(t((failure as Error).message), true);
+      const message = t((failure as Error).message);
+      setFailures((current) => ({ ...current, [channel.key]: message }));
+      notify(message, true);
     } finally { setBusy(null); }
   }
 
@@ -140,7 +146,7 @@ export function GuidePosts({ notify }: { notify: (message: string, error?: boole
     {GUIDE_CHANNELS.map((channel) => {
       const info = state.channels.find((entry) => entry.key === channel.key);
       return info && <ChannelCard key={channel.key} channel={channel} info={info} canPost={state.canPost}
-        busy={busy === channel.key} onPost={() => void post(channel, info.status)} />;
+        busy={busy === channel.key} failure={failures[channel.key] ?? ""} onPost={() => void post(channel, info.status)} />;
     })}
   </div>;
 }

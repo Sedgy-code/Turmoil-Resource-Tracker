@@ -4,6 +4,7 @@
 .guide-intro p { margin: 0; color: var(--muted); line-height: 1.45; }
 .guide-intro .guide-note { margin-top: 8px; color: var(--gold); }
 .guide-channel { display: grid; gap: 10px; padding: 14px 16px; }
+.guide-error { margin: 0; color: #e7a583; font-size: 14px; overflow-wrap: anywhere; }
 .guide-channel header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .guide-channel h2 { margin: 0; font-family: var(--heading); font-size: 17px; overflow-wrap: anywhere; }
 .guide-status { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); color: var(--muted); }

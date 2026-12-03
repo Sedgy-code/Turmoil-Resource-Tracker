@@ -174,6 +174,18 @@ const failed = async (what: string, response: Response, channel: string) =>
  * bot's messages after it are posted again, so the order stays right. No one is pinged.
  */
 export async function postGuideChannel(actor: Member, key: string, dependencies: Dependencies = {}): Promise<GuidePostResult> {
+  try {
+    return await sendGuideChannel(actor, key, dependencies);
+  } catch (error) {
+    // Most failures here are expected answers (not the owner, a missing channel, Discord refusing),
+    // which the shared error handler doesn't log. Log them so a failed post never goes unseen.
+    const reason = error instanceof ApiError ? `${error.code}: ${error.message}` : error instanceof Error ? error.name : "unknown error";
+    console.warn(`Discord guide post failed for ${key}. ${reason}`);
+    throw error;
+  }
+}
+
+async function sendGuideChannel(actor: Member, key: string, dependencies: Dependencies): Promise<GuidePostResult> {
   const connection = dependencies.db ?? await database();
   const fetcher = dependencies.fetcher ?? fetch;
   await requireAdmin(connection, actor);
