@@ -132,7 +132,7 @@ export function voteSummary(counts: number[], dayLabel: (day: number) => string)
 }
 
 export function WarWeek({ data, rates, tech, admin = false, notify }: { data: DashboardResponse; rates: WarRates; tech?: WarTech; admin?: boolean; notify?: (message: string, error?: boolean) => void }) {
-  const t = useT();
+  const { t, language } = useLanguage();
   const now = useNow();
   const current = warDay(now);
   const start = warStart(now);
@@ -163,7 +163,7 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
         <p className="war-week-verdict">{advice.main}{advice.term && <TermHelp term={advice.term} />}</p>
         {advice.sub && <p>{advice.sub}</p>}
       </div>
-      <div className="war-week-timer"><Clock size={18} />{current.day < 7 ? t("Day {day} starts in {time}", { day: current.day + 1, time: countdown(current.nextDay, now) }) : t("Next war starts in {time}", { time: countdown(current.weekEnd, now) })}</div>
+      <div className="war-week-timer"><Clock size={18} />{current.day < 7 ? t("Day {day} starts in {time}", { day: current.day + 1, time: countdown(current.nextDay, t, now) }) : t("Next war starts in {time}", { time: countdown(current.weekEnd, t, now) })}</div>
     </section>
     {/* Vote here too, not only on Home: wherever the counts show, so can the buttons. */}
     {votes?.open && <NextWarVote votes={votes} vote={vote} weekEnd={current.weekEnd} now={now} notify={notify} memberId={data.currentUser.id} />}
@@ -199,7 +199,7 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
         return <article key={entry.day} className={`panel war-day war-day-${state}`}>
           <header>
             <strong>{t("Day {day}", { day: entry.day })}</strong>
-            <span>{date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
+            <span>{date.toLocaleDateString(language, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
             {state === "done" && <CheckCircle2 size={16} aria-label={t("Finished")} />}
             {state === "today" && <em>{t("Today")}</em>}
           </header>
@@ -269,7 +269,7 @@ function ClanDayPlanner({ data, rates, tech, votes, target, week, starts, now, n
   }
   return <section className="panel war-planner" aria-labelledby="war-planner-title">
     <h2 id="war-planner-title">🧮 {t("Pick the next war’s clan days")}</h2>
-    <p className="war-planner-starts">{t("Next war starts {date}, in {time}.", { date: utcDateTime(starts.toISOString(), language), time: countdown(starts, now) })}</p>
+    <p className="war-planner-starts">{t("Next war starts {date}, in {time}.", { date: utcDateTime(starts.toISOString(), language), time: countdown(starts, t, now) })}</p>
     <p className="war-week-note">{t("Day 6 is always fought, so the clan needs 2 more days. Both have to be won, so pairs are ranked by their weaker day, then by the stronger one. Resources that score on both days (like hammers) are split between them.")}</p>
     <ol className="war-pairs">{shown.map((pair, index) => {
       const chosen = target.days.length === 2 && target.days[0] === pair.days[0] && target.days[1] === pair.days[1];

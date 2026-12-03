@@ -1547,5 +1547,8 @@
  "🎉 Your first save! Two quick extras": "🎉 Simpanan pertamamu! Dua tambahan singkat",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 Simpanan pertamamu! Angkamu kini masuk hitungan klan.",
  "💰 Good saver": "💰 Penabung yang baik",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} minggu berturut-turut! Terima kasih sudah menjaga angka klan tetap terkini."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} minggu berturut-turut! Terima kasih sudah menjaga angka klan tetap terkini.",
+ "{days}d {hours}h": "{days} hr {hours} j",
+ "{hours}h {minutes}m": "{hours} j {minutes} mnt",
+ "{minutes}m": "{minutes} mnt"
 }

@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { countdown, nextUseDay, raceEnd, warDay, warWeekOf } from "../src/lib/war-calendar";
+import { translate, type Translate } from "../src/lib/i18n";
+import arabic from "../src/lib/i18n/locales/ar.json";
+import japanese from "../src/lib/i18n/locales/ja.json";
+
+const english: Translate = (text, values) => translate(null, text, values);
 
 test("war day 1 starts Tuesday 00:00 UTC; Day 7 is Monday", () => {
   assert.equal(warDay(new Date("2026-10-13T00:00:00Z")).day, 1);
@@ -32,7 +37,17 @@ test("next day a resource scores", () => {
 
 test("countdown text", () => {
   const now = new Date("2026-10-16T07:36:00Z");
-  assert.equal(countdown(new Date("2026-10-19T00:00:00Z"), now), "2d 16h");
-  assert.equal(countdown(new Date("2026-10-16T12:48:00Z"), now), "5h 12m");
-  assert.equal(countdown(new Date("2026-10-16T07:40:00Z"), now), "4m");
+  assert.equal(countdown(new Date("2026-10-19T00:00:00Z"), english, now), "2d 16h");
+  assert.equal(countdown(new Date("2026-10-16T12:48:00Z"), english, now), "5h 12m");
+  assert.equal(countdown(new Date("2026-10-16T07:40:00Z"), english, now), "4m");
+});
+
+test("countdown text is in the member's language", () => {
+  const now = new Date("2026-10-16T07:36:00Z");
+  const inArabic: Translate = (text, values) => translate(arabic, text, values);
+  const inJapanese: Translate = (text, values) => translate(japanese, text, values);
+  assert.equal(countdown(new Date("2026-10-19T00:00:00Z"), inJapanese, now), "2日 16時間");
+  assert.doesNotMatch(countdown(new Date("2026-10-19T00:00:00Z"), inArabic, now), /[dhm]/);
+  assert.doesNotMatch(countdown(new Date("2026-10-16T12:48:00Z"), inArabic, now), /[dhm]/);
+  assert.doesNotMatch(countdown(new Date("2026-10-16T07:40:00Z"), inArabic, now), /[dhm]/);
 });

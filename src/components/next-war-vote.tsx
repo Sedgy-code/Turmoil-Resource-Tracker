@@ -62,7 +62,7 @@ export function NextWarVote({ votes, vote, weekEnd, now, notify, memberId }: {
   const prompt = t("Pick 2 days to win next war (plus Day 6)");
   return <section className={`home-card home-next-war${fold.open ? "" : " folded"}`} aria-labelledby="home-next-war-title">
     <div className="home-card-head">
-      <h2 id="home-next-war-title" className="home-kicker"><CalendarDays size={19} />{t("Next war starts in {time}", { time: countdown(weekEnd, now) })}</h2>
+      <h2 id="home-next-war-title" className="home-kicker"><CalendarDays size={19} />{t("Next war starts in {time}", { time: countdown(weekEnd, t, now) })}</h2>
       {/* Before voting: the reward. After voting: the ⌄ to fold it away. */}
       {fold.canFold
         ? <FoldButton open={fold.open} onClick={fold.toggle} label={prompt} controls="home-next-war-body" />
@@ -82,7 +82,7 @@ export function NextWarVote({ votes, vote, weekEnd, now, notify, memberId }: {
         </button>)}
       </div>
       <p className="home-vote-key" aria-hidden="true">{NEEDS.map((need) => { const Icon = NEED_ICONS[need]; return <span key={need}><Icon size={17} />{needName(need)}</span>; })}</p>
-      <p className="home-vote-closes">{t("Voting closes {date}, in {time}, or sooner if leaders pick.", { date: utcDateTime(weekEnd.toISOString(), language), time: countdown(weekEnd, now) })}</p>
+      <p className="home-vote-closes">{t("Voting closes {date}, in {time}, or sooner if leaders pick.", { date: utcDateTime(weekEnd.toISOString(), language), time: countdown(weekEnd, t, now) })}</p>
       <small className="home-vote-voters">{t("Members voted so far: {count}. Leadership makes the final pick.", { count: votes.voters })}</small>
     </div>}
   </section>;
