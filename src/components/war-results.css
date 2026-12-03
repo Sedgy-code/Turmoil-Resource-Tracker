@@ -16,19 +16,19 @@
 .war-shots { display: flex; flex-wrap: wrap; gap: 10px; }
 .war-shots figure { position: relative; margin: 0; width: 96px; height: 150px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
 .war-shots figure img { width: 100%; height: 100%; object-fit: cover; }
-.war-shots figure .icon-button { position: absolute; top: 4px; inset-inline-end: 4px; width: 26px; height: 26px; background: #000a; }
-.war-shot-add { width: 96px; height: 150px; border: 1px dashed #b4974999; border-radius: 8px; background: #0c1510; color: var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 11.5px; cursor: pointer; }
+.war-shots figure .icon-button { position: absolute; top: 4px; inset-inline-end: 4px; width: 26px; height: 26px; background: color-mix(in srgb, var(--bg) 65%, transparent); }
+.war-shot-add { width: 96px; height: 150px; border: 1px dashed color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 8px; background: var(--sidebar); color: var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 11.5px; cursor: pointer; }
 .war-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.war-message { margin: 0; padding: 10px 12px; border-radius: 8px; background: #33280f; border: 1px solid #d9a52b55; color: #f0d58a; font-size: 12.5px; line-height: 1.5; }
+.war-message { margin: 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); color: var(--gold); font-size: 12.5px; line-height: 1.5; }
 .war-edit-table td { padding: 6px 8px; }
-.war-edit-table tr.war-unmatched td { background: #2a2412; }
-.war-edit-table tr.war-unmatched select { border-color: #d9a52b; }
+.war-edit-table tr.war-unmatched td { background: color-mix(in srgb, var(--gold) 15%, var(--bg)); }
+.war-edit-table tr.war-unmatched select { border-color: var(--gold); }
 .war-hint { margin: 0; color: var(--muted); font-size: 11.5px; }
 .war-chart { padding: 18px 20px; }
 .war-bars { display: flex; align-items: flex-end; gap: 8px; height: 170px; margin-top: 14px; overflow-x: auto; }
 .war-bar { flex: 1 0 44px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
-.war-bar i { display: block; width: 70%; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #f0c560, #9a7426); }
-.war-bar-value { font-size: 12px; color: #f0d58a; font-weight: 700; }
+.war-bar i { display: block; width: 70%; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--bg))); }
+.war-bar-value { font-size: 12px; color: var(--gold); font-weight: 700; }
 .war-bar-label { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .war-empty { padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); text-align: center; }
 .war-empty svg { color: var(--gold); }
@@ -61,44 +61,44 @@
 .recognition-empty { margin: 6px 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
 .recognition-link { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; align-self: flex-start; }
 .champion-list { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.champion-list li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: #0c1510; border: 1px solid #ffffff0d; min-width: 0; }
-.snipe-champions .champion-list li.champion-top, .latest-war .champion-list li:first-child { border-color: #d9a52b66; background: #221d0e; }
+.champion-list li { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: var(--sidebar); border: 1px solid color-mix(in srgb, var(--text) 5%, transparent); min-width: 0; }
+.snipe-champions .champion-list li.champion-top, .latest-war .champion-list li:first-child { border-color: color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--bg)); }
 .champion-place { width: 22px; text-align: center; font-weight: 700; color: var(--muted); }
 .champion-list strong { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
-.champion-count { font-size: 12px; color: #f0d58a; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.champion-count { font-size: 12px; color: var(--gold); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .latest-war-total { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; }
 .latest-war-total span { color: var(--muted); font-size: 12px; }
 .latest-war-total strong { color: var(--gold); font-size: 24px; font-variant-numeric: tabular-nums; }
 @media (max-width: 800px) { .recognition-row { grid-template-columns: minmax(0, 1fr); } }
-.vial-zero { color: #ff9b8a; background: #3a1712; font-weight: 700; }
+.vial-zero { color: var(--danger); background: var(--danger-surface); font-weight: 700; }
 .award-badge { margin-inline-start: 3px; font-size: 0.9em; }
 .monthly-awards { padding: 16px 20px; margin-bottom: 18px; }
 .monthly-awards ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.monthly-awards li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #0f1512; border: 1px solid var(--border); }
+.monthly-awards li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--sidebar); border: 1px solid var(--border); }
 .monthly-award-emoji { font-size: 22px; line-height: 1; }
 .monthly-awards li div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.monthly-awards li strong { font-size: 12.5px; color: #f0d58a; }
+.monthly-awards li strong { font-size: 12.5px; color: var(--gold); }
 .monthly-award-winners { font-size: 13px; }
 .monthly-awards li small { color: var(--muted); font-size: 11px; }
 /* Editing a saved record, and adding members the reader missed. */
 .war-card-actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .war-card-actions .war-delete { margin-inline-start: 0; }
-.war-edit-table tr.war-no-number td input[inputmode="numeric"] { border-color: #d9a52b; background: #2a2412; }
-.war-missing { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; border: 1px dashed #d9a52b66; background: #1d1a10; }
-.war-missing p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #f0d58a; }
+.war-edit-table tr.war-no-number td input[inputmode="numeric"] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, var(--bg)); }
+.war-missing { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); }
+.war-missing p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--gold); }
 .war-missing-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .war-missing-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
 .war-missing-chip svg { color: var(--gold); }
-.war-missing-chip:hover, .war-missing-chip:focus-visible { border-color: var(--gold); color: #f8d67d; }
+.war-missing-chip:hover, .war-missing-chip:focus-visible { border-color: var(--gold); color: var(--gold-hover); }
 /* Daily war points: who scored on which day. */
 .war-daily header { flex-wrap: wrap; }
-.war-daily-week { min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0c1510; color: var(--text); font: inherit; font-size: 12.5px; }
+.war-daily-week { min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar); color: var(--text); font: inherit; font-size: 12.5px; }
 .war-daily-days { display: flex; flex-wrap: wrap; gap: 8px; }
 .war-daily-day { display: inline-flex; align-items: center; gap: 2px; }
 .war-daily-day .button small { margin-inline-start: 4px; color: var(--muted); font-weight: 400; }
 .war-daily-table th.war-daily-clan { color: var(--gold); }
 .war-daily-table th small { display: block; margin-top: 2px; font-size: 9.5px; color: var(--gold); }
-.war-daily-table td.war-offday { color: #f19a91; font-weight: 700; }
+.war-daily-table td.war-offday { color: var(--danger); font-weight: 700; }
 /* Phone cards, folded: points on other days shown under the name. */
-.war-offday-note { color: #f19a91; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
-.vial-quiet-note { color: #ff9b8a; font-size: 12.5px; font-weight: 700; }
+.war-offday-note { color: var(--danger); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.vial-quiet-note { color: var(--danger); font-size: 12.5px; font-weight: 700; }

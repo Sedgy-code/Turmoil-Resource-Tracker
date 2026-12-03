@@ -1,19 +1,19 @@
 /* Home: a banner with the clan crest, this week's jobs, the clan's arsenal and today's war plan.
-   Phone first. The colours carry meaning: green glow is your jobs and the clan's progress, gold is
-   Clan Points and the main buttons, red is battle day. */
+   Phone first. The colours carry meaning: emerald glow is your jobs and the clan's progress, gold is
+   Clan Points and the main buttons, red (danger) is battle day, always with its word. */
 :root {
-  --hw-ink: #f2f5f8;
-  --hw-cool: #a9bde6;
-  --hw-glow: #2fe46c;
-  --hw-gold: #f6c95a;
-  --hw-gold-bright: #ffd56b;
-  --hw-gold-line: #e2ad3c;
-  --hw-row-line: #1c3530;
-  --hw-chip-line: #2a4552;
+  --hw-ink: var(--text);
+  --hw-cool: var(--muted);
+  --hw-glow: var(--emerald);
+  --hw-gold: var(--gold);
+  --hw-gold-bright: var(--gold);
+  --hw-gold-line: var(--gold);
+  --hw-row-line: var(--border);
+  --hw-chip-line: var(--border);
 }
 
 .page-heading.home-heading { margin-bottom: 16px; }
-.home-name { background: linear-gradient(180deg, #ffe9a8, #e8ae47); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-name { background: linear-gradient(180deg, var(--gold), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .home-week { display: grid; gap: 12px; margin-bottom: 18px; }
 
@@ -21,10 +21,10 @@
 .home-hero {
   position: relative;
   overflow: hidden;
-  border: 1.5px solid #2fe46cb0;
+  border: 1.5px solid color-mix(in srgb, var(--emerald) 70%, transparent);
   border-radius: 18px;
-  background: radial-gradient(85% 75% at 0% 0%, #10301e 0%, transparent 62%), linear-gradient(180deg, #07110d, #050b09);
-  box-shadow: 0 0 20px -6px #2fe46c66, inset 0 0 24px -12px #2fe46c88;
+  background: radial-gradient(85% 75% at 0% 0%, color-mix(in srgb, var(--emerald) 15%, var(--bg)) 0%, transparent 62%), linear-gradient(180deg, var(--sidebar), var(--bg));
+  box-shadow: 0 0 20px -6px color-mix(in srgb, var(--emerald) 40%, transparent), inset 0 0 24px -12px color-mix(in srgb, var(--emerald) 55%, transparent);
 }
 .home-hero-main { position: relative; }
 .home-hero-art {
@@ -46,7 +46,7 @@
 .home-hero-filters { position: absolute; width: 0; height: 0; }
 .home-hero-copy { position: relative; z-index: 1; display: grid; justify-items: start; gap: 7px; padding: 13px 14px 13px 16px; }
 .home-hero-title { max-width: 60%; margin: 0; }
-.home-hero-title img { display: block; width: 176px; max-width: 100%; height: auto; filter: drop-shadow(0 3px 2px #000c) drop-shadow(0 0 16px #2fe46c33); }
+.home-hero-title img { display: block; width: 176px; max-width: 100%; height: auto; filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--bg) 80%, transparent)) drop-shadow(0 0 16px color-mix(in srgb, var(--emerald) 20%, transparent)); }
 .home-hero-brush {
   display: grid;
   font-family: "Knewave", var(--heading);
@@ -59,13 +59,13 @@
   text-transform: uppercase;
   transform: rotate(-4deg) skewX(-7deg);
   transform-origin: left bottom;
-  filter: url(#home-brush) drop-shadow(0 3px 0 #000b);
+  filter: url(#home-brush) drop-shadow(0 3px 0 color-mix(in srgb, var(--bg) 75%, transparent));
 }
 /* Room above each line for accents (Á, Ä), which the gradient would otherwise leave out. */
 .home-hero-brush > span { padding-top: 0.16em; margin-top: -0.16em; }
-.home-hero-brush span:first-child { background: linear-gradient(180deg, #8dffa6, #2fd862 55%, #15993c); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.home-hero-brush span + span { margin-inline-start: 0.15em; background: linear-gradient(180deg, #fff 35%, #f5d39f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.home-hero-copy p { max-width: 57%; margin: 0; color: #dce5f0; font-size: 13px; line-height: 1.38; text-shadow: 0 1px 6px #000; }
+.home-hero-brush span:first-child { background: linear-gradient(180deg, var(--emerald), var(--emerald) 55%, color-mix(in srgb, var(--emerald) 65%, var(--bg))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-hero-brush span + span { margin-inline-start: 0.15em; background: linear-gradient(180deg, var(--text) 35%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-hero-copy p { max-width: 57%; margin: 0; color: var(--text); font-size: 13px; line-height: 1.38; text-shadow: 0 1px 6px var(--bg); }
 .home-hero-cta {
   display: inline-flex;
   align-items: center;
@@ -74,13 +74,13 @@
   margin-top: 2px;
   padding: 0 16px 0 14px;
   border-radius: 13px;
-  background: linear-gradient(180deg, #ffd770, #f0ac37);
-  color: #1d1404;
+  background: linear-gradient(180deg, var(--gold), var(--gold));
+  color: var(--on-gold);
   font-size: 15px;
   font-weight: 750;
   white-space: nowrap;
-  box-shadow: 0 8px 20px -8px #f3b54acc, inset 0 1px 0 #fff3d0, inset 0 -2px 0 #c98a22;
-  --coin-edge: #ffd770;
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--gold) 80%, transparent), inset 0 1px 0 var(--text), inset 0 -2px 0 var(--gold);
+  --coin-edge: var(--gold);
 }
 .home-hero-cta:active { transform: translateY(1px); }
 .home-hero-progress {
@@ -90,21 +90,21 @@
   align-items: center;
   gap: 10px;
   padding: 9px 14px 10px 16px;
-  border-top: 1px solid #1e3b2c;
-  background: linear-gradient(180deg, #050c0acc, #040908);
+  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent), var(--bg));
 }
 .home-hero-faces { display: flex; flex-shrink: 0; }
-.home-hero-faces .avatar { width: 28px; height: 28px; margin-inline-start: -9px; border: 2px solid #06100c; box-shadow: 0 0 0 1px #2fe46c77; font-size: 9px; }
+.home-hero-faces .avatar { width: 28px; height: 28px; margin-inline-start: -9px; border: 2px solid var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--emerald) 45%, transparent); font-size: 9px; }
 .home-hero-faces .avatar:first-child { margin-inline-start: 0; }
 .home-hero-progress p { display: grid; gap: 1px; min-width: 0; margin: 0; line-height: 1.25; }
 .home-hero-progress strong { color: var(--hw-ink); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .home-hero-progress small { color: var(--hw-cool); font-size: 12px; }
 .home-hero-progress .home-track { flex: 1; min-width: 48px; }
-.home-track { height: 7px; border-radius: 9px; background: #102a24; box-shadow: inset 0 0 0 1px #1b4637; overflow: hidden; }
-.home-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1fc057, #4cf08a); box-shadow: 0 0 10px #2fe46c99; }
+.home-track { height: 7px; border-radius: 9px; background: var(--panel-hover); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--emerald) 30%, var(--bg)); overflow: hidden; }
+.home-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--emerald), var(--emerald)); box-shadow: 0 0 10px color-mix(in srgb, var(--emerald) 60%, transparent); }
 
 /* Cards */
-.home-card { min-width: 0; padding: 14px; border: 1px solid #22302c; border-radius: 18px; background: linear-gradient(180deg, #111c19, #0c1513); }
+.home-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(180deg, var(--panel), var(--sidebar)); }
 .home-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 11px; }
 .home-card-head > .home-fold { margin-inline-start: auto; }
 /* Long headings (German, Russian…) wrap inside the heading, so ⌄ stays beside it, not on a line of its own. */
@@ -143,16 +143,16 @@
 /* Your jobs this week */
 .home-jobs-card {
   padding: 12px;
-  border: 1.5px solid #2fe46cc4;
-  background: radial-gradient(110% 60% at 0% 0%, #0f3420 0%, transparent 60%), linear-gradient(180deg, #071510, #050c0a);
-  box-shadow: 0 0 24px -6px #2fe46c77, inset 0 0 28px -12px #2fe46c99;
+  border: 1.5px solid color-mix(in srgb, var(--emerald) 75%, transparent);
+  background: radial-gradient(110% 60% at 0% 0%, color-mix(in srgb, var(--emerald) 20%, var(--bg)) 0%, transparent 60%), linear-gradient(180deg, var(--sidebar), var(--bg));
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--emerald) 45%, transparent), inset 0 0 28px -12px color-mix(in srgb, var(--emerald) 60%, transparent);
 }
-.home-jobs-icon { flex-shrink: 0; color: var(--hw-glow); filter: drop-shadow(0 0 6px #2fe46c88); }
-.home-load-failed { margin: 0 0 10px; padding: 9px 12px; border: 1.5px dashed #c9d4e3; border-radius: 12px; color: #f2f5f8; font-size: 14px; line-height: 1.4; }
-.home-done { display: flex; align-items: center; gap: 7px; margin: -4px 0 10px 38px; color: #4cf08a; font-size: 15px; font-weight: 750; }
+.home-jobs-icon { flex-shrink: 0; color: var(--hw-glow); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--emerald) 55%, transparent)); }
+.home-load-failed { margin: 0 0 10px; padding: 9px 12px; border: 1.5px dashed var(--text); border-radius: 12px; color: var(--text); font-size: 14px; line-height: 1.4; }
+.home-done { display: flex; align-items: center; gap: 7px; margin: -4px 0 10px 38px; color: var(--emerald); font-size: 15px; font-weight: 750; }
 .home-jobs-card.folded .home-done { margin-bottom: 0; }
 [dir="rtl"] .home-done { margin: -4px 38px 10px 0; }
-.home-done-tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--hw-glow); color: #03140a; box-shadow: 0 0 10px #2fe46c99; }
+.home-done-tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--hw-glow); color: var(--bg); box-shadow: 0 0 10px color-mix(in srgb, var(--emerald) 60%, transparent); }
 .home-jobs { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .home-job {
   display: grid;
@@ -162,13 +162,13 @@
   padding: 10px 11px;
   border: 1px solid var(--hw-row-line);
   border-radius: 15px;
-  background: #141d1bd9;
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
 }
 .home-job.with-side { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .home-job-mark { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid; border-radius: 50%; }
-.home-job-mark.gold { --coin-edge: #6b4a0b; border-color: var(--hw-gold-line); background: radial-gradient(circle at 50% 30%, #4b3709, #1a1305 70%); color: var(--hw-gold); box-shadow: 0 0 14px -2px #e2ad3c66; }
-.home-job-mark.slate { border-color: #4a6273; background: radial-gradient(circle at 50% 30%, #203241, #0b141b 70%); color: #c7d5e8; }
-.home-tick { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--hw-glow); color: #03140a; box-shadow: 0 0 0 2px #050c0a; }
+.home-job-mark.gold { --coin-edge: color-mix(in srgb, var(--gold) 40%, var(--bg)); border-color: var(--hw-gold-line); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold) 25%, var(--bg)), color-mix(in srgb, var(--gold) 5%, var(--bg)) 70%); color: var(--hw-gold); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--gold) 40%, transparent); }
+.home-job-mark.slate { border-color: var(--border); background: radial-gradient(circle at 50% 30%, var(--border), var(--sidebar) 70%); color: var(--text); }
+.home-tick { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--hw-glow); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
 [dir="rtl"] .home-tick { right: auto; left: -3px; }
 .home-job-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .home-job-text > strong { font-size: 15.5px; font-weight: 750; line-height: 1.25; color: var(--hw-ink); }
@@ -183,12 +183,12 @@
   padding: 0 12px;
   border: 1.5px solid var(--hw-gold-line);
   border-radius: 999px;
-  background: #e2ad3c14;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
   color: var(--hw-gold-bright);
   font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 0 14px -4px #e2ad3c88;
+  box-shadow: 0 0 14px -4px color-mix(in srgb, var(--gold) 55%, transparent);
 }
 .home-side-button.round { width: 40px; min-height: 40px; padding: 0; }
 
@@ -199,23 +199,23 @@
 .home-choice button,
 .home-vote-days button {
   border: 1px solid var(--hw-chip-line);
-  background: linear-gradient(180deg, #11222b, #0b171d);
-  color: #d6e1ef;
+  background: linear-gradient(180deg, var(--panel-hover), var(--panel));
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 .home-chips button { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 48px; max-width: calc(50% - 3px); min-height: 52px; padding: 6px 5px; border-radius: 12px; font-size: 12.5px; font-weight: 650; }
-.home-chips button svg { color: #9db7d6; }
+.home-chips button svg { color: var(--muted); }
 .home-chips button span { white-space: nowrap; }
 .home-choice { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-choice button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 700; }
 .home-chips button[aria-pressed="true"],
 .home-choice button[aria-pressed="true"],
 .home-vote-days button[aria-pressed="true"] {
-  border-color: #f2bf4b;
-  background: linear-gradient(180deg, #3b2c0a, #1c1505);
+  border-color: var(--gold);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 20%, var(--bg)), color-mix(in srgb, var(--gold) 5%, var(--bg)));
   color: var(--hw-gold-bright);
-  box-shadow: 0 0 0 1px #f2bf4b55, 0 0 16px -2px #f2bf4b88;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 16px -2px color-mix(in srgb, var(--gold) 55%, transparent);
 }
 .home-chips button[aria-pressed="true"] svg { color: var(--hw-gold-bright); }
 .home-choice button:disabled { opacity: 0.6; cursor: wait; }
@@ -223,52 +223,52 @@
 /* Today in the war: the card takes the colour of the day. */
 .home-today .home-kicker svg { color: var(--hw-cool); }
 .home-today.tone-battle {
-  border: 1.5px solid #d63a4dc4;
-  background: radial-gradient(100% 70% at 0% 0%, #3b0f17aa, transparent 62%), linear-gradient(180deg, #1a0f12, #120d0e);
-  box-shadow: 0 0 22px -8px #d63a4d99;
+  border: 1.5px solid color-mix(in srgb, var(--danger) 75%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--danger-surface) 65%, transparent), transparent 62%), linear-gradient(180deg, var(--sidebar), var(--sidebar));
+  box-shadow: 0 0 22px -8px transparent;
 }
-.home-today.tone-battle .home-kicker svg { color: #ff5a6a; }
+.home-today.tone-battle .home-kicker svg { color: var(--danger); }
 .home-today.tone-on {
-  border: 1.5px solid #e2ad3cb0;
-  background: radial-gradient(100% 70% at 0% 0%, #3a2b0a88, transparent 62%), linear-gradient(180deg, #0f0d07, #090806);
-  box-shadow: 0 0 22px -8px #e2ad3c88;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 62%), linear-gradient(180deg, var(--sidebar), var(--bg));
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--gold) 55%, transparent);
 }
 .home-today.tone-on .home-kicker svg { color: var(--hw-gold); }
-.home-today.tone-hold { border: 1.5px solid #e8894a99; background: radial-gradient(100% 70% at 0% 0%, #3a1f0d88, transparent 62%), linear-gradient(180deg, #100b08, #0a0806); }
-.home-today.tone-hold .home-kicker svg { color: #f2a06a; }
+.home-today.tone-hold { border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent); background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--panel-hover) 55%, transparent), transparent 62%), linear-gradient(180deg, var(--bg), var(--bg)); }
+.home-today.tone-hold .home-kicker svg { color: var(--muted); }
 .home-today.tone-claim {
-  border: 1.5px solid #2fe46c99;
-  background: radial-gradient(100% 70% at 0% 0%, #0f341f88, transparent 62%), linear-gradient(180deg, #08120d, #060b09);
-  box-shadow: 0 0 22px -8px #2fe46c77;
+  border: 1.5px solid color-mix(in srgb, var(--emerald) 60%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--emerald) 10%, transparent), transparent 62%), linear-gradient(180deg, var(--sidebar), var(--bg));
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--emerald) 45%, transparent);
 }
 .home-today.tone-claim .home-kicker svg { color: var(--hw-glow); }
 .home-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1.5px solid; border-radius: 999px; font-size: 13px; font-weight: 750; white-space: nowrap; }
-.home-badge.on { border-color: var(--hw-gold-line); background: #2a200a; color: var(--hw-gold-bright); }
-.home-badge.hold { border-color: #e8894a; background: #2a170c; color: #f7b285; }
-.home-badge.battle { border-color: #e04557; background: #2a0d13; color: #ff7d8a; box-shadow: 0 0 12px -2px #e0455788; }
-.home-badge.claim { border-color: var(--hw-glow); background: #0b2716; color: #6cf59a; }
+.home-badge.on { border-color: var(--hw-gold-line); background: color-mix(in srgb, var(--gold) 15%, var(--bg)); color: var(--hw-gold-bright); }
+.home-badge.hold { border-color: var(--muted); background: var(--panel); color: var(--muted); }
+.home-badge.battle { border-color: var(--danger); background: var(--danger-surface); color: var(--danger); box-shadow: 0 0 12px -2px transparent; }
+.home-badge.claim { border-color: var(--hw-glow); background: color-mix(in srgb, var(--emerald) 15%, var(--bg)); color: var(--emerald); }
 .home-today-main { margin: 0 0 4px; font-size: 17px; font-weight: 750; line-height: 1.32; color: var(--hw-ink); text-wrap: balance; }
 .home-today-sub { margin: 0; font-size: 14px; color: var(--hw-cool); }
 
 /* Next war: vote for the clan days. Gold, like the other things that earn Clan Points. */
 .home-next-war {
-  border: 1.5px solid #c9952ec0;
-  background: radial-gradient(100% 70% at 0% 0%, #3a2b0a77, transparent 62%), linear-gradient(180deg, #1a160e, #13100b);
-  box-shadow: 0 0 22px -8px #e2ad3c88, inset 0 0 24px -12px #e2ad3c66;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 62%), linear-gradient(180deg, var(--panel), var(--sidebar));
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--gold) 55%, transparent), inset 0 0 24px -12px color-mix(in srgb, var(--gold) 40%, transparent);
 }
 .home-next-war .home-kicker svg { color: var(--hw-gold); }
 .home-next-war .home-today-main { margin-bottom: 10px; }
-.home-vote-reward { flex-shrink: 0; padding: 2px 9px; border: 1px solid #e6bd5999; border-radius: 999px; background: #2a200a; color: var(--hw-gold-bright); font-size: 12px; font-style: normal; font-weight: 750; white-space: nowrap; }
+.home-vote-reward { flex-shrink: 0; padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); color: var(--hw-gold-bright); font-size: 12px; font-style: normal; font-weight: 750; white-space: nowrap; }
 .home-vote-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.home-vote-days button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 6px 2px 5px; border-color: #2b4c5b; border-radius: 12px; background: linear-gradient(180deg, #102631, #0a1a21); }
-.home-vote-days button > span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #b9cbe2; }
+.home-vote-days button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 6px 2px 5px; border-color: var(--border); border-radius: 12px; background: linear-gradient(180deg, var(--panel-hover), var(--panel)); }
+.home-vote-days button > span:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
 .home-vote-days button strong { font-size: 16px; line-height: 1.2; color: var(--hw-ink); }
 /* What each day needs, in the ascending pictures, with a key underneath. */
-.home-vote-needs { display: flex; justify-content: center; gap: 2px; margin: 2px 0 1px; color: #9db7d6; }
+.home-vote-needs { display: flex; justify-content: center; gap: 2px; margin: 2px 0 1px; color: var(--muted); }
 .home-vote-days button[aria-pressed="true"] .home-vote-needs { color: var(--hw-gold-bright); }
-.home-vote-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 9px 0 0; color: #b9cbe2; font-size: 12px; }
+.home-vote-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 9px 0 0; color: var(--muted); font-size: 12px; }
 .home-vote-key span { display: inline-flex; align-items: center; gap: 5px; }
-.home-vote-key svg { color: #9db7d6; }
+.home-vote-key svg { color: var(--muted); }
 .home-vote-days button[aria-pressed="true"] > span:first-child,
 .home-vote-days button[aria-pressed="true"] strong { color: var(--hw-gold-bright); }
 .home-vote-days button:disabled { opacity: 0.7; cursor: wait; }
@@ -281,9 +281,9 @@
   gap: 10px;
   margin: 12px 0 0;
   padding: 9px 12px;
-  border: 1px solid #1f3330;
+  border: 1px solid var(--border);
   border-radius: 13px;
-  background: #050b0acc;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   font-size: 13px;
   line-height: 1.45;
   color: var(--hw-cool);
@@ -334,25 +334,25 @@ button.home-link { padding: 0; border: 0; background: none; font: inherit; font-
 }
 
 /* A snipe that's on now: check in with one tap. */
-.home-snipe-live { border: 1.5px solid #e2ad3cb0; background: radial-gradient(100% 70% at 0% 0%, #3a2b0a88, transparent 62%), linear-gradient(180deg, #0f0d07, #090806); box-shadow: 0 0 22px -8px #e2ad3c88; }
+.home-snipe-live { border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent); background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 62%), linear-gradient(180deg, var(--sidebar), var(--bg)); box-shadow: 0 0 22px -8px color-mix(in srgb, var(--gold) 55%, transparent); }
 .home-snipe-live .home-kicker svg { color: var(--hw-gold); }
 .home-checkin { width: 100%; justify-content: center; min-height: 52px; border: 0; font: inherit; font-size: 16px; font-weight: 750; cursor: pointer; }
-.home-checkin em { padding: 2px 8px; border-radius: 999px; background: #1d140422; font-size: 12.5px; font-style: normal; }
-.home-snipe-live .snipe-checked-in { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border: 1px solid #2fe46c77; border-radius: 14px; background: #0b2716; color: #6cf59a; font-weight: 700; }
+.home-checkin em { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 1%, transparent); font-size: 12.5px; font-style: normal; }
+.home-snipe-live .snipe-checked-in { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--emerald) 15%, var(--bg)); color: var(--emerald); font-weight: 700; }
 @media (min-width: 900px) {
   .home-week .home-snipe-live { grid-column: 1 / -1; }
 }
 
 /* Planning to ascend: the check before ticking a pillar that doesn't look ready yet. */
-.home-ascend-warning { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 11px 12px; border: 1.5px solid #e8b04a99; border-radius: 13px; background: #2a1f0b; color: #f6e2b0; }
+.home-ascend-warning { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 11px 12px; border: 1.5px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 13px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); color: var(--gold); }
 .home-ascend-warning strong { display: flex; align-items: center; gap: 7px; font-size: 14.5px; line-height: 1.3; }
-.home-ascend-warning strong svg { flex-shrink: 0; color: #ffc65c; }
+.home-ascend-warning strong svg { flex-shrink: 0; color: var(--gold); }
 .home-ascend-warning p { margin: 0; font-size: 13.5px; line-height: 1.45; }
 .home-job-text small .home-link { display: inline-flex; align-items: center; gap: 4px; }
 
 /* My Resources: "You can ascend", then the same ascend question as Home. */
-.ascend-prompt { display: grid; gap: 10px; margin-bottom: 14px; padding: 16px; border-color: #3f7a4c88; }
-.ascend-prompt h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; color: #9fe3ad; }
+.ascend-prompt { display: grid; gap: 10px; margin-bottom: 14px; padding: 16px; border-color: color-mix(in srgb, var(--emerald) 30%, transparent); }
+.ascend-prompt h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; color: var(--emerald); }
 .ascend-prompt-ready { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ascend-prompt-ready li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; }
 .ascend-prompt-question { display: grid; gap: 4px; margin-top: 4px; }

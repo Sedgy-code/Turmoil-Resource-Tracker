@@ -22,6 +22,7 @@ Turmoil is a Forge Masters clan (tag TM, Server 27). Its look comes from the cla
 - Use `danger` for warnings, always beside a word, never colour alone. A warning badge sits on `danger-surface`.
 - Never use blue, indigo or purple: the crest has none. Glows and gradients stay within gold and emerald.
 - Show keyboard focus with a 2px solid `gold` outline, 4px out from the element.
+- Keep as they are: game rarity colours, resource and crest pictures, colours members buy (name colours and frames), and Discord post previews, which look like Discord. `tests/crest-colours.test.ts` checks that every other colour in the Clan Hub is one of the tokens.
 
 ## Type
 
@@ -53,4 +54,4 @@ Turmoil is a Forge Masters clan (tag TM, Server 27). Its look comes from the cla
 
 ## Not synced
 
-Read from the Clan Hub's code at `main@82f340e`. Left out: the blue-grey overrides in `glow-theme.css` and `colour-refine.css` and the app's other hard-coded colours (`on-gold`, `danger` and `danger-surface` are lifted from hard-coded rules); Manrope's Cyrillic, Greek and Vietnamese font files and DM Sans italics; spacing, which the app doesn't keep to a scale. No components were built.
+Read from the Clan Hub's code at `main@82f340e`. Left out: the blue-grey overrides in `glow-theme.css` and `colour-refine.css` and the app's other hard-coded colours (`on-gold`, `danger` and `danger-surface` are lifted from hard-coded rules); Manrope's Cyrillic, Greek and Vietnamese font files and DM Sans italics; spacing, which the app doesn't keep to a scale. No components were built. Since then, `on-gold`, `danger` and `danger-surface` are set in `globals.css` too, and the blue-grey overrides and hard-coded colours are gone.
