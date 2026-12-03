@@ -11,17 +11,19 @@
 .war-day { padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
 .war-day header { display: flex; align-items: center; gap: 8px; }
 .war-day header strong { font-size: 14px; }
-.war-day header span { color: var(--muted); font-size: 11.5px; }
+.war-day header span { color: var(--muted); font-size: 12px; }
 .war-day header svg { margin-inline-start: auto; color: var(--emerald); }
 .war-day header em { margin-inline-start: auto; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #1a1406; background: var(--gold); padding: 3px 7px; border-radius: 999px; }
 .war-day-today { border-color: var(--gold); box-shadow: 0 0 0 1px #d9a52b55; }
 .war-day-done { opacity: 0.55; }
-.war-day-activities { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
-.war-day-activities li { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: #1d2620; border: 1px solid var(--border); }
-.war-day-clan { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
+.war-day-activities { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+/* Narrower sides than before, so the bigger words still fit three to a row on a phone. */
+.war-day-activities li { font-size: 12px; padding: 3px 6px; border-radius: 6px; background: #1d2620; border: 1px solid var(--border); }
+.war-day-clan { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 .war-day-clan dt { color: var(--subtle); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
 .war-day-clan dd { margin: 0; display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
-.war-day-clan b { color: var(--text); }
+/* The clan's totals: the numbers people come here for. */
+.war-day-clan b { color: var(--text); font-size: 13px; }
 .war-week-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: 13px; }
 
 /* Tabs inside a section */
@@ -32,7 +34,7 @@
 
 /* Phone bottom bar */
 .bottom-bar { display: none; }
-.tab-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-inline-start: auto; padding: 0 5px; border-radius: 999px; background: #ff5a4f; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #0c1513; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-inline-start: auto; padding: 0 5px; border-radius: 999px; background: #ff5a4f; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #0c1513; }
 @media (max-width: 800px) {
   .bottom-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; position: fixed; inset: auto 0 0 0; z-index: 35; background: linear-gradient(180deg, #111c19f5, #0c1513fa); border-top: 1px solid #1f2f2b; padding: 6px 3px calc(6px + env(safe-area-inset-bottom)); backdrop-filter: blur(14px); }
   .bottom-bar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 1px 9px; font-size: clamp(9px, 2.65vw, 11px); letter-spacing: -0.1px; font-weight: 600; color: #9fb2c8; min-width: 0; }
@@ -69,7 +71,7 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 .war-day-badge.hold { color: var(--muted); border: 1px solid var(--border); }
 
 /* Members' votes for the next war's clan days */
-.war-clan-day-votes { margin-inline-start: 6px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #2a2614; color: var(--gold); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.war-clan-day-votes { margin-inline-start: 6px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #2a2614; color: var(--gold); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
 .war-clan-votes { color: var(--text) !important; }
 
 /* Leadership: pick the next war's clan days */
@@ -95,7 +97,7 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 .war-pair-days .war-pair-bar i { opacity: 0.55; }
 .war-pair-days .weaker .war-pair-bar i { opacity: 1; }
 .war-pair-pick:disabled { opacity: 1; }
-.war-pair-tag { padding: 2px 8px; border: 1px solid #e6bd5977; border-radius: 999px; background: #2a2614; color: var(--gold); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.war-pair-tag { padding: 2px 8px; border: 1px solid #e6bd5977; border-radius: 999px; background: #2a2614; color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .war-pair-tag.vote { border-color: #69d58b66; background: #1b3624; color: var(--emerald); }
 .war-pair-bar { height: 6px; border-radius: 9px; background: #2b3d31; overflow: hidden; }
 .war-pair-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b9892a, var(--gold)); }

@@ -991,7 +991,7 @@ body {
   .topbar .breadcrumb { min-width: 0; }
   .topbar .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topbar .topbar-actions { gap: 7px; }
-  .topbar-clan-points { gap: 6px; padding: 5px 10px 5px 8px; min-height: 36px; font-size: 11.5px; }
+  .topbar-clan-points { gap: 6px; padding: 5px 10px 5px 8px; min-height: 36px; font-size: 12px; }
   .topbar-clan-points strong { font-size: 15px; }
   /* The page's own title sits right under the bar on phones. */
   .topbar .breadcrumb strong { display: none; }
