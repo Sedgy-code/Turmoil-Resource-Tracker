@@ -1,4 +1,5 @@
 import { FORGE_POINT_SCALE, scaledForgePoints, validForgeLevel } from "./forge";
+import { effectiveSummoningCosts } from "./resources";
 import type { ResourceEntry, WarActivity, WarEstimate, WarRates, WarTech } from "./types";
 
 export const WAR_ACTIVITIES: readonly {
@@ -37,12 +38,6 @@ function whole(value: unknown): bigint {
   const integer = Math.floor(value);
   if (!Number.isSafeInteger(integer)) throw new WarEstimateError();
   return BigInt(integer);
-}
-
-function cost(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? value
-    : 0;
 }
 
 function available(quantity: bigint, unitCost: number): bigint {
@@ -173,7 +168,6 @@ export function estimateWar(
     hammers: 0n, skillSummons: 0n, mountSummons: 0n, newMountMerges: 0n,
     mountMerges: 0n, eggMerges: 0n, eggSummonMerges: 0n,
   };
-  let missingCosts = 0;
   // Hammers of members with a forge level (as millionths of a point) and of those without one.
   let forged = 0n;
   let unknownHammers = 0n;
@@ -181,10 +175,10 @@ export function estimateWar(
   for (const entry of entries) {
     const tickets = whole(entry.resources.skillTickets);
     const keys = whole(entry.resources.mountKeys);
-    const skillsCost = cost(entry.summoningCosts?.fiveSkills);
-    const mountCost = cost(entry.summoningCosts?.mount);
+    // Empty cost boxes use the clan's usual costs, so every member's resources count.
+    const { fiveSkills: skillsCost, mount: mountCost } = effectiveSummoningCosts(entry.summoningCosts);
     const plannedMountMerges = whole(entry.planningDetails?.newMountMerges);
-    const mounts = mountCost ? available(keys, mountCost) : 0n;
+    const mounts = available(keys, mountCost);
     const details = entry.planningDetails;
     const usesChance = mode === "current" || details?.calculationVersion === 2 ||
       details?.extraMountChancePercent !== undefined || details?.extraPetSummonPercent !== undefined;
@@ -194,7 +188,7 @@ export function estimateWar(
     const forgeLevel = validForgeLevel(details?.forgeLevel);
     if (forgeLevel) forged += hammers * scaledForgePoints(forgeLevel);
     else unknownHammers += hammers;
-    quantities.skillSummons += (skillsCost ? available(tickets * 5n, skillsCost) : 0n) * ACTION_SCALE;
+    quantities.skillSummons += available(tickets * 5n, skillsCost) * ACTION_SCALE;
     quantities.mountSummons += mounts * ACTION_SCALE;
     quantities.mountMerges += whole(entry.resources.mountsToMerge) * ACTION_SCALE;
     if (usesChance) {
@@ -208,11 +202,6 @@ export function estimateWar(
       quantities.eggMerges += whole(details?.eggMerges) * ACTION_SCALE;
       quantities.eggSummonMerges += whole(details?.eggSummonMerges) * ACTION_SCALE;
     }
-    if (selected.has("skillSummons") && tickets > 0n && !skillsCost) missingCosts++;
-    if (
-      !mountCost && keys > 0n &&
-      (selected.has("mountSummons") || (selected.has("newMountMerges") && (usesChance ? mountChance > 0n : plannedMountMerges > 0n)))
-    ) missingCosts++;
   }
 
   const rows = WAR_ACTIVITIES.filter(({ key }) => selected.has(key)).map(({ key, label }) => {
@@ -229,6 +218,5 @@ export function estimateWar(
     rows,
     minimum: safeNumber(rows.reduce((sum, row) => sum + BigInt(row.minimum), 0n)),
     maximum: safeNumber(rows.reduce((sum, row) => sum + BigInt(row.maximum), 0n)),
-    missingCosts,
   };
 }

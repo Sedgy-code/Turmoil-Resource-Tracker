@@ -144,7 +144,6 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
   const chanceHistory = live || chanceEntries > 0;
   const mixedHistory = !live && chanceEntries > 0 && chanceEntries < data.entries.length;
   const incompleteMembers = memberPlanningIssues(data);
-  const membersMissingCosts = filterPlanningIssues(incompleteMembers, ["fiveSkills", "mount"]);
   // Phones and tablets show a row of small picture buttons; tapping one opens that resource's card.
   const [shown, setShown] = useState<ResourceKey | null>(null);
   return (
@@ -156,9 +155,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
         </div>
         <WarPointRange minimum={estimateError ? null : estimate?.minimum ?? 0} maximum={estimateError ? null : estimate?.maximum ?? 0} />
         <div className="arsenal-summary-footer">
-          <MissingDataIndicator members={incompleteMembers} label={t(membersMissingCosts.length > 0
-            ? "Some summon costs are missing. This total is incomplete."
-            : "Add missing extra chances to include all bonus points.")} />
+          <MissingDataIndicator members={incompleteMembers} label={t("Add missing extra chances to include all bonus points.")} />
           <Link className="arsenal-planner-link" href={`/war-points${data.live === false ? `?week=${data.week}${snapshotId ? `&snapshot=${encodeURIComponent(snapshotId)}` : ""}` : ""}`}>{t("View war calculator")} <ArrowRight size={14} /></Link>
         </div>
       </article>
@@ -176,9 +173,8 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
           : key === "mountKeys" ? points("mountSummons", "newMountMerges")
             : key === "eggsPetsTotal" ? points("eggMerges", "eggSummonMerges")
               : key === "mountsToMerge" ? points("mountMerges") : points("hammers");
-        const cardIssues = filterPlanningIssues(incompleteMembers, key === "skillTickets" ? ["fiveSkills"] : key === "mountKeys" ? ["mount", "extraMountChancePercent"] : key === "eggsPetsTotal" ? ["extraPetSummonPercent"] : []);
-        const missingCosts = filterPlanningIssues(cardIssues, ["fiveSkills", "mount"]).length;
-        const missingChances = filterPlanningIssues(cardIssues, ["extraMountChancePercent", "extraPetSummonPercent"]).length;
+        const cardIssues = filterPlanningIssues(incompleteMembers, key === "mountKeys" ? ["extraMountChancePercent"] : key === "eggsPetsTotal" ? ["extraPetSummonPercent"] : []);
+        const missingChances = cardIssues.length;
         return (
           <article className={`stat-card arsenal-card arsenal-${key}${shown === key ? " shown" : ""}`} key={key}>
             <div className="stat-label"><span className={`resource-icon ${color}`}><StatIcon size={26} /></span><span>{t(label)}</span></div>
@@ -187,9 +183,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
               <span className="war-points-label">{t("Potential clan war points")}</span>
               {key === "hammers" ? <WarPointRange minimum={estimateError ? null : cardPoints} maximum={estimateError ? null : estimate?.rows.find((row) => row.activity === "hammers")?.maximum ?? 0} /> : <strong className="war-points-total">{estimateError ? "--" : numberFormat(cardPoints)}</strong>}
             </div>
-            <MissingDataIndicator members={cardIssues} label={missingCosts > 0
-              ? `${t("Incomplete: {count} member(s) missing a summon cost.", { count: missingCosts })}${missingChances > 0 ? ` ${t("Extra chances are also missing.")}` : ""}`
-              : t("{count} member(s) missing an extra chance, so bonus points are incomplete.", { count: missingChances })} />
+            <MissingDataIndicator members={cardIssues} label={t("{count} member(s) missing an extra chance, so bonus points are incomplete.", { count: missingChances })} />
             <details className="arsenal-more">
             <summary>{t("Details")}</summary>
             <div className="arsenal-details">
@@ -230,8 +224,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
 
 /** Which table column each missing detail belongs to, so only that box is marked. */
 const CELL_ISSUES: Partial<Record<ResourceKey, PlanningIssueKey[]>> = {
-  skillTickets: ["fiveSkills"],
-  mountKeys: ["mount", "extraMountChancePercent"],
+  mountKeys: ["extraMountChancePercent"],
   eggshellsTotal: ["extraPetSummonPercent"],
 };
 

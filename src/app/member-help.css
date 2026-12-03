@@ -714,19 +714,16 @@
 }
 
 /* My Resources, kept short on phones */
-.entry-saved-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 6px !important;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.5;
+/* The "last saved" note sits under the status, next to the Save button. */
+.save-bar > span {
+  flex-wrap: wrap;
+  min-width: 0;
 }
-.entry-saved-line svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: #a7dfb3;
+.save-bar .save-bar-saved {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
 }
 .entry-row-badge {
   margin-inline-start: 4px;
