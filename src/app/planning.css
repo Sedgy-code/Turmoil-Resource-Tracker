@@ -146,7 +146,7 @@
 .planning-total span { display: block; font-size: 11px; font-weight: 650; }
 .planning-total small { display: block; color: var(--subtle); font-size: 12px; margin-top: 5px; }
 .planning-total > strong { color: var(--gold); font-family: var(--heading); font-size: clamp(17px, 2vw, 25px); letter-spacing: -.5px; text-align: right; overflow-wrap: anywhere; }
-.planning-notice { margin: 16px 24px 0; border: 1px solid #5b4c26; border-radius: 6px; padding: 12px 14px; background: #352c1838; color: #e2cb91; font-size: 11px; line-height: 1.7; }
+.planning-notice { margin: 16px 24px 0; border: 1px solid #5b4c26; border-radius: 6px; padding: 12px 14px; background: #352c1838; color: #e2cb91; font-size: 12px; line-height: 1.6; }
 .planning-footnote { padding: 16px 24px 20px; color: var(--subtle); font-size: 12px; line-height: 1.8; }
 .planning-rate-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 30px; padding: 0 24px 16px; }
 .planning-rate-list > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 13px 0; font-size: 11px; }
@@ -186,14 +186,14 @@
 .planning-dew-intro .planning-heading { align-items: flex-start; }
 .planning-dew-balance { display: flex; align-items: center; gap: 8px; color: #a0d9e2; padding: 13px 15px; background: #182c2b; border: 1px solid #365250; border-radius: 8px; flex-shrink: 0; }
 .planning-dew-balance strong { font-size: 22px; font-family: var(--heading); line-height: 1; }
-.planning-dew-balance > span { font-size: 11px; }
+.planning-dew-balance > span { font-size: 12px; }
 .planning-weekly-rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 24px; }
 .planning-weekly-reward { display: flex; align-items: flex-start; gap: 12px; padding: 17px; border: 1px solid var(--border); border-radius: 8px; background: #101811; min-width: 0; }
 .planning-weekly-reward > svg { color: var(--gold); flex-shrink: 0; margin-top: 1px; }
 .planning-weekly-reward > div { min-width: 0; flex: 1; }
 .planning-weekly-reward strong { display: block; color: var(--text); font-size: 12px; line-height: 1.7; }
-.planning-weekly-reward strong > span { display: block; color: #a0d9e2; font-size: 11px; }
-.planning-weekly-reward p { color: var(--muted); font-size: 11px; line-height: 1.7; margin-top: 7px; }
+.planning-weekly-reward strong > span { display: block; color: #a0d9e2; font-size: 13px; }
+.planning-weekly-reward p { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 5px; }
 .planning-weekly-reward.earned { border-color: #3c563b; background: #19271a; }
 .planning-weekly-reward.earned > svg { color: var(--emerald); }
 .planning-reward-status { font-size: 9px; font-weight: 650; padding: 4px 7px; color: var(--muted); background: #222a22; border-radius: 4px; }
@@ -207,15 +207,15 @@
 .planning-equipped-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 22px; margin: 0; }
 .planning-equipped-slots > div { min-width: 0; border-top: 1px solid var(--border); padding-top: 13px; }
 .planning-equipped-slots dt { font-size: 12px; color: var(--subtle); }
-.planning-equipped-slots dd { margin: 7px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.planning-equipped-slots dd { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 .planning-equipped-profile > p { margin-top: 18px; color: var(--subtle); font-size: 12px; line-height: 1.7; }
 .planning-shop-filters { gap: 8px; }
 .planning-shop-load-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0; }
 .planning-tier-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 0 15px; }
 .planning-tier-heading .planning-eyebrow { margin-bottom: 7px; }
 .planning-tier-heading h2 { font-size: 19px; letter-spacing: -.4px; }
-.planning-tier-heading h2 > small { color: var(--subtle); font-size: 11px; font-weight: 450; letter-spacing: 0; margin-left: 3px; }
-.planning-tier-heading > span { color: var(--subtle); font-size: 11px; line-height: 1.6; text-align: right; }
+.planning-tier-heading h2 > small { color: var(--subtle); font-size: 12px; font-weight: 450; letter-spacing: 0; margin-left: 3px; }
+.planning-tier-heading > span { color: var(--subtle); font-size: 12px; line-height: 1.5; text-align: right; }
 .planning-store-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .planning-store-card { display: flex; align-items: center; flex-direction: column; position: relative; padding: 21px 16px 18px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); min-width: 0; }
 .planning-store-card.equipped { border-color: #63884f; background: linear-gradient(155deg, #23311d, var(--panel)); }
@@ -227,7 +227,7 @@
 .planning-title-preview { flex-direction: column; gap: 9px; color: var(--gold); }
 .planning-title-preview .member-title { font-family: var(--heading); font-size: 12px; text-align: center; line-height: 1.5; }
 .planning-store-card h3 { font-size: 13px; text-align: center; line-height: 1.5; min-height: 39px; display: flex; align-items: center; justify-content: center; }
-.planning-store-price { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; color: #a0d9e2; font-size: 11px; margin: 7px 0 10px; }
+.planning-store-price { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; color: #a0d9e2; font-size: 13px; margin: 5px 0 8px; }
 .planning-reward-ownership { min-height: 21px; font-size: 12px; color: var(--subtle); text-align: center; line-height: 1.6; }
 .planning-reward-ownership > span { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .planning-store-card.equipped .planning-reward-ownership { color: var(--emerald); }
@@ -252,7 +252,7 @@
   /* The decorative icon would sit alone on its own line on a phone. */
   .planning-heading > svg { display: none; }
   .planning-heading h2 { font-size: 17px; }
-  .planning-heading p { font-size: 11px; }
+  .planning-heading p { font-size: 12px; }
   .planning-controls { padding: 0 16px 18px; gap: 14px; }
   .planning-member-select { width: 100%; }
   .planning-activities { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 20px; gap: 14px; }
