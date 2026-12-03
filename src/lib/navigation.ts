@@ -4,11 +4,11 @@
  * other pages as tabs at the top. Members have no ☰ menu on phones (leaders do), so every page a
  * member can open has to be one of those tabs.
  */
-export type View = "dashboard" | "resources" | "members" | "weeks" | "war" | "warWeek" | "spending" | "snipes" | "store" | "hoarding" | "warResults" | "vials" | "ranking" | "settings" | "tech" | "builds" | "clan" | "me" | "status";
+export type View = "dashboard" | "resources" | "members" | "weeks" | "war" | "warWeek" | "spending" | "snipes" | "store" | "hoarding" | "warResults" | "vials" | "ranking" | "settings" | "tech" | "builds" | "clan" | "me" | "status" | "discordPosts";
 export type Section = "home" | "resources" | "war" | "snipes" | "clan" | "builds" | "me" | "leadership";
 export type Role = "ADMIN" | "MEMBER";
 
-export const ADMIN_VIEWS: View[] = ["members", "hoarding", "ranking", "settings", "status"];
+export const ADMIN_VIEWS: View[] = ["members", "hoarding", "ranking", "settings", "status", "discordPosts"];
 export const VIEW_HREF: Record<View, string> = {
   dashboard: "/",
   resources: "/resources",
@@ -29,6 +29,7 @@ export const VIEW_HREF: Record<View, string> = {
   clan: "/clan",
   me: "/me",
   status: "/status",
+  discordPosts: "/discord-posts",
 };
 export const VIEWS = Object.keys(VIEW_HREF) as View[];
 
@@ -61,7 +62,7 @@ export const SECTIONS: NavSection[] = [
   { section: "clan", label: "Clan", short: "Clan", tabs: [{ view: "clan", label: "Rankings" }, { view: "warResults", label: "War Results" }, { view: "vials", label: "Vials" }, { view: "tech", label: "Clan Tech" }, { view: "weeks", label: "Weekly History" }] },
   { section: "builds", label: "Builds", short: "Builds", shortcut: true, tabs: [{ view: "builds", label: "Builds" }] },
   { section: "me", label: "Me", short: "Me", tabs: [{ view: "me", label: "Me" }, { view: "store", label: "Reward Shop" }, { view: "builds", label: "Builds" }] },
-  { section: "leadership", label: "Leadership", short: "Leadership", admin: true, tabs: [{ view: "status", label: "Status board" }, { view: "members", label: "Members" }, { view: "ranking", label: "Ranking" }, { view: "hoarding", label: "Player Resource Management" }, { view: "settings", label: "Settings" }] },
+  { section: "leadership", label: "Leadership", short: "Leadership", admin: true, tabs: [{ view: "status", label: "Status board" }, { view: "members", label: "Members" }, { view: "ranking", label: "Ranking" }, { view: "hoarding", label: "Player Resource Management" }, { view: "discordPosts", label: "Discord Posts" }, { view: "settings", label: "Settings" }] },
 ];
 
 /** The section a page belongs to: it lights up in the phone bar, and its tabs show at the top. */
