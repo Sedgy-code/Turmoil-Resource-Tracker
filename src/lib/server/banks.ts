@@ -10,6 +10,7 @@ import {
   type PlanningDetails,
   type ResourceValues,
   type SummoningCosts,
+  effectiveSummoningCosts,
 } from "../resources";
 import type {
   BankHistoryResponse,
@@ -31,14 +32,14 @@ async function activeActor(tx: SqlConnection, actorId: string): Promise<Member> 
 
 function aggregate(entries: ResourceEntry[]) {
   const totals = { ...EMPTY_RESOURCES };
-  const summons = { skills: 0, mounts: 0, missingSkillCosts: 0, missingMountCosts: 0 };
+  const summons = { skills: 0, mounts: 0 };
   for (const entry of entries) {
     const resources = normalizeResources(entry.resources);
     for (const key of Object.keys(totals) as (keyof ResourceValues)[]) totals[key] += resources[key];
-    if (entry.summoningCosts.fiveSkills > 0) summons.skills += wholeSummons(entry.resources.skillTickets * 5, entry.summoningCosts.fiveSkills);
-    else if (entry.resources.skillTickets > 0) summons.missingSkillCosts++;
-    if (entry.summoningCosts.mount > 0) summons.mounts += wholeSummons(entry.resources.mountKeys, entry.summoningCosts.mount);
-    else if (entry.resources.mountKeys > 0) summons.missingMountCosts++;
+    // Empty cost boxes use the clan's usual costs.
+    const costs = effectiveSummoningCosts(entry.summoningCosts);
+    summons.skills += wholeSummons(entry.resources.skillTickets * 5, costs.fiveSkills);
+    summons.mounts += wholeSummons(entry.resources.mountKeys, costs.mount);
   }
   return { totals, summons };
 }

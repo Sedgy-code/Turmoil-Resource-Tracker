@@ -38,8 +38,8 @@ export interface PlanningDetails {
   extraMountChancePercent?: number;
   extraPetSummonPercent?: number;
   /**
-   * The member's Forge level (1–50): hammer points use the official forging odds for it. Needed to
-   * save; older saves without one use the clan's general hammer range.
+   * The member's Forge level (1–50): hammer points use the official forging odds for it. Optional:
+   * without one, hammers use the clan's general hammer range.
    */
   forgeLevel?: number;
   calculationVersion?: 2;
@@ -60,6 +60,23 @@ export const MOUNT_SUMMON_COST_MIN = 37.5;
 export const MOUNT_SUMMON_COST_MAX = 50;
 export const SKILL_SUMMON_COST_MIN = 150;
 export const SKILL_SUMMON_COST_MAX = 200;
+/**
+ * The clan's usual summon costs (the game's full price, before any discount tech). A member who
+ * leaves a cost box empty is counted at these, everywhere the Hub works out summons.
+ */
+export const USUAL_FIVE_SKILLS_COST = 200;
+export const USUAL_MOUNT_COST = 50;
+/** True when a cost box was filled in (a saved 0 or nothing means "use the usual figure"). */
+export function costEntered(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+/** The member's own summon costs, with the usual figures for any left empty. */
+export function effectiveSummoningCosts(costs?: Partial<SummoningCosts> | null): SummoningCosts {
+  return {
+    fiveSkills: costEntered(costs?.fiveSkills) ? costs.fiveSkills : USUAL_FIVE_SKILLS_COST,
+    mount: costEntered(costs?.mount) ? costs.mount : USUAL_MOUNT_COST,
+  };
+}
 export function skillCostHasValidPrecision(value: number): boolean {
   return Number.isInteger(value * 10);
 }

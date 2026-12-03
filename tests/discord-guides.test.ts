@@ -116,8 +116,10 @@ test("a post is split into more messages only where Discord's limits force it", 
   }
 });
 
-test("the gold left bar for every post, including #about-us", () => {
-  assert.equal(GUIDE_COLOR, 0xe6bd59);
+test("the crest gold from the brand guide is the left bar of every post, including #about-us", () => {
+  const tokens = JSON.parse(readFileSync(join(root, "docs/brand/tokens.json"), "utf8")) as { color: { tokens: { name: string; value: string }[] } };
+  const gold = tokens.color.tokens.find((token) => token.name === "gold")!.value;
+  assert.equal(GUIDE_COLOR, parseInt(gold.slice(1), 16));
 });
 
 test("the text is Sapphire's, word for word: every line of every card is in the old posts", () => {

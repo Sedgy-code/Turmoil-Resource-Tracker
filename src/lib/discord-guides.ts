@@ -10,7 +10,7 @@
  */
 
 export const GUIDE_SITE = "https://www.resources-turmoil.online";
-/** The crest's gold, the same as the bot's other posts. */
+/** The crest gold (`gold` in docs/brand/tokens.json), the bar colour of all the bot's embeds. */
 export const GUIDE_COLOR = 0xe6bd59;
 
 const guide = (name: string) => `${GUIDE_SITE}/discord/guides/${name}.webp`;

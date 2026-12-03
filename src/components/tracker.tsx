@@ -41,6 +41,7 @@ import { announceClanPointsUpdate } from "@/lib/clan-points";
 import { SNIPE_ANSWERED } from "@/lib/snipe-day";
 import { MemberAvatar as Avatar, MemberName, MemberTitle } from "./member-identity";
 import { DEFAULT_WAR_RATES, WAR_ACTIVITIES, estimateWar, warBoost, boostedRates } from "@/lib/war";
+import { utcDateTime } from "@/lib/war-calendar";
 import { FORGE_MAX_LEVEL } from "@/lib/forge";
 import { assessBankCompleteness } from "@/lib/completeness";
 import { filterPlanningIssues, memberPlanningIssues, type PlanningIssueKey } from "@/lib/planning-completeness";
@@ -126,6 +127,9 @@ import {
   type ResourceKey,
   type ResourceValues,
   type SummoningCosts,
+  USUAL_FIVE_SKILLS_COST,
+  USUAL_MOUNT_COST,
+  costEntered,
 } from "@/lib/resources";
 import type { AscensionPillar, AscensionsResponse, ClanSettings, DashboardResponse, DewResponse, EntryResponse, Member, MembersResponse, SessionResponse, WarEstimate, WarRates, WarTech } from "@/lib/types";
 
@@ -654,6 +658,7 @@ function TrackerApp({ view }: { view: View }) {
             {user.role === "ADMIN" && <button
               className="icon-button mobile-menu"
               aria-label={t("Open navigation")}
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={22} />
@@ -724,7 +729,7 @@ function TrackerApp({ view }: { view: View }) {
                 {t(view === "dashboard"
                   ? "Saved weekly totals for the clan."
                   : view === "resources"
-                    ? "Copy your numbers from the game, then press Save."
+                    ? "Copy each number from the game, then press Save. A complete save earns 20 Clan Points."
                     : view === "members"
                       ? "Manage who can use the tracker."
                       : view === "tech" ? "The clan’s tech tree and what we spend vials on next."
@@ -1070,7 +1075,6 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
   const chanceHistory = live || chanceEntries > 0;
   const mixedHistory = !live && chanceEntries > 0 && chanceEntries < data.entries.length;
   const incompleteMembers = memberPlanningIssues(data);
-  const membersMissingCosts = filterPlanningIssues(incompleteMembers, ["fiveSkills", "mount"]);
   // Phones and tablets show a row of small picture buttons; tapping one opens that resource's card.
   const [shown, setShown] = useState<ResourceKey | null>(null);
   return (
@@ -1082,9 +1086,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
         </div>
         <WarPointRange minimum={estimateError ? null : estimate?.minimum ?? 0} maximum={estimateError ? null : estimate?.maximum ?? 0} />
         <div className="arsenal-summary-footer">
-          <MissingDataIndicator members={incompleteMembers} label={t(membersMissingCosts.length > 0
-            ? "Some summon costs are missing. This total is incomplete."
-            : "Add missing extra chances to include all bonus points.")} />
+          <MissingDataIndicator members={incompleteMembers} label={t("Add missing extra chances to include all bonus points.")} />
           <Link className="arsenal-planner-link" href={`/war-points${data.live === false ? `?week=${data.week}${snapshotId ? `&snapshot=${encodeURIComponent(snapshotId)}` : ""}` : ""}`}>{t("View war calculator")} <ArrowRight size={14} /></Link>
         </div>
       </article>
@@ -1102,9 +1104,8 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
           : key === "mountKeys" ? points("mountSummons", "newMountMerges")
             : key === "eggsPetsTotal" ? points("eggMerges", "eggSummonMerges")
               : key === "mountsToMerge" ? points("mountMerges") : points("hammers");
-        const cardIssues = filterPlanningIssues(incompleteMembers, key === "skillTickets" ? ["fiveSkills"] : key === "mountKeys" ? ["mount", "extraMountChancePercent"] : key === "eggsPetsTotal" ? ["extraPetSummonPercent"] : []);
-        const missingCosts = filterPlanningIssues(cardIssues, ["fiveSkills", "mount"]).length;
-        const missingChances = filterPlanningIssues(cardIssues, ["extraMountChancePercent", "extraPetSummonPercent"]).length;
+        const cardIssues = filterPlanningIssues(incompleteMembers, key === "mountKeys" ? ["extraMountChancePercent"] : key === "eggsPetsTotal" ? ["extraPetSummonPercent"] : []);
+        const missingChances = cardIssues.length;
         return (
           <article className={`stat-card arsenal-card arsenal-${key}${shown === key ? " shown" : ""}`} key={key}>
             <div className="stat-label"><span className={`resource-icon ${color}`}><StatIcon size={26} /></span><span>{t(label)}</span></div>
@@ -1113,9 +1114,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
               <span className="war-points-label">{t("Potential clan war points")}</span>
               {key === "hammers" ? <WarPointRange minimum={estimateError ? null : cardPoints} maximum={estimateError ? null : estimate?.rows.find((row) => row.activity === "hammers")?.maximum ?? 0} /> : <strong className="war-points-total">{estimateError ? "--" : numberFormat(cardPoints)}</strong>}
             </div>
-            <MissingDataIndicator members={cardIssues} label={missingCosts > 0
-              ? `${t("Incomplete: {count} member(s) missing a summon cost.", { count: missingCosts })}${missingChances > 0 ? ` ${t("Extra chances are also missing.")}` : ""}`
-              : t("{count} member(s) missing an extra chance, so bonus points are incomplete.", { count: missingChances })} />
+            <MissingDataIndicator members={cardIssues} label={t("{count} member(s) missing an extra chance, so bonus points are incomplete.", { count: missingChances })} />
             <details className="arsenal-more">
             <summary>{t("Details")}</summary>
             <div className="arsenal-details">
@@ -1156,8 +1155,7 @@ function ClanArsenal({ data, estimate, rates, estimateError, snapshotId }: { dat
 
 /** Which table column each missing detail belongs to, so only that box is marked. */
 const CELL_ISSUES: Partial<Record<ResourceKey, PlanningIssueKey[]>> = {
-  skillTickets: ["fiveSkills"],
-  mountKeys: ["mount", "extraMountChancePercent"],
+  mountKeys: ["extraMountChancePercent"],
   eggshellsTotal: ["extraPetSummonPercent"],
 };
 
@@ -1192,7 +1190,7 @@ function MemberResources({
   admin: boolean;
   snapshotId: string | null;
 }) {
-  const t = useT();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const ascending = useAscending(week);
@@ -1380,7 +1378,7 @@ function MemberResources({
                   <td
                     className="updated-cell"
                     title={
-                      entry ? new Date(entry.updatedAt).toLocaleString() : ""
+                      entry ? utcDateTime(entry.updatedAt, language) : ""
                     }
                   >
                     {entry ? (
@@ -1445,6 +1443,8 @@ interface EntryBox {
   /** Small caption shown above the box when a line has two boxes. */
   caption?: string;
   decimal?: boolean;
+  /** Can stay empty: the Hub uses the usual figure shown as its placeholder. */
+  optional?: boolean;
   placeholder?: string;
   value: string;
   /** The saved number: shown under the box once it's changed, so the old one stays in view. */
@@ -1551,7 +1551,7 @@ function EntryRow({ id, label, icon, badge, help, guide, boxes }: {
                 inputMode={box.decimal ? "decimal" : "numeric"}
                 enterKeyHint="next"
                 autoComplete="off"
-                required
+                required={!box.optional}
                 placeholder={box.placeholder}
                 value={box.value}
                 onFocus={selectBox}
@@ -1605,7 +1605,8 @@ function ResourceForm({
   type PlanningFieldKey = Exclude<keyof PlanningDetails, "calculationVersion">;
   const isChance = (key: PlanningFieldKey) => key === "extraMountChancePercent" || key === "extraPetSummonPercent";
   const planningMaximum = (key: PlanningFieldKey) => isChance(key) ? 1000 : key === "forgeLevel" ? FORGE_MAX_LEVEL : key.endsWith("Level") ? 1_000_000_000 : 1_000_000;
-  const planningFields: { key: PlanningFieldKey; label: string; help: string; picture?: GuidedField; where?: string }[] = [
+  // Optional boxes can stay empty: the Hub then uses the clan's usual figure.
+  const planningFields: { key: PlanningFieldKey; label: string; help: string; picture?: GuidedField; where?: string; optional?: boolean }[] = [
     { key: "skillLevel", label: "Skill level", help: "Tap ⓘ next to the Summon button on the Skills screen.", picture: "skillLevel", where: "Skills screen → tap ⓘ next to Summon. Use the Level number at the top." },
     { key: "mountLevel", label: "Mount level", help: "Tap ⓘ next to the Summon button on the Mounts screen.", picture: "mountLevel", where: "Mounts screen → tap ⓘ next to Summon. Use the Level number at the top." },
     { key: "eggLevel", label: "Egg/pet level", help: legacyHistory ? "Saved for reference alongside the original planned actions." : "Tap ⓘ next to the Summon button on the Pets screen.", picture: legacyHistory ? undefined : "eggLevel", where: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." },
@@ -1614,7 +1615,7 @@ function ResourceForm({
       { key: "eggMerges" as const, label: "Existing egg/pet merges", help: "Original existing merge count saved in this snapshot." },
       { key: "eggSummonMerges" as const, label: "Egg/pet summon then merge", help: "Original future summon/merge count saved in this snapshot." },
     ] : [
-      { key: "forgeLevel" as const, label: "Forge level", help: "Your Forge level, from the Forge screen. It makes your hammer points exact." },
+      { key: "forgeLevel" as const, label: "Forge level", help: "Your Forge level, from the Forge screen. It makes your hammer points exact.", optional: true },
       { key: "extraMountChancePercent" as const, label: "Extra mount chance %", help: "Enter the number only, e.g. 42. Enter 0 if you have none.", picture: "extraMountChancePercent" as const, where: "Tech Tree → tap ⓘ to open Total Bonuses → “Chance to summon an extra mount”." },
       { key: "extraPetSummonPercent" as const, label: "Extra pet summon %", help: "Enter the number only, e.g. 50. Enter 0 if you have none.", picture: "extraPetSummonPercent" as const, where: "Tech Tree → tap ⓘ to open Total Bonuses → “Chance to summon an extra egg”." },
     ]),
@@ -1630,8 +1631,9 @@ function ResourceForm({
       resourceKeys.map((key) => [key, !entry || (key === "potions" && potionsNeverAsked) ? "" : String(resources[key])]),
     ) as Record<ResourceKey, string>;
   const draftCosts = (costs: SummoningCosts): Record<keyof SummoningCosts, string> => ({
-    fiveSkills: entry ? String(costs.fiveSkills) : "",
-    mount: entry ? String(costs.mount) : "",
+    // A saved 0 means the box was left empty (the usual cost is used).
+    fiveSkills: entry && costEntered(costs.fiveSkills) ? String(costs.fiveSkills) : "",
+    mount: entry && costEntered(costs.mount) ? String(costs.mount) : "",
   });
   const [values, setValues] = useState<Record<ResourceKey, string>>(() =>
     draftResources(savedResources),
@@ -1681,15 +1683,17 @@ function ResourceForm({
   }, [readOnly, dirty, draftKey, draftBase, values, costValues, planningValues, notes]);
   useLeaveGuard(dirty && !readOnly, t("Your numbers aren’t saved yet. Leave anyway? They stay on this phone until you save."));
   const enteredNumber = (value: string | undefined) => !value?.trim() ? Number.NaN : Number(value);
+  // Empty summon costs are sent as 0 and an empty Forge level is left out: both use the usual figures.
+  const optionalCost = (value: string | undefined) => !value?.trim() ? 0 : Number(value);
   const draftBank = {
     resources: Object.fromEntries(resourceKeys.map((key) => [key, enteredNumber(values[key])])) as ResourceValues,
-    summoningCosts: { fiveSkills: enteredNumber(costValues.fiveSkills), mount: enteredNumber(costValues.mount) },
-    planningDetails: { ...CHANCE_PLANNING_DETAILS, ...savedPlanning, ...Object.fromEntries(planningFields.map(({ key }) => [key, enteredNumber(planningValues[key])])), calculationVersion: 2 as const },
+    summoningCosts: { fiveSkills: optionalCost(costValues.fiveSkills), mount: optionalCost(costValues.mount) },
+    planningDetails: { ...CHANCE_PLANNING_DETAILS, ...savedPlanning, ...Object.fromEntries(planningFields.map(({ key, optional }) => [key, optional && !planningValues[key]?.trim() ? undefined : enteredNumber(planningValues[key])])), calculationVersion: 2 as const },
   };
   const completeness = assessBankCompleteness(draftBank);
   // Levels and extra chances rarely change: once saved, show them in a short summary.
   const [showLevels, setShowLevels] = useState(false);
-  const levelsSaved = !legacyHistory && !!entry && planningFields.every(({ key }) => planningText(savedPlanning, key) !== "");
+  const levelsSaved = !legacyHistory && !!entry && planningFields.every(({ key, optional }) => optional || planningText(savedPlanning, key) !== "");
   const levelsFolded = !readOnly && levelsSaved && !showLevels && !planningFields.some(({ label }) => completeness.missing.includes(label));
   const [noteOpen] = useState(() => !!entry?.notes);
   async function save(event: FormEvent) {
@@ -1702,17 +1706,7 @@ function ResourceForm({
     }
     const planningDetails = draftBank.planningDetails;
     const resources = draftBank.resources;
-    if (
-      costValues.fiveSkills.trim() === "" ||
-      costValues.mount.trim() === ""
-    ) {
-      setFormError(t("Enter both summon costs."));
-      return;
-    }
-    const summoningCosts: SummoningCosts = {
-      fiveSkills: Number(costValues.fiveSkills),
-      mount: Number(costValues.mount),
-    };
+    const summoningCosts: SummoningCosts = draftBank.summoningCosts;
     const invalidResource = RESOURCE_FIELDS.find(({ key }) => {
       const value = resources[key as ResourceKey];
       return (
@@ -1728,10 +1722,10 @@ function ResourceForm({
       return;
     }
     if (
-      !Number.isFinite(summoningCosts.fiveSkills) ||
+      costEntered(summoningCosts.fiveSkills) && (
       summoningCosts.fiveSkills < SKILL_SUMMON_COST_MIN ||
       summoningCosts.fiveSkills > SKILL_SUMMON_COST_MAX ||
-      !skillCostHasValidPrecision(summoningCosts.fiveSkills)
+      !skillCostHasValidPrecision(summoningCosts.fiveSkills))
     ) {
       setFormError(
         t("Skill summon cost (×5) must be between 150 and 200, for example 150."),
@@ -1739,9 +1733,9 @@ function ResourceForm({
       return;
     }
     if (
-      !Number.isFinite(summoningCosts.mount) ||
+      costEntered(summoningCosts.mount) && (
       summoningCosts.mount < MOUNT_SUMMON_COST_MIN ||
-      summoningCosts.mount > MOUNT_SUMMON_COST_MAX
+      summoningCosts.mount > MOUNT_SUMMON_COST_MAX)
     ) {
       setFormError(t("Mount summon cost must be between 37.5 and 50, for example 40."));
       return;
@@ -1815,11 +1809,6 @@ function ResourceForm({
             </span>
           </strong>
           <MemberTitle member={selected} />
-          <p>
-            {entry
-              ? t("Last saved {time} by {name}", { time: ago(entry.updatedAt, t), name: entry.updatedBy.username })
-              : t("Nothing saved yet.")}
-          </p>
         </div>
         {data.currentUser.role === "ADMIN" && (
           <label className="member-select">
@@ -1852,25 +1841,18 @@ function ResourceForm({
         <ShieldCheck size={17} />
         <span>{t("These are the numbers saved for the week of {date}. They can’t be changed.", { date: formatWeek(week) })}</span>
       </div>}
-      <div className="section-heading">
-        <div>
-          <h2>{readOnly ? t("Saved inventory") : t("Your current inventory")}</h2>
-          <p>{t("Copy each number from the game. Not sure where it is? Tap “Where do I find this?”")}</p>
-          {!readOnly && <p className="entry-saved-line">
-            <ShieldCheck size={13} />
-            <span>
-              {data.currentUser.role !== "ADMIN" && <>{entry ? t("Last saved {time} by {name}", { time: ago(entry.updatedAt, t), name: entry.updatedBy.username }) : t("Nothing saved yet.")} · </>}
-              {t("Your numbers are shared with the clan and stay saved until you change them.")}
-            </span>
-          </p>}
-        </div>
-        {readOnly && <Link className="button primary" href={`/resources${selected.id !== data.currentUser.id ? `?member=${selected.id}` : ""}`}>{t("Back to this week")} <ArrowRight size={15} /></Link>}
-      </div>
-      {!readOnly && <div className={`bank-completeness ${completeness.complete ? "complete" : "incomplete"}`} role="status">
+      {/* The page's one intro line is in the heading above; past weeks get a way back. */}
+      {readOnly && <div className="section-heading">
+        <div><h2>{t("Saved inventory")}</h2></div>
+        <Link className="button primary" href={`/resources${selected.id !== data.currentUser.id ? `?member=${selected.id}` : ""}`}>{t("Back to this week")} <ArrowRight size={15} /></Link>
+      </div>}
+      {!readOnly && (!completeness.complete || selected.id !== data.currentUser.id) && <div className={`bank-completeness ${completeness.complete ? "complete" : "incomplete"}`} role="status">
         <ShieldCheck size={17} />
-        <div><strong>{completeness.complete ? t("Every box is filled in") : t("Fill in every box to save")}</strong>
-          <p>{t("A complete save earns 20 Clan Points this week. Enter 0 if you have none.")}</p>
-          {!completeness.complete && <p className="bank-missing-fields">{t("Still to fill in:")} {completeness.missing.map((field) => t(field)).join(", ")}</p>}
+        <div>
+          {!completeness.complete && <>
+            <strong>{t("Fill in every box to save")}</strong>
+            <p className="bank-missing-fields">{t("Still to fill in:")} {completeness.missing.map((field) => t(field)).join(", ")}</p>
+          </>}
           {selected.id !== data.currentUser.id && <p>{t("Editing another member does not earn you Clan Points.")}</p>}
         </div>
       </div>}
@@ -1891,19 +1873,19 @@ function ResourceForm({
           {essentials.map(({ key, label, icon: InputIcon }) => {
             const guide = RESOURCE_GUIDE[key];
             const cost = key === "skillTickets"
-              ? { key: "fiveSkills" as const, range: "150–200", label: "Skill summon cost (×5)", caption: "Cost ×5", help: "On the blue Summon ×5 button. Between 150 and 200.", where: "Skills screen → the number on the blue “Summon x5” button." }
+              ? { key: "fiveSkills" as const, usual: USUAL_FIVE_SKILLS_COST, label: "Skill summon cost (×5)", caption: "Cost ×5", help: "On the blue Summon ×5 button. Between 150 and 200.", where: "Skills screen → the number on the blue “Summon x5” button." }
               : key === "mountKeys"
-                ? { key: "mount" as const, range: "37.5–50", label: "Mount summon cost (×1)", caption: "Cost ×1", help: "On the blue Summon ×1 button. Between 37.5 and 50.", where: "Mounts screen → the number on the blue “Summon x1” button." }
+                ? { key: "mount" as const, usual: USUAL_MOUNT_COST, label: "Mount summon cost (×1)", caption: "Cost ×1", help: "On the blue Summon ×1 button. Between 37.5 and 50.", where: "Mounts screen → the number on the blue “Summon x1” button." }
                 : null;
             const boxes: EntryBox[] = [{ label: t(label), caption: cost ? t("Amount") : undefined, placeholder: t("0 if none"), value: values[key], saved: savedDraft[key], onChange: (value) => update(key, value) }];
-            if (cost) boxes.push({ label: t(cost.label), caption: t(cost.caption), decimal: true, placeholder: cost.range, value: costValues[cost.key], saved: savedCostDraft[cost.key], onChange: (value) => { touch(); setCostValues((existing) => ({ ...existing, [cost.key]: value })); } });
+            if (cost) boxes.push({ label: t(cost.label), caption: t(cost.caption), decimal: true, optional: true, placeholder: t("{value} (usual)", { value: cost.usual }), value: costValues[cost.key], saved: savedCostDraft[cost.key], onChange: (value) => { touch(); setCostValues((existing) => ({ ...existing, [cost.key]: value })); } });
             return (
               <EntryRow
                 key={key}
                 id={`resource-${key}`}
                 label={t(label)}
                 icon={<InputIcon size={34} />}
-                help={cost ? `${t(guide.help)} ${t(cost.help)}` : t(guide.help)}
+                help={cost ? `${t(guide.help)} ${t(cost.help)} ${t("Leave it empty to use the usual figure.")}` : t(guide.help)}
                 guide={!readOnly && <>
                   <FieldGuide field={key} hint={t(guide.where)} label={cost ? t("Where’s the amount?") : undefined} />
                   {cost && <FieldGuide field={cost.key} hint={t(cost.where)} label={t("Where’s the cost?")} />}
@@ -1947,18 +1929,18 @@ function ResourceForm({
           {levelsFolded && <button type="button" className="button subtle small-button" onClick={() => setShowLevels(true)}>{t("Change")}</button>}
         </div>
         {levelsFolded ? <dl className="levels-summary">
-          {planningFields.map(({ key, label }) => <div key={key}><dt>{t(label)}</dt><dd>{planningValues[key]}{isChance(key) ? "%" : ""}</dd></div>)}
+          {planningFields.map(({ key, label }) => <div key={key}><dt>{t(label)}</dt><dd>{planningValues[key] === "" && key === "forgeLevel" ? t("Usual hammer points") : `${planningValues[key]}${isChance(key) ? "%" : ""}`}</dd></div>)}
         </dl> : <>
           <p className="form-section-subtitle">{legacyHistory ? t("This week keeps its original saved counts.") : t("Copy these from the game. The tracker does the maths for you.")}</p>
           <div className="entry-list">
-            {planningFields.map(({ key, label, help, picture, where }) => (
+            {planningFields.map(({ key, label, help, picture, where, optional }) => (
               <EntryRow
                 key={key}
                 id={`planning-${key}`}
                 label={t(label)}
-                help={t(help)}
+                help={optional ? `${t(help)} ${t("Leave it empty to use the usual figure.")}` : t(help)}
                 guide={!readOnly && picture && where && <FieldGuide field={picture} hint={t(where)} />}
-                boxes={[{ label: t(label), decimal: isChance(key), placeholder: isChance(key) ? t("Enter 0 if none") : key === "forgeLevel" ? t("e.g. 30") : t("e.g. 100"), value: planningValues[key], saved: planningText(savedPlanning, key), onChange: (value) => { touch(); setPlanningValues((old) => ({ ...old, [key]: value })); }, suffix: isChance(key) ? "%" : undefined }]}
+                boxes={[{ label: t(label), decimal: isChance(key), optional, placeholder: isChance(key) ? t("Enter 0 if none") : key === "forgeLevel" ? t("Usual hammer points") : t("e.g. 100"), value: planningValues[key], saved: planningText(savedPlanning, key), onChange: (value) => { touch(); setPlanningValues((old) => ({ ...old, [key]: value })); }, suffix: isChance(key) ? "%" : undefined }]}
               />
             ))}
           </div>
@@ -2001,6 +1983,9 @@ function ResourceForm({
               {t("Ready to save")}
             </>
           )}
+          <small className="save-bar-saved">
+            {entry ? t("Last saved {time} by {name}", { time: ago(entry.updatedAt, t), name: entry.updatedBy.username }) : t("Nothing saved yet.")}
+          </small>
         </span>
         <button
           className="button primary"
@@ -2272,7 +2257,7 @@ function MembersManager({
                     data-label={t("Last resource update")}
                     title={
                       member.lastUpdatedAt
-                        ? new Date(member.lastUpdatedAt).toLocaleString()
+                        ? utcDateTime(member.lastUpdatedAt, language)
                         : ""
                     }
                   >

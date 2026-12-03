@@ -130,7 +130,6 @@ test("war estimates count affordable summons per member and keep all activities 
   });
   assert.equal(result.minimum, 39_524);
   assert.equal(result.maximum, 39_545);
-  assert.equal(result.missingCosts, 0);
 });
 
 test("war estimates include only selected activities and respect editable scoring rates", () => {
@@ -155,20 +154,17 @@ test("war estimates include only selected activities and respect editable scorin
   assert.equal(estimateWar([], TEST_RATES, ALL_ACTIVITIES).maximum, 0);
 });
 
-test("missing-cost notices apply only to selected activities with relevant positive inventory", () => {
-  const missingBoth = entry(
+test("banks without summon costs are counted at the usual costs instead of being left out", () => {
+  const noCosts = entry(
     { skillTickets: 100, mountKeys: 100 },
     EMPTY_SUMMONING_COSTS,
     { newMountMerges: 2 },
   );
-  const unusedMergeCount = entry({ mountKeys: 100 }, EMPTY_SUMMONING_COSTS);
+  const mountsOnly = entry({ mountKeys: 100 }, EMPTY_SUMMONING_COSTS);
   const empty = entry({}, EMPTY_SUMMONING_COSTS);
-  const banks = [missingBoth, unusedMergeCount, empty];
-  assert.equal(estimateWar(banks, TEST_RATES, ALL_ACTIVITIES, "historical").missingCosts, 3);
-  assert.equal(estimateWar(banks, TEST_RATES, ["newMountMerges"], "historical").missingCosts, 1);
-  assert.equal(estimateWar(banks, TEST_RATES, ["skillSummons"], "historical").missingCosts, 1);
-  assert.equal(estimateWar(banks, TEST_RATES, ["hammers", "eggMerges"], "historical").missingCosts, 0);
-  assert.equal(estimateWar(banks, TEST_RATES, ["mountSummons", "newMountMerges"], "historical").missingCosts, 2);
+  // 100 tickets × 5 ÷ 200 = 2 skill summons; 100 keys ÷ 50 = 2 mounts each; 2 planned merges.
+  const result = estimateWar([noCosts, mountsOnly, empty], TEST_RATES, ["skillSummons", "mountSummons", "newMountMerges"], "historical");
+  assert.deepEqual(result.rows.map((row) => row.quantity), [2, 4, 2]);
 });
 
 test("historical legacy banks without planning details retain their original action model", () => {
@@ -177,7 +173,6 @@ test("historical legacy banks without planning details retain their original act
   const result = estimateWar([legacy], TEST_RATES, ["newMountMerges", "eggMerges", "eggSummonMerges"], "historical");
   assert.equal(result.minimum, 0);
   assert.equal(result.maximum, 0);
-  assert.equal(result.missingCosts, 0);
 });
 
 test("whole summon estimates retain affordable actions at decimal cost boundaries", () => {
