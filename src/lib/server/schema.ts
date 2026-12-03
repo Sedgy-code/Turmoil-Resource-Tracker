@@ -447,4 +447,14 @@ CREATE TABLE IF NOT EXISTS build_links (
   added_by TEXT REFERENCES app_members(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- The #about-us and guide posts the Hub's bot made (Leadership → Discord Posts): which channel,
+-- the bot's own message ids in order (JSON), and a fingerprint of what they show.
+CREATE TABLE IF NOT EXISTS discord_guide_posts (
+  channel_key TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL,
+  message_ids TEXT NOT NULL DEFAULT '[]',
+  content_hash TEXT,
+  posted_by TEXT REFERENCES app_members(id) ON DELETE SET NULL,
+  posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
