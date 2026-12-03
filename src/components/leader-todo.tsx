@@ -47,8 +47,8 @@ export function LeaderTodoCard() {
   if (todo?.clanDays) jobs.push(<Job key="days" href="/war" icon={<CalendarDays size={19} />}
     title={todo.clanDays.nextWar ? t("Pick next war’s clan days") : t("Pick this war’s clan days")}
     detail={todo.clanDays.nextWar ? t("Members voted so far: {count}.", { count: todo.clanDays.voters }) : t("Members don’t know when to spend yet.")} />);
-  if (todo?.warResults) jobs.push(<Job key="war" href="/war-results" icon={<Trophy size={19} />} title={t("Add the end-of-war screenshots")} detail={t("Before the next war starts, in {time}", { time: countdown(new Date(todo.warResults.closesAt), now) })} />);
-  if (todo?.vials) jobs.push(<Job key="vials" href="/vial-donations" icon={<FlaskConical size={19} />} title={t("Add the vial donation screenshots")} detail={t("The race resets in {time}", { time: countdown(new Date(todo.vials.closesAt), now) })} />);
+  if (todo?.warResults) jobs.push(<Job key="war" href="/war-results" icon={<Trophy size={19} />} title={t("Add the end-of-war screenshots")} detail={t("Before the next war starts, in {time}", { time: countdown(new Date(todo.warResults.closesAt), t, now) })} />);
+  if (todo?.vials) jobs.push(<Job key="vials" href="/vial-donations" icon={<FlaskConical size={19} />} title={t("Add the vial donation screenshots")} detail={t("The race resets in {time}", { time: countdown(new Date(todo.vials.closesAt), t, now) })} />);
   for (const snipe of todo?.attendance ?? []) {
     jobs.push(<Job key={snipe.id} href="/snipes" icon={<Target size={19} />} title={t("Check who came to {title}", { title: snipe.title })}
       detail={`${utcDateTime(snipe.startsAt, language)} · ${t("{count} checked in, {yes} said Yes", { count: snipe.checkedIn, yes: snipe.saidYes })}`} />);

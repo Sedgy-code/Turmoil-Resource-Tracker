@@ -1547,5 +1547,8 @@
  "🎉 Your first save! Two quick extras": "🎉 أول حفظ لك! خطوتان إضافيتان سريعتان",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 أول حفظ لك! مرحبًا بك في أرقام العشيرة.",
  "💰 Good saver": "💰 مدّخر جيد",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 للأسبوع {count} على التوالي! شكرًا لأنك تُبقي أرقام العشيرة محدّثة."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 للأسبوع {count} على التوالي! شكرًا لأنك تُبقي أرقام العشيرة محدّثة.",
+ "{days}d {hours}h": "{days} ي {hours} س",
+ "{hours}h {minutes}m": "{hours} س {minutes} د",
+ "{minutes}m": "{minutes} د"
 }

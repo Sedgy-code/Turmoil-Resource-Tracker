@@ -1547,5 +1547,8 @@
  "🎉 Your first save! Two quick extras": "🎉 Seu primeiro salvamento! Dois extras rápidos",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 Seu primeiro salvamento! Boas-vindas aos números do clã.",
  "💰 Good saver": "💰 Bom poupador",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} semanas seguidas! Obrigado por manter os números do clã em dia."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} semanas seguidas! Obrigado por manter os números do clã em dia.",
+ "{days}d {hours}h": "{days} d {hours} h",
+ "{hours}h {minutes}m": "{hours} h {minutes} min",
+ "{minutes}m": "{minutes} min"
 }

@@ -1547,5 +1547,8 @@
  "🎉 Your first save! Two quick extras": "🎉 初めての保存！ついでに2つだけ",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 初めての保存！あなたの数字がクランの合計に加わりました。",
  "💰 Good saver": "💰 上手に貯めている",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count}週連続！クランの数字をいつも最新にしてくれてありがとう。"
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count}週連続！クランの数字をいつも最新にしてくれてありがとう。",
+ "{days}d {hours}h": "{days}日 {hours}時間",
+ "{hours}h {minutes}m": "{hours}時間 {minutes}分",
+ "{minutes}m": "{minutes}分"
 }

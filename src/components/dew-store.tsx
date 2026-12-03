@@ -197,7 +197,7 @@ export function DewStore({ data, notify, refresh }: Props) {
             <span className="planning-reward-status">{t(wallet.voteRewardEarned ? "Earned" : "Pending")}</span>
           </div>
         </div>
-        <p className="planning-footnote">{t("Each reward can be earned once a week. Next reset: {date}, in {time}.", { date: utcDateTime(nextRewardReset(wallet.rewardWeek).toISOString(), language), time: countdown(nextRewardReset(wallet.rewardWeek)) })}</p>
+        <p className="planning-footnote">{t("Each reward can be earned once a week. Next reset: {date}, in {time}.", { date: utcDateTime(nextRewardReset(wallet.rewardWeek).toISOString(), language), time: countdown(nextRewardReset(wallet.rewardWeek), t) })}</p>
       </section>
 
       <section className="planning-panel planning-equipped-profile" aria-label={t("Your equipped rewards")}>
