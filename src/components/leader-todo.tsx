@@ -44,9 +44,13 @@ export function LeaderTodoCard() {
     return () => document.removeEventListener("visibilitychange", again);
   }, [load]);
   const jobs: ReactNode[] = [];
-  if (todo?.clanDays) jobs.push(<Job key="days" href="/war" icon={<CalendarDays size={19} />}
-    title={todo.clanDays.nextWar ? t("Pick next war’s clan days") : t("Pick this war’s clan days")}
-    detail={todo.clanDays.nextWar ? t("Members voted so far: {count}.", { count: todo.clanDays.voters }) : t("Members don’t know when to spend yet.")} />);
+  // First: the war plan, saying what's missing (the Fight Days, the vials plan or both).
+  if (todo?.clanDays) {
+    const missing = todo.clanDays.missing === "vials" ? t("Pick the vials plan.") : todo.clanDays.missing === "days" ? t("Pick the Fight Days (or Save week).") : t("Pick the Fight Days and the vials plan.");
+    jobs.push(<Job key="days" href="/war" icon={<CalendarDays size={19} />}
+      title={todo.clanDays.nextWar ? t("Set next war’s plan") : t("Set this war’s plan")}
+      detail={todo.clanDays.nextWar ? `${missing} ${t("Members voted so far: {count}.", { count: todo.clanDays.voters })}` : missing} />);
+  }
   if (todo?.warResults) jobs.push(<Job key="war" href="/war-results" icon={<Trophy size={19} />} title={t("Add the end-of-war screenshots")} detail={t("Before the next war starts, in {time}", { time: countdown(new Date(todo.warResults.closesAt), t, now) })} />);
   if (todo?.vials) jobs.push(<Job key="vials" href="/vial-donations" icon={<FlaskConical size={19} />} title={t("Add the vial donation screenshots")} detail={t("The race resets in {time}", { time: countdown(new Date(todo.vials.closesAt), t, now) })} />);
   for (const snipe of todo?.attendance ?? []) {

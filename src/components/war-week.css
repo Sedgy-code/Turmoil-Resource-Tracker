@@ -102,3 +102,23 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 .war-pair-bar { height: 6px; border-radius: 9px; background: #2b3d31; overflow: hidden; }
 .war-pair-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b9892a, var(--gold)); }
 .war-pairs small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+/* Leaders' war plan form: Fight Days, vials plan, note and one Save button. One phone screen tall. */
+.war-plan-form { display: flex; flex-direction: column; gap: 12px; }
+.war-plan-vials { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.war-plan-vials legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+.war-plan-amount { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.war-plan-amount input { width: 110px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; }
+.war-plan-amount input[aria-invalid="true"] { border-color: var(--danger, #e07a5f); }
+.war-plan-note { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.war-plan-note input { min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; }
+.war-plan-amount input:focus-visible, .war-plan-note input:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.war-plan-problem { color: var(--danger, #e07a5f) !important; }
+.war-plan-save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.war-plan-save small { color: var(--muted); font-size: 12px; }
+.war-plan-saved { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--emerald); font-weight: 700; font-size: 14px; }
+.war-plan-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--gold); border-radius: 10px; }
+.war-plan-status p { margin: 0; flex: 1 1 200px; color: var(--text) !important; }
+.war-plan-vials-line { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text) !important; }
+.war-plan-note-text { color: var(--muted); }
+.war-planner .war-plan-form { padding-top: 10px; border-top: 1px solid var(--border); }

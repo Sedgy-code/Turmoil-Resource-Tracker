@@ -6,8 +6,8 @@ import { AlertTriangle, ArrowRight, Check, ChevronsUp, Clock, Gift, Hand, Refres
 import "@fontsource/knewave/400.css";
 import { ASCENSION_PILLARS, ASCENSIONS_UPDATED, PILLAR_LABELS } from "@/lib/ascension";
 import { countdown, raceEnd, warDay, warWeekOf } from "@/lib/war-calendar";
-import { useLanguage, useT } from "@/lib/i18n";
-import type { AscendCheck, AscensionPillar, AscensionsResponse, DashboardResponse, DewResponse, Member, SnipePlan, SnipesResponse, SpendResource } from "@/lib/types";
+import { useLanguage, useT, type Translate } from "@/lib/i18n";
+import type { AscendCheck, AscensionPillar, AscensionsResponse, ClanDaysResponse, DashboardResponse, DewResponse, Member, SnipePlan, SnipesResponse, SpendResource } from "@/lib/types";
 import { ascendCheck, SPEND_RESOURCES } from "@/lib/spending-order";
 import { currentWeek, numberFormat } from "@/lib/resources";
 import { FoldButton, useFold } from "./home-fold";
@@ -344,6 +344,14 @@ function HomeHero({ update, saved, total, faces, mine, week }: { update: string;
 type Tone = TodayTone;
 const TONE_ICONS: Record<Tone, ComponentType<LucideProps>> = { on: Star, hold: Hand, battle: Swords, claim: Gift };
 
+/** This week's vials plan in one line (on Day 7 the new race is already on: the next war's plan). */
+function vialsAdvice(plan: ClanDaysResponse | null, t: Translate): string {
+  if (plan?.vials === "hold") return t("Hold your vials this week: don’t donate them yet.");
+  if (plan?.vials === "donate_amount") return t("In clan missions, pick Clan Tech Vials first and donate {count} this week.", { count: (plan.vialsAmount ?? 0).toLocaleString() });
+  if (plan?.vials === "donate_all") return t("In clan missions, pick Clan Tech Vials first and donate them all.");
+  return t("In clan missions, pick Clan Tech Vials first.");
+}
+
 /** What the clan is doing in the war today: spend, hold, fight or claim; on Days 6–7, vote for next war's days. */
 function HomeToday({ now, notify, memberId }: { now: Date; notify: (message: string, error?: boolean) => void; memberId: string }) {
   const t = useT();
@@ -372,7 +380,7 @@ function HomeToday({ now, notify, memberId }: { now: Date; notify: (message: str
       {sub && <p className="home-today-sub">{sub}</p>}
       <p className="home-race">
         <VialIcon size={22} />
-        <span><strong>{t("Clan Tech Race")}</strong><TermHelp term="techRace" /> · {t("Knock-out in {time}", { time: countdown(war.nextDay, t, now) })}<br />{t("In clan missions, pick Clan Tech Vials first.")}</span>
+        <span><strong>{t("Clan Tech Race")}</strong><TermHelp term="techRace" /> · {t("Knock-out in {time}", { time: countdown(war.nextDay, t, now) })}<br />{vialsAdvice(clan.plan, t)}</span>
       </p>
       <div className="home-today-foot">
         {war.day < 7
