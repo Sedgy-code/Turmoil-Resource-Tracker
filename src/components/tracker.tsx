@@ -577,7 +577,7 @@ function TrackerApp({ view }: { view: View }) {
                     : view === "members"
                       ? "Manage who can use the tracker."
                       : view === "tech" ? "The clan’s tech tree and what we spend vials on next."
-                      : view === "builds" ? "The strongest builds right now, updated after each game update."
+                      : view === "builds" ? "The strongest builds right now, checked against 1vcian’s site every day."
                       : view === "clan" ? "How the clan is doing, and where you stand."
                       : view === "me" ? "Your numbers, your Clan Points and your settings."
                       : view === "status" ? "Every member’s week at a glance. Remind the ones who haven’t saved."

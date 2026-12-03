@@ -439,6 +439,8 @@ CREATE TABLE IF NOT EXISTS build_sync (
   discord_error TEXT,
   updated_by TEXT REFERENCES app_members(id) ON DELETE SET NULL
 );
+-- A fingerprint of the builds channel message as last written, so new wording reaches Discord without waiting for new builds.
+ALTER TABLE build_sync ADD COLUMN IF NOT EXISTS discord_intro_hash TEXT;
 -- Leaders' links to other guides (Discord posts, videos, sites), shown on the Builds page.
 CREATE TABLE IF NOT EXISTS build_links (
   id BIGSERIAL PRIMARY KEY,
