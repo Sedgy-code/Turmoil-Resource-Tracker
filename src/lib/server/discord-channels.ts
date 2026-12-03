@@ -1,26 +1,23 @@
 import { ApiError } from "./errors";
 import { discordReason, DISCORD_API } from "./spending-order";
 
-/**
- * #war-plan: one post per war, kept up to date by the bot (DISCORD_WAR_PLAN_CHANNEL_ID overrides it).
- * PLACEHOLDER until the channel exists: nothing is sent while it is one.
- */
-export const WAR_PLAN_CHANNEL_ID = "PLACEHOLDER_WAR_PLAN";
+/** #war-plan: one post per war, kept up to date by the bot (DISCORD_WAR_PLAN_CHANNEL_ID overrides it). */
+export const WAR_PLAN_CHANNEL_ID = "1577883159729676400";
 /**
  * #reminders: the weekly resource reminder, leaders' reminders and the weekly vials mention
- * (DISCORD_REMINDERS_CHANNEL_ID overrides it). PLACEHOLDER until the channel exists.
+ * (DISCORD_REMINDERS_CHANNEL_ID overrides it).
  */
-export const REMINDERS_CHANNEL_ID = "PLACEHOLDER_REMINDERS";
+export const REMINDERS_CHANNEL_ID = "1577883618272084128";
 
 const DISCORD_ID = /^\d{5,25}$/;
 const warned = new Set<string>();
 
-/** The channel id, or null (said once in the log) while it's still a placeholder. */
+/** The channel id, or null (said once in the log) when it isn't one (an override set to a placeholder). */
 function configured(name: string, value: string): string | null {
   if (DISCORD_ID.test(value)) return value;
   if (!warned.has(name)) {
     warned.add(name);
-    console.warn(`${name} isn't set yet (still a placeholder), so nothing is posted there.`);
+    console.warn(`${name} isn't a Discord channel id, so nothing is posted there.`);
   }
   return null;
 }

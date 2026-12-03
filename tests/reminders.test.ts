@@ -9,7 +9,7 @@ let db: Database;
 const previous = { ...process.env };
 
 before(async () => {
-  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_REMINDER_WEBHOOK_URL: "https://discord.com/api/webhooks/1/abc" });
+  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_BOT_TOKEN: "bot", DISCORD_REMINDERS_CHANNEL_ID: "200000000000000002" });
   db = await openDatabase();
   await initializeSchema(db);
 });
@@ -28,7 +28,7 @@ test("only members without this week's resource reward are reminded", async () =
   const sent: { url: string; body: { content: string; username: string; avatar_url: string; allowed_mentions: { users: string[]; parse: string[] } } }[] = [];
   const fetcher = (async (url: string, init: RequestInit) => {
     sent.push({ url, body: JSON.parse(String(init.body)) });
-    return new Response(null, { status: 204 });
+    return Response.json({ id: "1" });
   }) as unknown as typeof fetch;
   const result = await sendWeeklyReminder({ db, fetcher });
   assert.equal(result.pending, 1);
@@ -36,9 +36,15 @@ test("only members without this week's resource reward are reminded", async () =
   assert.deepEqual(sent[0].body.allowed_mentions, { parse: [], users: ["222222222222222222"] });
   assert.match(sent[0].body.content, /<@222222222222222222>/);
   assert.match(sent[0].body.content, /https:\/\/tracker\.example\/resources/);
-  // Same name and crest as the Turmoil bot, not the webhook's own name and a blank icon.
-  assert.equal(sent[0].body.username, "Turmoil");
-  assert.equal(sent[0].body.avatar_url, "https://tracker.example/app-icons/icon-maskable-512.png");
+  // Posted by the bot in #reminders (not the webhook in #turmoil-announcements).
+  assert.equal(sent[0].url, "https://discord.com/api/v10/channels/200000000000000002/messages");
+
+  // While #reminders is still a placeholder, nothing is sent and nothing breaks.
+  process.env.DISCORD_REMINDERS_CHANNEL_ID = "placeholder";
+  try {
+    assert.deepEqual(await sendWeeklyReminder({ db, fetcher }), { week: result.week, pending: 1, posted: false });
+    assert.equal(sent.length, 1);
+  } finally { process.env.DISCORD_REMINDERS_CHANNEL_ID = "200000000000000002"; }
 });
 
 test("automatic posts are English only (the translation bot handles other languages)", () => {
@@ -50,7 +56,7 @@ test("automatic posts are English only (the translation bot handles other langua
   assert.match(shoutout, /Thank you to everyone who joined last week's snipes!/);
   assert.doesNotMatch(shoutout, otherScripts);
   const leadership = leadershipReminderMessage({ tasks: ["clanDays", "war", "vials"], nextWar: true }, "https://x");
-  assert.match(leadership, /Clan days for the next war[\s\S]*Clan war results[\s\S]*Clan tech vial donations/);
+  assert.match(leadership, /War plan for the next war[\s\S]*Clan war results[\s\S]*Clan tech vial donations/);
   assert.doesNotMatch(leadership, otherScripts);
 });
 
@@ -89,7 +95,7 @@ test("leadership reminders ping nobody and post silently, only when a job is sti
     await db.query("INSERT INTO clan_day_votes (member_id, war_week, days) VALUES ($1, '2026-10-19', '1,3')", [admin]);
     assert.deepEqual((await send(monday, ["war", "clanDays"])).missing, ["clanDays", "war"]);
     assert.match(last().content, /Members voted for: Day 1 \(1\), Day 3 \(1\)\./);
-    assert.match(last().content, /Clan days for the next war\*\*: pick them before Day 1 starts \(Tuesday 00:00 UTC\) → https:\/\/tracker\.example\/war\n[\s\S]*Clan war results/);
+    assert.match(last().content, /War plan for the next war\*\*: pick the Fight Days \(or Save week\) and the vials plan before Day 1 starts \(Tuesday 00:00 UTC\) → https:\/\/tracker\.example\/war\n[\s\S]*Clan war results/);
     await db.query("INSERT INTO war_results (id, week_start, label, created_by, kind) VALUES ($1, '2026-10-12', '', $2, 'war')", [randomUUID(), admin]);
     assert.deepEqual((await send(monday, ["war", "clanDays"])).missing, ["clanDays"]);
     assert.doesNotMatch(last().content, /Clan war results/);

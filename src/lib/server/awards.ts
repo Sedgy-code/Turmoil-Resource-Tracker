@@ -40,9 +40,10 @@ export async function computeAwards(connection: SqlConnection, month: string): P
       AND result.week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE) GROUP BY point.member_id`, [start, end]);
   add("war", new Map(war.map((row) => [String(row.member_id), Number(row.points)])));
 
-  // Vials: the last upload of each week holds that week's donations.
+  // Vials: the last upload of each week holds that week's donations. Hold all donations weeks are left out.
   const vials = await connection.query(`SELECT point.member_id, SUM(point.points) AS points FROM war_result_points point
-    JOIN (SELECT DISTINCT ON (week_start) id FROM war_results WHERE kind = 'vials' AND week_start >= $1::date AND week_start < $2::date ORDER BY week_start, created_at DESC) latest ON latest.id = point.result_id
+    JOIN (SELECT DISTINCT ON (week_start) id FROM war_results WHERE kind = 'vials' AND week_start >= $1::date AND week_start < $2::date
+      AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE vials = 'hold') ORDER BY week_start, created_at DESC) latest ON latest.id = point.result_id
     WHERE point.member_id IS NOT NULL GROUP BY point.member_id`, [start, end]);
   add("vials", new Map(vials.map((row) => [String(row.member_id), Number(row.points)])));
 

@@ -19,7 +19,7 @@ const thursday = new Date("2026-10-22T12:00:00Z");
 const week = currentWeek(thursday);
 
 before(async () => {
-  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_BOT_TOKEN: "bot-token", DISCORD_REMINDER_WEBHOOK_URL: "https://discord.com/api/webhooks/1/abc" });
+  Object.assign(process.env, { NODE_ENV: "test", APP_URL: "https://tracker.example", DISCORD_BOT_TOKEN: "bot-token", DISCORD_REMINDERS_CHANNEL_ID: "200000000000000002" });
   delete process.env.DEMO_MODE;
   db = await openDatabase();
   await initializeSchema(db);
@@ -49,7 +49,7 @@ test("the leaders' to-do card shows only jobs that are due today", async () => {
   const todo = await leaderTodo(await member(adminId), db, thursday);
   // Daily war screenshots aren't asked for any more: leadership stopped keeping them.
   assert.equal("warDay" in todo, false);
-  assert.deepEqual(todo.clanDays, { nextWar: false, voters: 0 });
+  assert.deepEqual(todo.clanDays, { nextWar: false, voters: 0, missing: "days" });
   // Vials are due on Day 6 and the end-of-war screenshots on Day 7, not on Day 3.
   assert.equal(todo.vials, null);
   assert.equal(todo.warResults, null);
@@ -59,7 +59,7 @@ test("the leaders' to-do card shows only jobs that are due today", async () => {
 
   const sunday = await leaderTodo(await member(adminId), db, new Date("2026-10-25T12:00:00Z"));
   assert.ok(sunday.vials);
-  assert.deepEqual(sunday.clanDays, { nextWar: true, voters: 0 });
+  assert.deepEqual(sunday.clanDays, { nextWar: true, voters: 0, missing: "days" });
   const monday = await leaderTodo(await member(adminId), db, new Date("2026-10-26T12:00:00Z"));
   assert.ok(monday.warResults);
   assert.equal(monday.vials, null);
@@ -105,7 +105,7 @@ test("members who didn't allow private messages are mentioned in the reminder ch
   await nudgeMember(await member(adminId), quietId, { db, fetcher, now: thursday });
   // No private message: straight to the channel, pinging only them.
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].url, "https://discord.com/api/webhooks/1/abc");
+  assert.equal(sent[0].url, "https://discord.com/api/v10/channels/200000000000000002/messages");
   assert.equal(sent[0].body.content, `<@400> ${nudgeMessage("Boss", "https://tracker.example/resources")}`);
   assert.deepEqual(sent[0].body.allowed_mentions, { parse: [], users: ["400"] });
   assert.equal((await db.query("SELECT channel FROM member_nudges WHERE member_id = $1", [quietId]))[0].channel, "mention");
@@ -128,7 +128,7 @@ test("a leader can remind everyone not saved with one post, every 12 hours at mo
   // Boss, Late and Quiet haven't saved; Saver has. One post mentions the three, and pings only them.
   assert.deepEqual(reminder, { count: 3, by: "Boss", at: thursday.toISOString() });
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].url, "https://discord.com/api/webhooks/1/abc");
+  assert.equal(sent[0].url, "https://discord.com/api/v10/channels/200000000000000002/messages");
   assert.equal(sent[0].body.content, remindAllMessage("Boss", ["<@100>", "<@300>", "<@400>"], "https://tracker.example/resources"));
   assert.deepEqual(sent[0].body.allowed_mentions, { parse: [], users: ["100", "300", "400"] });
   const board = await statusBoard(await member(adminId), db, thursday);
@@ -151,7 +151,7 @@ test("closed messages fall back to a mention in the reminder channel; a failed s
     return new Response(null, { status: 204 });
   }) as unknown as typeof fetch;
   await nudgeMember(await member(adminId), pendingId, { db, fetcher: closed, now: thursday });
-  assert.equal(sent.at(-1), "https://discord.com/api/webhooks/1/abc");
+  assert.equal(sent.at(-1), "https://discord.com/api/v10/channels/200000000000000002/messages");
   assert.equal((await db.query("SELECT channel FROM member_nudges WHERE member_id = $1", [pendingId]))[0].channel, "mention");
 
   await db.query("DELETE FROM member_nudges");

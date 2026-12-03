@@ -103,16 +103,19 @@ test("snipe counts feed badges, the leaderboard and the Monday Discord thank-you
     assert.equal(counts.recent[sniper.id], 1);
     assert.equal(counts.total[sniper.id], 2);
     assert.deepEqual(counts.lastWeek, [sniper.id]);
-    const previous = process.env.DISCORD_REMINDER_WEBHOOK_URL;
+    const previous = process.env.DISCORD_BOT_TOKEN;
     let posted = "";
+    let where = "";
     try {
-      process.env.DISCORD_REMINDER_WEBHOOK_URL = "https://discord.com/api/webhooks/1/abc";
-      const result = await sendSnipeShoutout({ db, fetcher: (async (_url: string, init?: RequestInit) => { posted = String(init?.body); return new Response("{}"); }) as typeof fetch });
+      process.env.DISCORD_BOT_TOKEN = "bot";
+      const result = await sendSnipeShoutout({ db, fetcher: (async (url: string, init?: RequestInit) => { where = url; posted = String(init?.body); return Response.json({ id: "1" }); }) as typeof fetch });
       assert.deepEqual(result, { posted: true, members: 1 });
+      // Thank-yous go to #snipe-chat, posted by the bot.
+      assert.equal(where, "https://discord.com/api/v10/channels/1505158084627136583/messages");
       assert.match(posted, /Snipe Champions/);
       assert.match(posted, new RegExp(`<@${sniper.discordId}>`));
     } finally {
-      if (previous === undefined) delete process.env.DISCORD_REMINDER_WEBHOOK_URL; else process.env.DISCORD_REMINDER_WEBHOOK_URL = previous;
+      if (previous === undefined) delete process.env.DISCORD_BOT_TOKEN; else process.env.DISCORD_BOT_TOKEN = previous;
     }
   });
 });

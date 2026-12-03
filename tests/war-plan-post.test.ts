@@ -101,10 +101,14 @@ test("the weekly vials mention, for each kind of plan this week", () => {
   assert.equal(vialsMentionText(["<@1>", "<@2>"], null), `${first}Please put Clan Tech Vials first in clan missions.`);
 });
 
-test("a channel id that's still a placeholder sends nothing; the environment can set it", () => {
+test("the two new channels, which the environment can override; a placeholder sends nothing", () => {
   const before = { warPlan: process.env.DISCORD_WAR_PLAN_CHANNEL_ID, reminders: process.env.DISCORD_REMINDERS_CHANNEL_ID };
   try {
     delete process.env.DISCORD_WAR_PLAN_CHANNEL_ID;
+    delete process.env.DISCORD_REMINDERS_CHANNEL_ID;
+    assert.equal(warPlanChannel(), "1577883159729676400");
+    assert.equal(remindersChannel(), "1577883618272084128");
+    process.env.DISCORD_WAR_PLAN_CHANNEL_ID = "placeholder";
     process.env.DISCORD_REMINDERS_CHANNEL_ID = "123456789012345678";
     assert.equal(warPlanChannel(), null);
     assert.equal(remindersChannel(), "123456789012345678");

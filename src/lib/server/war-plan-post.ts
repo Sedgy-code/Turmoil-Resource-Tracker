@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { warWeekOf } from "../war-calendar";
+import { nextWarWeek, warDay, warWeekOf } from "../war-calendar";
 import { inPingWindow, WAR_PLAN_FROM } from "../war-plan";
 import type { ClanDaysResponse, Member } from "../types";
 import { appUrl } from "./config";
 import { database, type Database, type SqlConnection } from "./db";
+import { sendPrivateMessage } from "./auto-strikes";
 import { botEdit, botSend, warPlanChannel } from "./discord-channels";
 import { clanRoleId } from "./discord-sync";
 import { requireAdmin } from "./leadership";
@@ -301,4 +302,68 @@ export async function retryWarPlanPost(actor: Member, week: string, dependencies
   if (!token) return { ...plan, post: null };
   const post = await syncWarPlanPost(connection, week, { token, fetcher: dependencies.fetcher ?? fetch, now });
   return { ...plan, post };
+}
+
+/** The Monday before the one given. */
+const weekBefore = (week: string) => new Date(Date.parse(`${week}T00:00:00Z`) - 7 * DAY).toISOString().slice(0, 10);
+
+/**
+ * Days 1–5 with no vials plan yet: last war's choice and amount (not its note) carry over, marked
+ * "same as last week"; with nothing to carry, the clan rule: Donate all. A leader's later save replaces it.
+ */
+async function carryVials(connection: SqlConnection, week: string): Promise<boolean> {
+  if ((await warPlan(connection, week)).vials !== null) return false;
+  const last = await warPlan(connection, weekBefore(week));
+  const vials = last.vials ?? "donate_all";
+  const rows = await connection.query(`INSERT INTO clan_war_days (war_week, days, vials, vials_amount, vials_source, updated_at) VALUES ($1, '', $2, $3, $4, NOW())
+    ON CONFLICT (war_week) DO UPDATE SET vials = EXCLUDED.vials, vials_amount = EXCLUDED.vials_amount, vials_source = EXCLUDED.vials_source
+    WHERE clan_war_days.vials IS NULL RETURNING war_week`,
+  [week, vials, vials === "donate_amount" ? last.vialsAmount : null, last.vials ? "last_week" : "default"]);
+  return rows.length > 0;
+}
+
+/**
+ * The daily job (with the #spending-order sync, just after 00:00 and 12:00 UTC). Days 1–5: carry the
+ * vials plan over if nobody set one, make sure the post is up and current, and send a ping still
+ * owed. Days 6–7: catch up the next war's post if a leader's save didn't reach Discord. Never pings
+ * by itself: only a leader's change does.
+ */
+export async function warPlanJob(dependencies: Dependencies = {}): Promise<{ carried: boolean; synced: boolean; pinged: boolean; skipped?: string }> {
+  const token = botToken();
+  const now = dependencies.now ?? new Date();
+  const result = { carried: false, synced: false, pinged: false };
+  if (!token) return { ...result, skipped: "not configured" };
+  const connection = dependencies.db ?? await database();
+  const fetcher = dependencies.fetcher ?? fetch;
+  const { day } = warDay(now);
+  const week = day <= 5 ? warWeekOf(now) : nextWarWeek(now);
+  if (!postChannel(week, now)) return { ...result, skipped: "nothing to post" };
+  if (day <= 5) result.carried = await carryVials(connection, week);
+  const owed = (await postRow(connection, week))?.pingOwed === true;
+  const post = await syncWarPlanPost(connection, week, { token, fetcher, now, create: day <= 5 });
+  result.synced = !!post?.updated;
+  result.pinged = owed && !!post && !post.pingOwed && inPingWindow(week, now);
+  return result;
+}
+
+/**
+ * Monday 12:00 UTC: if the war starting the next day isn't complete (Fight Days or vials missing),
+ * the bot messages each active leader. Closed DMs are logged and skipped; there's no fallback post.
+ */
+export async function sendWarPlanDms(dependencies: Dependencies = {}): Promise<{ sent: number; notSent: number; skipped?: string }> {
+  const token = botToken();
+  if (!token) return { sent: 0, notSent: 0, skipped: "not configured" };
+  const connection = dependencies.db ?? await database();
+  const now = dependencies.now ?? new Date();
+  const week = nextWarWeek(now);
+  if (week < WAR_PLAN_FROM) return { sent: 0, notSent: 0, skipped: "before #war-plan" };
+  if (complete(await warPlan(connection, week))) return { sent: 0, notSent: 0 };
+  const leaders = await connection.query("SELECT discord_id, username FROM app_members WHERE active = TRUE AND role = 'ADMIN' ORDER BY username");
+  const text = leaderDmText(dayStart(week, 1), appUrl());
+  let sent = 0;
+  for (const leader of leaders) {
+    if (await sendPrivateMessage(String(leader.discord_id), text, dependencies.fetcher ?? fetch, token)) sent++;
+    else console.warn(`War plan DM not delivered to ${String(leader.username)} (messages closed?)`);
+  }
+  return { sent, notSent: leaders.length - sent };
 }

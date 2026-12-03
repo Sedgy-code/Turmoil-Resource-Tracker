@@ -67,6 +67,17 @@ export function complete(plan: WarPlan): boolean {
   return decided(plan) && plan.vials !== null;
 }
 
+/**
+ * Whether the vials race of this week still needs its Day 6 upload: one made on Sunday (UTC), the
+ * race's last day, since each upload is a running total. Not asked for in a Hold all donations week.
+ */
+export async function vialsUploadDue(connection: SqlConnection, raceWeek: string): Promise<boolean> {
+  if ((await warPlan(connection, raceWeek)).vials === "hold") return false;
+  const sunday = new Date(Date.parse(`${raceWeek}T00:00:00Z`) + 6 * 86_400_000).toISOString();
+  const rows = await connection.query("SELECT 1 FROM war_results WHERE week_start = $1 AND kind = 'vials' AND created_at >= $2 LIMIT 1", [raceWeek, sunday]);
+  return !rows.length;
+}
+
 /** The clan days leadership picked for one war (empty when not picked yet, or in a save week). */
 export async function clanDays(connection: SqlConnection, week: string): Promise<number[]> {
   return (await warPlan(connection, week)).days;
