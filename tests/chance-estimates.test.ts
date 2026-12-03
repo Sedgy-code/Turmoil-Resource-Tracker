@@ -48,7 +48,6 @@ test("current chance estimates apply each member's percentage to their whole mou
   ]);
   assert.equal(result.minimum, 46733);
   assert.equal(result.maximum, 46733);
-  assert.equal(result.missingCosts, 0);
 });
 
 test("chance estimates retain fractional actions until clan points are rounded once per activity", () => {
@@ -104,13 +103,10 @@ test("historical chance snapshots retain the new model and can coexist with lega
   );
 });
 
-test("missing summon costs affect selected positive mount bonuses once per member", () => {
-  const missing = bank({ mountKeys: 100, skillTickets: 100 }, { extraMountChancePercent: 20 }, { fiveSkills: 0, mount: 0 });
-  const noBonus = bank({ mountKeys: 100 }, { extraMountChancePercent: 0 }, { fiveSkills: 0, mount: 0 });
-  assert.equal(estimateWar([missing, noBonus], TEST_RATES, ["newMountMerges"]).missingCosts, 1);
-  assert.equal(estimateWar([missing, noBonus], TEST_RATES, ["mountSummons", "newMountMerges"]).missingCosts, 2);
-  assert.equal(estimateWar([missing], TEST_RATES, ["skillSummons", "newMountMerges"]).missingCosts, 2);
-  assert.equal(estimateWar([missing], TEST_RATES, ["eggMerges", "eggSummonMerges"]).missingCosts, 0);
+test("empty summon costs use the usual mount cost for bonus mount merges", () => {
+  // 100 keys ÷ the usual 50 = 2 mounts; 20% extra chance = 0.4 bonus merges.
+  const empty = bank({ mountKeys: 100, skillTickets: 100 }, { extraMountChancePercent: 20 }, { fiveSkills: 0, mount: 0 });
+  assert.deepEqual(estimateWar([empty], TEST_RATES, ["mountSummons", "newMountMerges"]).rows.map((row) => row.quantity), [2, 0.4]);
 });
 
 test("chance estimates reject unsafe scores and preserve exact integer boundaries", () => {
@@ -150,7 +146,7 @@ test("chance validation accepts exact zero and two decimal places without upgrad
   });
 });
 
-test("live bank saves require every resource, both costs, levels and explicit bonus percentages", () => {
+test("live bank saves require every resource, levels and explicit bonus percentages; summon costs are optional", () => {
   const valid = {
     resources: { ...EMPTY_RESOURCES },
     summoningCosts: { fiveSkills: 150, mount: 40 },
@@ -167,11 +163,13 @@ test("live bank saves require every resource, both costs, levels and explicit bo
     delete (incomplete.planningDetails as Record<string, unknown>)[field];
     assert.equal(saveBankSchema.safeParse(incomplete).success, false, `Missing ${field}`);
   }
-  for (const field of ["summoningCosts", "planningDetails"]) {
-    const incomplete = structuredClone(valid) as Record<string, unknown>;
-    delete incomplete[field];
-    assert.equal(saveBankSchema.safeParse(incomplete).success, false);
-  }
+  const withoutDetails = structuredClone(valid) as Record<string, unknown>;
+  delete withoutDetails.planningDetails;
+  assert.equal(saveBankSchema.safeParse(withoutDetails).success, false);
+  // Without summon costs, the usual ones are used.
+  const withoutCosts = structuredClone(valid) as Record<string, unknown>;
+  delete withoutCosts.summoningCosts;
+  assert.deepEqual(saveBankSchema.parse(withoutCosts).summoningCosts, { fiveSkills: 0, mount: 0 });
   const onlyNewFields = saveBankSchema.parse({
     ...valid,
     planningDetails: { skillLevel: 0, mountLevel: 0, eggLevel: 0, extraMountChancePercent: 0, extraPetSummonPercent: 0 },

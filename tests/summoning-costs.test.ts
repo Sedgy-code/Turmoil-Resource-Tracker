@@ -60,7 +60,7 @@ async function addMember(
   return memberFromRow(rows[0]);
 }
 
-test("skill costs allow one decimal from 150 to 200 and mount costs allow decimals from 37.5 to 50", () => {
+test("skill costs allow one decimal from 150 to 200 and mount costs allow decimals from 37.5 to 50; 0 or nothing means the usual cost", () => {
   const minimums = { fiveSkills: SKILL_SUMMON_COST_MIN, mount: MOUNT_SUMMON_COST_MIN };
   const maximums = { fiveSkills: SKILL_SUMMON_COST_MAX, mount: MOUNT_SUMMON_COST_MAX };
   assert.deepEqual(summoningCostsSchema.parse(minimums), { fiveSkills: 150, mount: 37.5 });
@@ -70,18 +70,14 @@ test("skill costs allow one decimal from 150 to 200 and mount costs allow decima
     assert.equal(summoningCostsSchema.safeParse({ fiveSkills: tenths / 10, mount: 37.5 }).success, true);
   }
   assert.deepEqual(summoningCostsSchema.parse({ fiveSkills: 175.5, mount: 43.875 }), { fiveSkills: 175.5, mount: 43.875 });
-  for (const suppliedCosts of [{}, { fiveSkills: 150 }, { mount: 37.5 }]) {
-    assert.equal(summoningCostsSchema.safeParse(suppliedCosts).success, false);
-    assert.equal(saveResourcesSchema.safeParse({
-      week: WEEK,
-      resources: {},
-      summoningCosts: suppliedCosts,
-    }).success, false);
-  }
-  for (const value of [-1, 0, 149.9, 175.55, 200.1, NaN, Infinity, -Infinity, "", " ", "175.5", null]) {
+  // An empty box is saved as 0, and the usual cost is used for it.
+  assert.deepEqual(summoningCostsSchema.parse({}), { fiveSkills: 0, mount: 0 });
+  assert.deepEqual(summoningCostsSchema.parse({ fiveSkills: 150 }), { fiveSkills: 150, mount: 0 });
+  assert.deepEqual(summoningCostsSchema.parse({ fiveSkills: 0, mount: 37.5 }), { fiveSkills: 0, mount: 37.5 });
+  for (const value of [-1, 149.9, 175.55, 200.1, NaN, Infinity, -Infinity, "", " ", "175.5", null]) {
     assert.equal(summoningCostsSchema.safeParse({ ...minimums, fiveSkills: value }).success, false);
   }
-  for (const value of [-1, 0, 37.499, 50.001, 51, NaN, Infinity, -Infinity, "", " ", "37.5", null]) {
+  for (const value of [-1, 37.499, 50.001, 51, NaN, Infinity, -Infinity, "", " ", "37.5", null]) {
     assert.equal(summoningCostsSchema.safeParse({ ...minimums, mount: value }).success, false);
   }
   assert.equal(
@@ -94,7 +90,7 @@ test("skill costs allow one decimal from 150 to 200 and mount costs allow decima
     week: WEEK,
     resources: {},
     summoningCosts: { fiveSkills: 0, mount: 0 },
-  }).success, false);
+  }).success, true);
 });
 
 test("new entries default costs to zero and older-client saves preserve stored costs", async () => {
@@ -214,7 +210,7 @@ test("summoning costs use the same ownership, admin, and active-member permissio
   });
 });
 
-test("summon totals use each active member's selected-week prices and count only positive missing inventory", async () => {
+test("summon totals use each active member's selected-week prices, and the usual prices where none were entered", async () => {
   await withDatabase(async (db) => {
     const admin = await addMember(db, "Admin", "ADMIN");
     const first = await addMember(db, "First");
@@ -250,17 +246,16 @@ test("summon totals use each active member's selected-week prices and count only
     }, db);
     await updateMember(admin, inactive.id, { active: false }, db);
     const result = await dashboard(admin, WEEK, db);
+    // 50 + 30 skills, plus 100 tickets × 5 ÷ the usual 200 = 2.5; 10 + 6 mounts, plus 100 ÷ the usual 50 = 2.
     assert.deepEqual(result.summons, {
-      skills: 80,
-      mounts: 16,
-      missingSkillCosts: 1,
-      missingMountCosts: 1,
+      skills: 83,
+      mounts: 18,
     });
     assert.equal(result.totals.skillTickets, 2800);
     assert.equal(result.totals.mountKeys, 800);
     assert.equal(result.entries.length, 5);
     const emptyWeek = await dashboard(admin, "2026-09-28", db);
-    assert.deepEqual(emptyWeek.summons, { skills: 0, mounts: 0, missingSkillCosts: 0, missingMountCosts: 0 });
+    assert.deepEqual(emptyWeek.summons, { skills: 0, mounts: 0 });
   });
 });
 
@@ -299,7 +294,8 @@ test("migration adds costs to a prior database idempotently while preserving inv
     assert.equal(entryFromRow(after).updatedAt, historyTime);
     assert.deepEqual((await db.query("SELECT last_updated_at FROM app_members WHERE id = $1", [member.id]))[0], memberBefore);
     const result = await dashboard(member, WEEK, db);
-    assert.deepEqual(result.summons, { skills: 0, mounts: 0, missingSkillCosts: 1, missingMountCosts: 1 });
+    // No saved costs: 100 tickets × 5 ÷ the usual 200 = 2.5 (rounded to 3); 12 keys ÷ 50 = 0.24.
+    assert.deepEqual(result.summons, { skills: 3, mounts: 0 });
   } finally {
     await db.close();
   }
@@ -327,8 +323,6 @@ test("exact member summons are added before rounding clan totals down, up, or ha
     assert.deepEqual(result.summons, {
       skills: 29,
       mounts: 4,
-      missingSkillCosts: 0,
-      missingMountCosts: 0,
     });
     await saveEntry(first, {
       week: NEXT_WEEK,

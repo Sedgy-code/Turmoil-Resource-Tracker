@@ -727,28 +727,23 @@ test("incomplete war estimates identify missing members and fields without flagg
     return sum;
   }, { ...EMPTY_RESOURCES });
   const data = { ...current, entries: fixture, totals,
-    summons: { skills: 0, mounts: 0, missingSkillCosts: 1, missingMountCosts: 1 },
+    summons: { skills: 0, mounts: 0 },
     stats: { ...current.stats, submittedMembers: fixture.length, pendingMembers: current.members.length - fixture.length } };
   await page.route(/\/api\/bank(?:\?|$)/, (route) => route.fulfill({ json: data }));
   const username = (memberId: string) => current.members.find((member) => member.id === memberId)!.username;
   // The clan's totals and member contributions are on the Clan tab.
   await page.goto("/clan");
-  const skillWarning = page.locator(".arsenal-skillTickets .summon-warning");
-  await skillWarning.focus();
-  const skillTip = page.getByRole("tooltip").filter({ hasText: username(skill.memberId) });
-  await expect(skillTip).toBeVisible();
-  await expect(skillTip).toContainText("Cost for 5 skills");
-  await expect(skillTip).not.toContainText(username(bonus.memberId));
-  await skillWarning.press("Escape");
-  await expect(skillWarning).toHaveAttribute("aria-expanded", "false");
+  // An empty summon cost uses the usual figure, so it is never flagged.
+  await expect(page.locator(".arsenal-skillTickets .summon-warning")).toHaveCount(0);
 
   const summaryWarning = page.locator(".arsenal-summary .summon-warning");
   await summaryWarning.hover();
-  const summaryTip = page.getByRole("tooltip").filter({ hasText: "Mount summon cost" });
+  const summaryTip = page.getByRole("tooltip").filter({ hasText: "Extra mount chance %" });
   await expect(summaryTip).toBeVisible();
-  for (const label of [username(skill.memberId), username(bonus.memberId), "Cost for 5 skills", "Mount summon cost", "Extra mount chance %", "Extra pet summon %"]) {
+  for (const label of [username(bonus.memberId), "Extra mount chance %", "Extra pet summon %"]) {
     await expect(summaryTip).toContainText(label);
   }
+  for (const label of [username(skill.memberId), "Cost for 5 skills", "Mount summon cost"]) await expect(summaryTip).not.toContainText(label);
   await expect(summaryTip).not.toContainText(username(zero.memberId));
   await expect(summaryTip).not.toContainText(username(absent.memberId));
   await summaryWarning.press("Escape");
@@ -759,14 +754,14 @@ test("incomplete war estimates identify missing members and fields without flagg
   const memberRow = (memberId: string) => table.getByRole("row").filter({ has: page.locator(".table-member").getByText(username(memberId), { exact: true }) });
   const skillRow = memberRow(skill.memberId);
   const bonusRow = memberRow(bonus.memberId);
-  await expect(skillRow).toHaveAttribute("data-planning-incomplete", "true");
+  await expect(skillRow).not.toHaveAttribute("data-planning-incomplete", "true");
   await expect(bonusRow).toHaveAttribute("data-planning-incomplete", "true");
-  await expect(table.locator('tbody tr[data-planning-incomplete="true"]')).toHaveCount(2);
+  await expect(table.locator('tbody tr[data-planning-incomplete="true"]')).toHaveCount(1);
   await expect(memberRow(zero.memberId).getByRole("button", { name: /^Missing war-planning data/ })).toHaveCount(0);
   await expect(memberRow(absent.memberId)).toContainText("Not saved yet");
 
   const memberNote = bonusRow.locator(".row-missing");
-  await expect(memberNote).toContainText("Mount summon cost");
+  await expect(memberNote).not.toContainText("Mount summon cost");
   await expect(memberNote).toContainText("Extra mount chance %");
   await expect(memberNote).toContainText("Extra pet summon %");
   await expect(bonusRow.locator("td.cell-missing")).toHaveCount(2);
@@ -806,4 +801,46 @@ test("new planning and history pages keep the current Clan Points balance usable
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: testInfo.outputPath("mobile-dew-store.png"), fullPage: true });
   expect(errors).toEqual([]);
+});
+
+test("My Resources: one short intro line, the last-saved note by Save, and summon costs and Forge level left empty use the usual figures", async ({ page, request }) => {
+  const { entry } = await ownBank(request);
+  await page.setViewportSize({ width: 390, height: 844 });
+  try {
+    await page.goto("/resources");
+    // One intro line at the top, and no second intro inside the form.
+    await expect(page.locator(".page-heading p")).toHaveText("Copy each number from the game, then press Save. A complete save earns 20 Clan Points.");
+    await expect(page.locator(".resource-form .section-heading")).toHaveCount(0);
+    await expect(page.getByText("Your numbers are shared with the clan", { exact: false })).toHaveCount(0);
+    // The "last saved" note sits next to the Save button.
+    const saveBar = page.locator(".save-bar");
+    await expect(saveBar.locator(".save-bar-saved")).toContainText("Last saved");
+    await expect(page.locator(".entry-saved-line")).toHaveCount(0);
+    await noPageOverflow(page);
+
+    // Empty cost boxes show the usual figure, and the Forge level can stay empty too.
+    const skillCost = page.getByLabel("Skill summon cost (×5)", { exact: true });
+    const mountCost = page.getByLabel("Mount summon cost (×1)", { exact: true });
+    await skillCost.fill("");
+    await mountCost.fill("");
+    await expect(skillCost).toHaveAttribute("placeholder", "200 (usual)");
+    await expect(mountCost).toHaveAttribute("placeholder", "50 (usual)");
+    const change = page.getByRole("button", { name: "Change", exact: true });
+    if (await change.count()) await change.click();
+    await page.getByLabel("Forge level", { exact: true }).fill("");
+    await page.getByLabel("Skill Tickets", { exact: true }).fill("400");
+    await page.getByLabel("Mount Keys", { exact: true }).fill("100");
+    await expect(page.locator(".bank-missing-fields")).toHaveCount(0);
+    const save = page.getByRole("button", { name: "Save resources", exact: true });
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(page.locator(".toast")).toContainText(/saved/i);
+    const saved = (await ownBank(request)).entry;
+    expect(saved.summoningCosts).toEqual({ fiveSkills: 0, mount: 0 });
+    expect(saved.planningDetails?.forgeLevel).toBeUndefined();
+    await page.reload();
+    await expect(page.getByLabel("Skill summon cost (×5)", { exact: true })).toHaveValue("");
+  } finally {
+    await saveBank(request, entry);
+  }
 });
