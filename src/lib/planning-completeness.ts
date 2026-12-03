@@ -1,6 +1,6 @@
 import type { DashboardResponse, Member, ResourceEntry, WarActivity } from "./types";
 
-export type PlanningIssueKey = "fiveSkills" | "mount" | "extraMountChancePercent" | "extraPetSummonPercent";
+export type PlanningIssueKey = "extraMountChancePercent" | "extraPetSummonPercent";
 export interface PlanningIssue { key: PlanningIssueKey; label: string }
 export interface MemberPlanningIssues {
   memberId: string;
@@ -24,17 +24,9 @@ export function entryPlanningIssues(
   const usesChance = mode === "current" || details?.calculationVersion === 2 ||
     details?.extraMountChancePercent !== undefined || details?.extraPetSummonPercent !== undefined;
   const issues: PlanningIssue[] = [];
-  if (selected.has("skillSummons") && positive(entry.resources.skillTickets) && !positive(entry.summoningCosts?.fiveSkills)) {
-    issues.push({ key: "fiveSkills", label: "Cost for 5 skills" });
-  }
-  if (positive(entry.resources.mountKeys)) {
-    const plansBonus = usesChance ? positive(details?.extraMountChancePercent) : positive(details?.newMountMerges);
-    if ((selected.has("mountSummons") || (selected.has("newMountMerges") && plansBonus)) && !positive(entry.summoningCosts?.mount)) {
-      issues.push({ key: "mount", label: "Mount summon cost" });
-    }
-    if (usesChance && selected.has("newMountMerges") && !recordedChance(details?.extraMountChancePercent)) {
-      issues.push({ key: "extraMountChancePercent", label: "Extra mount chance %" });
-    }
+  // Summon costs are never missing: an empty one uses the clan's usual cost.
+  if (positive(entry.resources.mountKeys) && usesChance && selected.has("newMountMerges") && !recordedChance(details?.extraMountChancePercent)) {
+    issues.push({ key: "extraMountChancePercent", label: "Extra mount chance %" });
   }
   if (usesChance && selected.has("eggSummonMerges") && positive(entry.resources.eggshellsTotal) && !recordedChance(details?.extraPetSummonPercent)) {
     issues.push({ key: "extraPetSummonPercent", label: "Extra pet summon %" });

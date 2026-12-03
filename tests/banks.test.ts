@@ -130,7 +130,7 @@ test("incomplete bank submissions do not write inventory, history, freshness or 
   const invalidInputs = [
     { resources: resources(0), notes: "Missing all costs and details" },
     { ...completeInformation, resources: missingResource as ResourceValues, notes: "Missing eggshells" },
-    { ...completeInformation, resources: resources(0), summoningCosts: { fiveSkills: 0, mount: 40 }, notes: "Invalid cost" },
+    { ...completeInformation, resources: resources(0), summoningCosts: { fiveSkills: 120, mount: 40 }, notes: "Invalid cost" },
     { ...completeInformation, resources: resources(0), planningDetails: missingChance, notes: "Missing chance" },
     { ...completeInformation, resources: resources(0), planningDetails: { ...EMPTY_PLANNING_DETAILS }, notes: "Old action counts are incomplete" },
     { ...completeInformation, resources: resources(0), planningDetails: { ...CHANCE_DETAILS, extraMountChancePercent: 0.001 }, notes: "Invalid precision" },
