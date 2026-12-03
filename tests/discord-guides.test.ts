@@ -122,10 +122,19 @@ test("the crest gold from the brand guide is the left bar of every post, includi
   assert.equal(GUIDE_COLOR, parseInt(gold.slice(1), 16));
 });
 
+/** Lines Ryan approved changing since the Sapphire posts: the new line, then the old one. */
+const APPROVED_EDITS = new Map([
+  [
+    "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check #war-plan before you spend.",
+    "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check announcements before you spend.",
+  ],
+]);
+const asPosted = (line: string) => APPROVED_EDITS.get(line) ?? line;
+
 test("the text is Sapphire's, word for word: every line of every card is in the old posts", () => {
   for (const card of allCards) {
     if (card.title) assert.ok(sapphire.includes(`**${card.title}**`), `title “${card.title}” is not in the old posts`);
-    for (const line of lines(card.description)) assert.ok(sapphireLines.has(line), `“${line}” is not a line of the old posts`);
+    for (const line of lines(card.description).map(asPosted)) assert.ok(sapphireLines.has(line), `“${line}” is not a line of the old posts`);
     if (card.footer) {
       const shortened = card.footer.replace(/^Turmoil Guides · Game · /, "… ");
       assert.ok(sapphire.includes(`"${card.footer}"`) || sapphire.includes(`"${shortened}"`) || /unless noted|except the first/.test(sapphire), card.footer);
@@ -163,7 +172,7 @@ test("nothing of the old posts is left out (apart from the Quick Costs fix)", ()
     const card = cards(channel(embed.channel)).find((item) => item.title === embed.title);
     assert.ok(card, `${embed.channel}: “${embed.title}” is missing`);
     if (embed.title === "Quick Costs") continue;
-    assert.deepEqual(lines(card.description), embed.lines, `${embed.channel}: “${embed.title}” text differs`);
+    assert.deepEqual(lines(card.description).map(asPosted), embed.lines, `${embed.channel}: “${embed.title}” text differs`);
     if (embed.footer === null) assert.equal(card.footer, undefined, `${embed.title} has no footer`);
     else if (embed.footer) assert.ok(card.footer === embed.footer || card.footer?.endsWith(embed.footer.replace(/^… /, "")), `${embed.title}: footer ${card.footer}`);
   }
@@ -194,11 +203,12 @@ test("#about-us: each banner, then its card", () => {
   assert.deepEqual(about.map((card) => [card.title ?? null, card.images.length, lines(card.description).length]), [
     [null, 1, 0], ["Welcome to Turmoil - S27", 0, 1], [null, 1, 0], [null, 0, 7], [null, 1, 0], ["Turmoil", 0, 2],
   ]);
-  for (const card of about) for (const line of lines(card.description)) assert.ok(sapphireLines.has(line), line);
+  for (const card of about) for (const line of lines(card.description).map(asPosted)) assert.ok(sapphireLines.has(line), line);
   assert.ok(about.every((card) => !card.footer));
 });
 
-test("the #rewards-guide line about checking announcements stays as it is", () => {
+test("the #rewards-guide war week card sends members to #war-plan before they spend", () => {
   const week = cards(channel("rewards-guide")).find((card) => card.title === "Clan War Week")!;
-  assert.ok(week.description!.endsWith("Leadership may ask you to hold resources for a snipe, so check announcements before you spend."));
+  assert.ok(week.description!.endsWith("Leadership may ask you to hold resources for a snipe, so check #war-plan before you spend."));
+  assert.ok(!week.description!.includes("check announcements"));
 });

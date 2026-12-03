@@ -321,4 +321,4 @@ Each war follows the same 7-day rotation. Save your resources for the days they 
 **Day 7:** Claim your rewards (1 day only!)
 
 War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check announcements before you spend.
-[NOTE: with #war-plan live, "check announcements" should become "check #war-plan".]
+[NOTE: Ryan approved changing "check announcements" to "check #war-plan" on 2026-12-03, now that #war-plan is live.]
