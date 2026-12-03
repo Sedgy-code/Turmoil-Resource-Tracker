@@ -59,7 +59,7 @@
 .login-language {
   position: absolute;
   top: 30px;
-  right: 25px;
+  inset-inline-end: 25px;
   z-index: 2;
 }
 
@@ -78,7 +78,10 @@
     inset-inline-end: 7px;
   }
   .login-language {
-    position: static;
+    /* Stays relative so the little arrow sits inside the box, not at the edge of the screen. */
+    position: relative;
+    top: auto;
+    inset-inline-end: auto;
     align-self: center;
     margin-top: 14px;
   }

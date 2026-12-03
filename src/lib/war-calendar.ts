@@ -1,3 +1,4 @@
+import type { Translate } from "./i18n";
 import type { ResourceKey } from "./resources";
 
 const DAY = 86_400_000;
@@ -65,12 +66,12 @@ export function utcDateTime(iso: string, language: string): string {
   return `${text} UTC`;
 }
 
-/** "2d 5h", "5h 12m" or "12m". */
-export function countdown(to: Date, now = new Date()): string {
+/** "2d 5h", "5h 12m" or "12m", in the member's language. */
+export function countdown(to: Date, t: Translate, now = new Date()): string {
   const minutes = Math.max(0, Math.round((to.getTime() - now.getTime()) / 60_000));
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
-  if (days) return `${days}d ${hours}h`;
-  if (hours) return `${hours}h ${minutes % 60}m`;
-  return `${minutes}m`;
+  if (days) return t("{days}d {hours}h", { days, hours });
+  if (hours) return t("{hours}h {minutes}m", { hours, minutes: minutes % 60 });
+  return t("{minutes}m", { minutes });
 }

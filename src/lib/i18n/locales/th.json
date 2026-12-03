@@ -1550,5 +1550,8 @@
  "🎉 Your first save! Two quick extras": "🎉 บันทึกครั้งแรกของคุณ! อีกสองอย่างสั้น ๆ",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 บันทึกครั้งแรกของคุณ! ตอนนี้ตัวเลขของคุณนับรวมกับแคลนแล้ว",
  "💰 Good saver": "💰 สายเก็บที่ดี",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} สัปดาห์ติดต่อกัน! ขอบคุณที่ช่วยให้ตัวเลขของแคลนอัปเดตอยู่เสมอ"
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} สัปดาห์ติดต่อกัน! ขอบคุณที่ช่วยให้ตัวเลขของแคลนอัปเดตอยู่เสมอ",
+ "{days}d {hours}h": "{days} วัน {hours} ชม.",
+ "{hours}h {minutes}m": "{hours} ชม. {minutes} นาที",
+ "{minutes}m": "{minutes} นาที"
 }

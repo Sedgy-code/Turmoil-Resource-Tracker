@@ -40,6 +40,7 @@ import { announceClanPointsUpdate } from "@/lib/clan-points";
 import { SNIPE_ANSWERED } from "@/lib/snipe-day";
 import { MemberAvatar as Avatar, MemberName, MemberTitle } from "./member-identity";
 import { DEFAULT_WAR_RATES, WAR_ACTIVITIES, estimateWar, warBoost, boostedRates } from "@/lib/war";
+import { utcDateTime } from "@/lib/war-calendar";
 import { FORGE_MAX_LEVEL } from "@/lib/forge";
 import { assessBankCompleteness } from "@/lib/completeness";
 import { filterPlanningIssues, memberPlanningIssues, type PlanningIssueKey } from "@/lib/planning-completeness";
@@ -647,6 +648,7 @@ function TrackerApp({ view }: { view: View }) {
             {user.role === "ADMIN" && <button
               className="icon-button mobile-menu"
               aria-label={t("Open navigation")}
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={22} />
@@ -1183,7 +1185,7 @@ function MemberResources({
   admin: boolean;
   snapshotId: string | null;
 }) {
-  const t = useT();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const ascending = useAscending(week);
@@ -1375,7 +1377,7 @@ function MemberResources({
                   <td
                     className="updated-cell"
                     title={
-                      entry ? new Date(entry.updatedAt).toLocaleString() : ""
+                      entry ? utcDateTime(entry.updatedAt, language) : ""
                     }
                   >
                     {entry ? (
@@ -2267,7 +2269,7 @@ function MembersManager({
                     data-label={t("Last resource update")}
                     title={
                       member.lastUpdatedAt
-                        ? new Date(member.lastUpdatedAt).toLocaleString()
+                        ? utcDateTime(member.lastUpdatedAt, language)
                         : ""
                     }
                   >

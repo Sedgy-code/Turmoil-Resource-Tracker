@@ -1550,5 +1550,8 @@
  "🎉 Your first save! Two quick extras": "🎉 Lần lưu đầu tiên của bạn! Thêm hai việc nhanh",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 Lần lưu đầu tiên của bạn! Giờ bạn đã góp mặt trong số liệu của clan.",
  "💰 Good saver": "💰 Tích lũy tốt",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} tuần liên tiếp! Cảm ơn bạn đã giữ số liệu của clan luôn cập nhật."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} tuần liên tiếp! Cảm ơn bạn đã giữ số liệu của clan luôn cập nhật.",
+ "{days}d {hours}h": "{days} ngày {hours} giờ",
+ "{hours}h {minutes}m": "{hours} giờ {minutes} phút",
+ "{minutes}m": "{minutes} phút"
 }

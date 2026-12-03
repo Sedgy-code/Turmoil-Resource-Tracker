@@ -123,3 +123,14 @@ html.home-screen-app body {
 /* Offline: one calm line at the top of the page. */
 .offline-banner { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 10px 14px; border: 1.5px dashed #c9d4e3; border-radius: 14px; background: #0f1a1f; color: #f2f5f8; font-size: 14.5px; line-height: 1.4; }
 .offline-banner svg { flex-shrink: 0; color: #a6acfe; }
+
+/* Right-to-left languages (Arabic): arrows and chevrons point the way the page reads. */
+[dir="rtl"] svg.lucide-arrow-right,
+[dir="rtl"] svg.lucide-arrow-left,
+[dir="rtl"] svg.lucide-arrow-up-right,
+[dir="rtl"] svg.lucide-chevron-right,
+[dir="rtl"] svg.lucide-chevron-left,
+[dir="rtl"] svg.lucide-chevrons-right,
+[dir="rtl"] svg.lucide-chevrons-left {
+  transform: scaleX(-1);
+}

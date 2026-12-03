@@ -1550,5 +1550,8 @@
  "🎉 Your first save! Two quick extras": "🎉 İlk kaydın! İki küçük ekstra",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 İlk kaydın! Klanın sayılarına hoş geldin.",
  "💰 Good saver": "💰 İyi biriktiren",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 Üst üste {count} hafta! Klanın sayılarını güncel tuttuğun için teşekkürler."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 Üst üste {count} hafta! Klanın sayılarını güncel tuttuğun için teşekkürler.",
+ "{days}d {hours}h": "{days} gün {hours} sa",
+ "{hours}h {minutes}m": "{hours} sa {minutes} dk",
+ "{minutes}m": "{minutes} dk"
 }
