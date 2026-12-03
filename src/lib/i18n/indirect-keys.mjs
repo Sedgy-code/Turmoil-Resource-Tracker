@@ -8,7 +8,7 @@ export const INDIRECT_KEYS = [
   "Earn Clan Points by saving your resources each week, voting for clan days and joining snipes.", "Saved weekly totals for the clan.",
   "View saved resources", "Update my resources", "Add my resources", "Resources saved", "Not saved yet",
   // Guide page sections
-  "Skills screen", "Mounts screen", "Pets screen", "Tech Tree", "Forge screen",
+  "Skills screen", "Mounts screen", "Pets screen", "Summon levels", "Tech Tree", "Forge screen",
   // Menu sections and tabs (src/lib/navigation.ts SECTIONS)
   "Home", "War", "Records", "Leadership", "Resources", "Shop", "This Week", "Snipes", "Points Calculator", "Vials", "Members", "Ranking", "War Week",
   "What scores on each war day, and how much the clan has saved for it.",
