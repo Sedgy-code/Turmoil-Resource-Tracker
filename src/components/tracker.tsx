@@ -49,6 +49,7 @@ import { FieldGuide, type GuidedField } from "./field-guide";
 import { LanguageProvider, useLanguage, useT, type Translate } from "@/lib/i18n";
 import missingDataStyles from "./missing-data-indicator.module.css";
 import { loginHref } from "@/lib/return-path";
+import { ADMIN_VIEWS, VIEW_HREF, phoneBar, sectionOf, sectionTabs, sideMenu, sideMenuActive, type Section, type View } from "@/lib/navigation";
 import { useLeaveGuard } from "./leave-guard";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -126,8 +127,6 @@ import {
 } from "@/lib/resources";
 import type { AscensionPillar, AscensionsResponse, ClanSettings, DashboardResponse, DewResponse, EntryResponse, Member, MembersResponse, SessionResponse, WarEstimate, WarRates, WarTech } from "@/lib/types";
 
-type View = "dashboard" | "resources" | "members" | "weeks" | "war" | "warWeek" | "spending" | "snipes" | "store" | "hoarding" | "warResults" | "vials" | "ranking" | "settings" | "tech" | "builds" | "clan" | "me" | "status";
-const ADMIN_VIEWS: View[] = ["members", "hoarding", "ranking", "settings", "status"];
 type Icon = ComponentType<{
   size?: number;
   className?: string;
@@ -154,46 +153,17 @@ const viewNames = {
   me: "Me",
   status: "Status board",
 };
-const VIEW_HREF: Record<View, string> = {
-  dashboard: "/",
-  resources: "/resources",
-  warWeek: "/war",
-  spending: "/spending-order",
-  snipes: "/snipes",
-  war: "/war-points",
-  warResults: "/war-results",
-  vials: "/vial-donations",
-  weeks: "/weeks",
-  store: "/reward-shop",
-  members: "/members",
-  ranking: "/contribution-ranking",
-  hoarding: "/hoarding-watch",
-  settings: "/settings",
-  tech: "/clan-tech",
-  builds: "/builds",
-  clan: "/clan",
-  me: "/me",
-  status: "/status",
+/** The menus themselves are in src/lib/navigation.ts; these are their pictures. */
+const SECTION_ICONS: Record<Section, Icon> = {
+  home: House,
+  resources: Backpack,
+  war: Swords,
+  snipes: Crosshair,
+  clan: Trophy,
+  builds: Anvil,
+  me: CircleUserRound,
+  leadership: ShieldCheck,
 };
-type Section = "home" | "resources" | "war" | "snipes" | "clan" | "builds" | "me" | "leadership";
-/**
- * The menu, the same six tabs for everyone: Home, Resources, War (what's happening now), Snipes (its
- * own tab, so the question "can you join?" is one tap away), Clan (how the clan and its members are
- * doing) and Me (your own things and settings). Each opens its first page; a section with more than
- * one page shows tabs. Leaders also get Leadership in the side menu.
- */
-/** The side menu. `bar: false` keeps a section out of the phone bar along the bottom (it stays in the phone menu). */
-const SECTIONS: { section: Section; label: string; short: string; icon: Icon; tabs: { view: View; label: string }[]; admin?: boolean; bar?: false }[] = [
-  { section: "home", label: "Home", short: "Home", icon: House, tabs: [{ view: "dashboard", label: "Home" }] },
-  { section: "resources", label: "My Resources", short: "Resources", icon: Backpack, tabs: [{ view: "resources", label: "My Resources" }] },
-  { section: "war", label: "War", short: "War", icon: Swords, tabs: [{ view: "warWeek", label: "This Week" }, { view: "spending", label: "Spending Order" }, { view: "war", label: "Points Calculator" }] },
-  { section: "snipes", label: "Snipes", short: "Snipes", icon: Crosshair, tabs: [{ view: "snipes", label: "Snipes" }] },
-  { section: "clan", label: "Clan", short: "Clan", icon: Trophy, tabs: [{ view: "clan", label: "Rankings" }, { view: "warResults", label: "War Results" }, { view: "vials", label: "Vials" }, { view: "tech", label: "Clan Tech" }, { view: "weeks", label: "Weekly History" }] },
-  { section: "builds", label: "Builds", short: "Builds", icon: Anvil, bar: false, tabs: [{ view: "builds", label: "Builds" }] },
-  { section: "me", label: "Me", short: "Me", icon: CircleUserRound, tabs: [{ view: "me", label: "Me" }, { view: "store", label: "Reward Shop" }] },
-  { section: "leadership", label: "Leadership", short: "Leadership", icon: ShieldCheck, admin: true, tabs: [{ view: "status", label: "Status board" }, { view: "members", label: "Members" }, { view: "ranking", label: "Ranking" }, { view: "hoarding", label: "Player Resource Management" }, { view: "settings", label: "Settings" }] },
-];
-const sectionOf = (view: View) => SECTIONS.find((entry) => entry.tabs.some((tab) => tab.view === view))!;
 /** Resources with war points on the dashboard (Clan Tech Vials, stored as "potions", are tracked only). */
 type GuidedResource = Exclude<ResourceKey, "potions">;
 const essentials: {
@@ -609,10 +579,11 @@ function TrackerApp({ view }: { view: View }) {
         </Link>
         <span className="sidebar-label">{t("CLAN WORKSPACE")}</span>
         <nav aria-label={t("Main navigation")}>
-          {SECTIONS
-            .filter((entry) => !entry.admin || user.role === "ADMIN")
-            .map(({ section, label, icon: NavIcon, tabs, admin }) => {
-              const active = sectionOf(view).section === section;
+          {sideMenu(user.role)
+            .map((entry) => {
+              const { section, label, tabs, admin } = entry;
+              const NavIcon = SECTION_ICONS[section];
+              const active = sideMenuActive(entry, view);
               return (
                 <Link
                   href={VIEW_HREF[tabs[0].view]}
@@ -670,7 +641,7 @@ function TrackerApp({ view }: { view: View }) {
       <div className="workspace">
         <header className="topbar">
           <div className="breadcrumb">
-            {/* Members find everything in the five tabs and on Me; leaders keep the full menu. */}
+            {/* Members find every page in the bar along the bottom and the tabs at the top (Builds is under Me); leaders keep the full menu. */}
             {user.role === "ADMIN" && <button
               className="icon-button mobile-menu"
               aria-label={t("Open navigation")}
@@ -726,9 +697,9 @@ function TrackerApp({ view }: { view: View }) {
         </header>
         <main className="main-content">
           <OfflineBanner />
-          {sectionOf(view).tabs.length > 1 && (!sectionOf(view).admin || user.role === "ADMIN") && (
+          {sectionTabs(view, user.role).length > 0 && (
             <nav className="section-tabs" aria-label={t(sectionOf(view).label)}>
-              {sectionOf(view).tabs.map((tab) => (
+              {sectionTabs(view, user.role).map((tab) => (
                 <Link key={tab.view} href={VIEW_HREF[tab.view]} className={tab.view === view ? "active" : ""} aria-current={tab.view === view ? "page" : undefined}>
                   {t(tab.label)}
                 </Link>
@@ -899,14 +870,15 @@ function TrackerApp({ view }: { view: View }) {
         </main>
       </div>
       <nav className="bottom-bar" aria-label={t("Quick navigation")}>
-        {SECTIONS.filter((entry) => !entry.admin && entry.bar !== false).map(({ section, short, icon: NavIcon, tabs }) => (
-          <Link key={section} href={VIEW_HREF[tabs[0].view]} className={[sectionOf(view).section === section ? "active" : "", section === "snipes" && snipeOpen ? "snipe-open" : ""].filter(Boolean).join(" ") || undefined} aria-current={sectionOf(view).section === section ? "page" : undefined}>
+        {phoneBar().map(({ section, short, tabs }) => {
+          const NavIcon = SECTION_ICONS[section];
+          return <Link key={section} href={VIEW_HREF[tabs[0].view]} className={[sectionOf(view).section === section ? "active" : "", section === "snipes" && snipeOpen ? "snipe-open" : ""].filter(Boolean).join(" ") || undefined} aria-current={sectionOf(view).section === section ? "page" : undefined}>
             <NavIcon size={20} />
             <span>{t(short)}</span>
             {section === "snipes" && snipesToAnswer > 0 && <SnipeBadge count={snipesToAnswer} />}
             {section === "snipes" && snipeOpen && <span className="visually-hidden">{t("A snipe is open")}</span>}
-          </Link>
-        ))}
+          </Link>;
+        })}
       </nav>
       {toast && (
         <div

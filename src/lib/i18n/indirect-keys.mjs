@@ -9,7 +9,7 @@ export const INDIRECT_KEYS = [
   "View saved resources", "Update my resources", "Add my resources", "Resources saved", "Not saved yet",
   // Guide page sections
   "Skills screen", "Mounts screen", "Pets screen", "Tech Tree", "Forge screen",
-  // Menu sections and tabs (src/components/tracker.tsx SECTIONS)
+  // Menu sections and tabs (src/lib/navigation.ts SECTIONS)
   "Home", "War", "Records", "Leadership", "Resources", "Shop", "This Week", "Snipes", "Points Calculator", "Vials", "Members", "Ranking", "War Week",
   "What scores on each war day, and how much the clan has saved for it.",
   // War days (src/lib/war-calendar.ts)
