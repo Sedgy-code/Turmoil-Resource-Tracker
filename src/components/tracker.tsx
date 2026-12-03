@@ -20,6 +20,7 @@ import { Builds } from "./builds";
 import { ClanTech } from "./clan-tech";
 import { MonthlyAwardsPanel } from "./monthly-awards";
 import { LeadershipSettings } from "./leadership-settings";
+import dynamic from "next/dynamic";
 import { downloadRows } from "@/lib/csv";
 import { HomeGreeting, HomeWeek } from "./home-week";
 import { LeaderTodoCard } from "./leader-todo";
@@ -128,6 +129,11 @@ import {
 } from "@/lib/resources";
 import type { AscensionPillar, AscensionsResponse, ClanSettings, DashboardResponse, DewResponse, EntryResponse, Member, MembersResponse, SessionResponse, WarEstimate, WarRates, WarTech } from "@/lib/types";
 
+// Rarely opened, so its code (and the posts' text) only loads when the page is opened.
+const GuidePosts = dynamic(() => import("./guide-posts").then((module) => module.GuidePosts), {
+  loading: () => <section className="panel war-empty"><LoaderCircle size={22} className="spin" /></section>,
+});
+
 type Icon = ComponentType<{
   size?: number;
   className?: string;
@@ -153,6 +159,7 @@ const viewNames = {
   clan: "Clan",
   me: "Me",
   status: "Status board",
+  discordPosts: "Discord Posts",
 };
 /** The menus themselves are in src/lib/navigation.ts; these are their pictures. */
 const SECTION_ICONS: Record<Section, Icon> = {
@@ -726,6 +733,7 @@ function TrackerApp({ view }: { view: View }) {
                       : view === "me" ? "Your numbers, your Clan Points and your settings."
                       : view === "status" ? "Every member’s week at a glance. Remind the ones who haven’t saved."
                       : view === "settings" ? "Clan Hub settings for leadership."
+                      : view === "discordPosts" ? "The #about-us and guide posts in Discord. Check each one before it goes out."
                       : view === "hoarding" ? "Who’s hoarding, who saves well, and who adds the least in wars. Only admins can see this page."
                       : view === "warResults" ? "Final clan war scores, read from the end-of-war screenshots."
                       : view === "vials" ? "Clan tech vial donations, read from the donation screenshots."
@@ -845,6 +853,8 @@ function TrackerApp({ view }: { view: View }) {
             <Builds notify={notify} />
           ) : data && view === "settings" ? (
             <LeadershipSettings />
+          ) : data && view === "discordPosts" ? (
+            <GuidePosts notify={notify} />
           ) : data && view === "hoarding" ? (
             <HoardingWatch notify={notify} />
           ) : data && view === "members" ? (

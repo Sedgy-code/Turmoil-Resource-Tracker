@@ -21,6 +21,9 @@ export const INDIRECT_KEYS = [
   "Upload deleted.", "Delete this day’s upload? This can’t be undone.", "Save daily points",
   // Leadership tabs and server messages
   "Settings", "Clan Hub settings for leadership.", "Power", "Something went wrong. Please try again.",
+  // Leadership → Discord Posts (src/lib/server/discord-guides.ts messages)
+  "Discord Posts", "Only leaders can see the Discord posts.", "Only the clan owner can post these.", "Couldn’t reach Discord. Please try again.",
+  "That channel isn’t one of the Discord posts.",
   // Builds page (src/components/builds.tsx GOALS, src/lib/server/builds.ts and validation.ts messages)
   "Builds", "Arena & PvP", "Main Quest", "Melee damage", "Ranged damage", "Healing",
   "Wins the most simulated arena fights against the other top builds.", "Gets furthest in the main quest.",
