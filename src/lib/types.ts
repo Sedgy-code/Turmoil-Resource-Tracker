@@ -25,6 +25,8 @@ export interface Member {
   strikes?: number;
   /** Allowed a Discord message when they haven't saved (a leader's nudge, once a week). */
   remindersAllowed?: boolean;
+  /** Has the Turmoil Troublemakers role on Discord (trusted, active members). */
+  troublemaker?: boolean;
 }
 
 export interface ResourceEntry {
@@ -539,4 +541,13 @@ export interface SpendingPostPreview {
   enabled: boolean;
   /** That day's post is already up in Discord. */
   posted: boolean;
+}
+
+/** The signed-in member's own standing against the Turmoil Troublemakers guide. */
+export interface MyStanding {
+  troublemaker: boolean;
+  daysInClan: number;
+  /** Contribution score (0–100); null while settling in (not scored yet). */
+  score: number | null;
+  strikes: number;
 }

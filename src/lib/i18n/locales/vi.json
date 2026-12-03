@@ -1577,5 +1577,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} tuần liên tiếp! Cảm ơn bạn đã giữ số liệu của clan luôn cập nhật.",
  "{days}d {hours}h": "{days} ngày {hours} giờ",
  "{hours}h {minutes}m": "{hours} giờ {minutes} phút",
- "{minutes}m": "{minutes} phút"
+ "{minutes}m": "{minutes} phút",
+ "Troublemakers to check on": "Troublemakers cần xem lại",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "Những Turmoil Troublemakers này có điểm dưới {count} hoặc có cảnh cáo. Thủ lĩnh sẽ quyết định họ có rời nhóm không.",
+ "Score {count}": "Điểm {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "Không tải được. Hãy kiểm tra kết nối rồi mở lại trang này.",
+ "You’re one of the Turmoil Troublemakers.": "Bạn là một trong các Turmoil Troublemakers.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Kênh riêng của bạn trên Discord là #troublemakers, nơi thủ lĩnh hỏi ý kiến của bạn.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "Thành viên tích cực, đáng tin cậy giúp thủ lĩnh lên kế hoạch, có kênh Discord riêng. Thủ lĩnh chọn ai được tham gia. Đây là điều họ xem xét:",
+ "{count}+ weeks in the clan": "{count}+ tuần trong clan",
+ "{count} days": "{count} ngày",
+ "Contribution score of {count}+": "Điểm đóng góp từ {count}",
+ "No strikes": "Không có cảnh cáo",
+ "Your score shows after your first two weeks and your first full war.": "Điểm của bạn hiện sau hai tuần đầu và trận chiến đầy đủ đầu tiên.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "Bạn đã đạt tiêu chí. Cứ tiếp tục như vậy, thủ lĩnh có thể sẽ mời bạn.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }
