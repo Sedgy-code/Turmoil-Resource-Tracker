@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
-import type { WarPlan } from "./war-days";
-import { dayStart, SPENDING_CHANNEL_ID } from "./spending-order";
+import { warWeekOf } from "../war-calendar";
+import { inPingWindow, WAR_PLAN_FROM } from "../war-plan";
+import type { ClanDaysResponse, Member } from "../types";
+import { appUrl } from "./config";
+import { database, type Database, type SqlConnection } from "./db";
+import { botEdit, botSend, warPlanChannel } from "./discord-channels";
+import { clanRoleId } from "./discord-sync";
+import { requireAdmin } from "./leadership";
+import { botToken, dayStart, SPENDING_CHANNEL_ID } from "./spending-order";
+import { complete, getClanDays, saveClanDays, warPlan, type WarPlan, type WarPlanInput } from "./war-days";
 
 /*
  * The #war-plan post: one per war, in English (the server's translation bot does the rest), edited in
@@ -121,4 +129,176 @@ export function vialsMentionText(mentions: string[], thisWeek: Pick<WarPlan, "vi
     ? `This week's plan is ${vialsName(thisWeek)}: please put Clan Tech Vials first in clan missions.`
     : "Please put Clan Tech Vials first in clan missions.";
   return ["🧪 **Clan Tech Vials**", mentions.join(" "), `Sunday's screenshot showed no vials from you in last week's race. ${ask}`].join("\n");
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Keeping the post in sync. One row per war in war_plan_posts: the message, a hash of what was last
+ * sent, and whether members are still owed a ping. A Discord failure never undoes a leader's save:
+ * the response says #war-plan wasn't updated, and the job (or the leader's Try again) catches up.
+ * ------------------------------------------------------------------------------------------- */
+
+const DAY = 86_400_000;
+/** A run that claimed the post but never finished (it crashed) lets another try after this long. */
+const CLAIM_MS = 60_000;
+
+export interface PostState { updated: boolean; pingOwed: boolean }
+interface SyncOptions { token: string; fetcher: typeof fetch; now: Date; ping?: boolean; create?: boolean }
+
+/** A change members must act on: the Fight Days (or save week) or the vials plan. A note alone isn't one. */
+export function pingWorthy(before: WarPlan, after: WarPlan): boolean {
+  return before.days.join(",") !== after.days.join(",") || before.saveWeek !== after.saveWeek
+    || before.vials !== after.vials || before.vialsAmount !== after.vialsAmount;
+}
+
+/** Whether #war-plan has anything to do with this war: from WAR_PLAN_FROM, until its Day 7 ends, with the channel set. */
+function postChannel(week: string, now: Date): string | null {
+  if (week < WAR_PLAN_FROM || now.getTime() >= dayStart(week, 8).getTime()) return null;
+  return warPlanChannel();
+}
+
+async function postRow(connection: SqlConnection, week: string) {
+  const rows = await connection.query("SELECT message_id, content_hash, ping_owed FROM war_plan_posts WHERE war_week = $1", [week]);
+  return rows[0] ? { messageId: String(rows[0].message_id ?? ""), hash: String(rows[0].content_hash ?? ""), pingOwed: rows[0].ping_owed === true } : null;
+}
+
+/** Posts the war's message, unless another run is posting it right now. Returns its id, or null. */
+async function postNew(connection: SqlConnection, week: string, channel: string, body: unknown, hash: string, options: SyncOptions): Promise<string | null> {
+  const now = options.now.toISOString();
+  const claimed = await connection.query(`INSERT INTO war_plan_posts (war_week, channel_id, claimed_at) VALUES ($1, $2, $3)
+    ON CONFLICT (war_week) DO UPDATE SET claimed_at = EXCLUDED.claimed_at, channel_id = EXCLUDED.channel_id
+    WHERE war_plan_posts.message_id = '' AND (war_plan_posts.claimed_at IS NULL OR war_plan_posts.claimed_at < $4)
+    RETURNING war_week`, [week, channel, now, new Date(options.now.getTime() - CLAIM_MS).toISOString()]);
+  if (!claimed.length) return null;
+  try {
+    const { id } = await botSend(channel, body, options.token, options.fetcher);
+    await connection.query("UPDATE war_plan_posts SET message_id = $2, content_hash = $3, posted_at = $4, updated_at = $4, claimed_at = NULL WHERE war_week = $1", [week, id, hash, now]);
+    return id;
+  } catch (error) {
+    await connection.query("UPDATE war_plan_posts SET claimed_at = NULL WHERE war_week = $1", [week]);
+    throw error;
+  }
+}
+
+/**
+ * Makes the war's #war-plan post match its plan: posts it the first time the plan is complete (or
+ * when `create`, the job on Days 1–5), edits it when it changed, and posts it again if it was
+ * deleted. With `ping`, members are owed one ping for this change, sent as a reply once the post is
+ * current, only while the war is on Days 1–5. Null when #war-plan has nothing to do with this war.
+ */
+export async function syncWarPlanPost(connection: SqlConnection, week: string, options: SyncOptions): Promise<PostState | null> {
+  const channel = postChannel(week, options.now);
+  if (!channel) return null;
+  if (options.ping && inPingWindow(week, options.now)) {
+    await connection.query(`INSERT INTO war_plan_posts (war_week, channel_id, ping_owed) VALUES ($1, $2, TRUE)
+      ON CONFLICT (war_week) DO UPDATE SET ping_owed = TRUE`, [week, channel]);
+  }
+  const plan = await warPlan(connection, week);
+  const body = warPlanPost(week, plan, appUrl());
+  const hash = planHash(body);
+  let row = await postRow(connection, week);
+  let messageId = row?.messageId ?? "";
+  let updated = false;
+  try {
+    if (messageId) {
+      if (row!.hash !== hash) {
+        if (await botEdit(channel, messageId, body, options.token, options.fetcher) === "gone") {
+          // Deleted by hand: post it again.
+          await connection.query("UPDATE war_plan_posts SET message_id = '', content_hash = '' WHERE war_week = $1 AND message_id = $2", [week, messageId]);
+          messageId = await postNew(connection, week, channel, body, hash, options) ?? "";
+        } else {
+          await connection.query("UPDATE war_plan_posts SET content_hash = $2, updated_at = $3 WHERE war_week = $1", [week, hash, options.now.toISOString()]);
+        }
+      }
+      updated = !!messageId;
+    } else if (options.create || complete(plan)) {
+      messageId = await postNew(connection, week, channel, body, hash, options) ?? "";
+      updated = !!messageId;
+    } else {
+      return row?.pingOwed ? { updated: false, pingOwed: true } : null;
+    }
+  } catch (error) {
+    console.error("#war-plan post:", error);
+  }
+  row = await postRow(connection, week);
+  if (!row?.pingOwed) return { updated, pingOwed: false };
+  if (!inPingWindow(week, options.now)) {
+    // Day 6 has started: a late ping would only confuse.
+    await connection.query("UPDATE war_plan_posts SET ping_owed = FALSE WHERE war_week = $1", [week]);
+    return { updated, pingOwed: false };
+  }
+  if (!updated) return { updated, pingOwed: true };
+  return { updated, pingOwed: !(await sendPing(connection, week, channel, messageId, plan, options)) };
+}
+
+/** The owed ping, at most once: the flag is taken first, and put back if Discord doesn't take it. */
+async function sendPing(connection: SqlConnection, week: string, channel: string, messageId: string, plan: WarPlan, options: SyncOptions): Promise<boolean> {
+  const taken = await connection.query("UPDATE war_plan_posts SET ping_owed = FALSE WHERE war_week = $1 AND ping_owed = TRUE RETURNING war_week", [week]);
+  if (!taken.length) return true;
+  try {
+    const role = await clanRoleId(options.token, options.fetcher).catch(() => null);
+    if (!role) throw new Error("The Turmoil role wasn't found: set DISCORD_ROLE_ID.");
+    await botSend(channel, {
+      content: changePingText(plan, role),
+      message_reference: { message_id: messageId, fail_if_not_exists: false },
+      // Only the Turmoil role: never @everyone, @here or anyone else.
+      allowed_mentions: { parse: [], roles: [role] },
+    }, options.token, options.fetcher);
+    return true;
+  } catch (error) {
+    console.error("#war-plan ping:", error);
+    await connection.query("UPDATE war_plan_posts SET ping_owed = TRUE WHERE war_week = $1", [week]);
+    return false;
+  }
+}
+
+/** For leaders on War → This Week: #war-plan is behind, or members are still owed a ping. Null when all is well. */
+export async function warPlanPostState(connection: SqlConnection, week: string, now: Date): Promise<PostState | null> {
+  if (!botToken() || !postChannel(week, now)) return null;
+  const row = await postRow(connection, week);
+  if (!row) return null;
+  const plan = await warPlan(connection, week);
+  const updated = !!row.messageId && row.hash === planHash(warPlanPost(week, plan, appUrl()));
+  const pingOwed = row.pingOwed && inPingWindow(week, now);
+  if (updated && !pingOwed) return null;
+  if (!row.messageId && !complete(plan) && !pingOwed) return null;
+  return { updated, pingOwed };
+}
+
+interface Dependencies { db?: Database; fetcher?: typeof fetch; now?: Date }
+
+/** Everyone: a war's plan. Leaders also see whether #war-plan needs a Try again. */
+export async function getWarPlan(actor: Member, week = warWeekOf(new Date()), dependencies: Dependencies = {}): Promise<ClanDaysResponse> {
+  const connection = dependencies.db ?? await database();
+  const plan = await getClanDays(actor, week, connection);
+  if (actor.role !== "ADMIN") return plan;
+  const post = await warPlanPostState(connection, week, dependencies.now ?? new Date());
+  return post ? { ...plan, post } : plan;
+}
+
+/**
+ * Leaders: saves a war's plan, then brings #war-plan up to date. A change members must act on,
+ * saved during Days 1–5 of the war, pings them once. Discord trouble never undoes the save.
+ */
+export async function saveWarPlan(actor: Member, input: WarPlanInput, dependencies: Dependencies = {}): Promise<ClanDaysResponse> {
+  const connection = dependencies.db ?? await database();
+  const now = dependencies.now ?? new Date();
+  const { before, after } = await saveClanDays(actor, input, connection);
+  const token = botToken();
+  if (!token) return { ...after, post: null };
+  const ping = inPingWindow(input.week, now) && pingWorthy(before, after);
+  const post = await syncWarPlanPost(connection, input.week, { token, fetcher: dependencies.fetcher ?? fetch, now, ping })
+    .catch((error) => { console.error("#war-plan after a save:", error); return { updated: false, pingOwed: ping }; });
+  return { ...after, post };
+}
+
+/** Leaders: Try again, after #war-plan wasn't updated or members weren't pinged. */
+export async function retryWarPlanPost(actor: Member, week: string, dependencies: Dependencies = {}): Promise<ClanDaysResponse> {
+  const connection = dependencies.db ?? await database();
+  const now = dependencies.now ?? new Date();
+  const leader = await requireAdmin(connection, actor.id);
+  const plan = await getClanDays(leader, week, connection);
+  const token = botToken();
+  if (!token) return { ...plan, post: null };
+  const post = await syncWarPlanPost(connection, week, { token, fetcher: dependencies.fetcher ?? fetch, now });
+  return { ...plan, post };
 }

@@ -185,7 +185,6 @@ export const updateWarSchema = z.object({
 export const addScreenshotsSchema = z.object({ images: z.array(screenshotSchema).min(1).max(3) }).strict();
 export const ascensionSchema = z.object({ pillars: z.array(z.enum(["forge", "skills", "mounts", "pets"])).max(4) }).strict();
 export const clanDayVoteSchema = z.object({ days: z.array(z.number().int().min(1).max(5)).max(2) }).strict();
-export const clanDaysSchema = z.object({ week: weekSchema, days: z.array(z.number().int().min(1).max(5)).max(5), saveWeek: z.boolean().optional() }).strict();
 /**
  * A leader saves a war's whole plan (War → This Week): the Fight Days (or save week) and the vials
  * plan, which is required. Donate X needs a whole number of vials each (1–100,000); the note is one line.
