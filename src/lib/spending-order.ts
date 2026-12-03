@@ -1,5 +1,5 @@
 import { DAY_ACTIVITIES, SPENDING_DAYS } from "./clan-day-planner";
-import type { PlanningDetails, ResourceKey } from "./resources";
+import { effectiveSummoningCosts, USUAL_FIVE_SKILLS_COST, USUAL_MOUNT_COST, type PlanningDetails, type ResourceKey } from "./resources";
 import type { AscendCheck, AscensionPillar, GuideRarity, Member, ResetZone, ResourceEntry, SpendOrder, SpendResource, SpendRow, WarActivity, WarRates } from "./types";
 import { estimateWar } from "./war";
 import { nextWarWeek, warDay, warWeekOf } from "./war-calendar";
@@ -76,27 +76,21 @@ export const ASCENSION_GUIDE: Record<SpendResource, { recommended: GuideRarity; 
 };
 /** A pillar can be ascended at summon level 100. */
 export const ASCEND_LEVEL = 100;
-/** Base costs the guide's numbers assume: 5 skills for 200 tickets, 50 clock winders (mount keys) a mount. */
-const BASE_FIVE_SKILLS = 200;
-const BASE_MOUNT = 50;
+/**
+ * How much of the base amount this member needs: their own skill or mount cost against the usual
+ * cost, divided by their extra chance (the guide: 25% discount and 50% extra drop = half).
+ * An empty cost box counts as the usual cost.
+ */
+export function guideFactor(resource: SpendResource, entry: ResourceEntry): number {
+  const costs = effectiveSummoningCosts(entry.summoningCosts);
+  if (resource === "skills") return Math.min(costs.fiveSkills, USUAL_FIVE_SKILLS_COST) / USUAL_FIVE_SKILLS_COST;
+  const extra = positive(resource === "pets" ? entry.planningDetails?.extraPetSummonPercent : entry.planningDetails?.extraMountChancePercent);
+  const discount = resource === "mounts" ? Math.min(costs.mount, USUAL_MOUNT_COST) / USUAL_MOUNT_COST : 1;
+  return discount / (1 + extra / 100);
+}
 
 function positive(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
-}
-
-/**
- * How much of the base amount this member needs: their own skill or mount cost against the base
- * cost, divided by their extra chance (the guide: 25% discount and 50% extra drop = half).
- */
-export function guideFactor(resource: SpendResource, entry: ResourceEntry): number {
-  if (resource === "skills") {
-    const cost = positive(entry.summoningCosts?.fiveSkills);
-    return cost ? Math.min(cost, BASE_FIVE_SKILLS) / BASE_FIVE_SKILLS : 1;
-  }
-  const extra = positive(resource === "pets" ? entry.planningDetails?.extraPetSummonPercent : entry.planningDetails?.extraMountChancePercent);
-  const cost = resource === "mounts" ? positive(entry.summoningCosts?.mount) : 0;
-  const discount = cost ? Math.min(cost, BASE_MOUNT) / BASE_MOUNT : 1;
-  return discount / (1 + extra / 100);
 }
 
 /** The guide's amounts for this member, rarest last. */

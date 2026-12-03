@@ -61,8 +61,6 @@ export interface DashboardResponse {
   summons: {
     skills: number;
     mounts: number;
-    missingSkillCosts: number;
-    missingMountCosts: number;
   };
   stats: {
     totalMembers: number;
@@ -106,7 +104,6 @@ export interface WarEstimate {
   minimum: number;
   maximum: number;
   rows: { activity: WarActivity; label: string; quantity: number; minimum: number; maximum: number }[];
-  missingCosts: number;
 }
 /** Maybe: might join. Not counted as coming, and missing the snipe isn't held against them. */
 export type SnipeAnswer = "yes" | "maybe" | "no";
