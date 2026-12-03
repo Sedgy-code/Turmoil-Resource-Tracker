@@ -59,6 +59,9 @@ Also:
 - All clan times are in UTC. Never use Brisbane or any local time.
 - Discord posts are written in English (the server's translation bot handles
   the rest), and the owner sees every Discord post before it goes out.
-- Graphics and colours follow the Turmoil crest: charcoal, gold, emerald.
+- Graphics, colours, type and wording follow the brand guide in
+  `docs/brand/README.md` (colours from the Turmoil crest: charcoal, gold,
+  emerald; tokens in `docs/brand/tokens.json`). Read it before changing
+  colours, pictures or Discord posts, and update it when the look changes.
 - Don't ask members for extra inputs they'd have to keep updated; prefer
   sensible general figures.
