@@ -584,6 +584,7 @@ function TrackerApp({ view }: { view: View }) {
                       : view === "spending" ? "Who spends first on each clan day, and whether you’re ready to ascend."
                         : view === "snipes" ? "Plan events and say when you can join."
                           : view === "store" ? "Earn Clan Points by saving your resources each week, voting for clan days and joining snipes."
+                          : view === "weeks" ? "Saved every Monday at 00:00 UTC, with who was in the clan then. Saved weeks can’t be changed."
                             : "Saved weekly totals for the clan.")}
               </p>}
             </div>
@@ -692,7 +693,7 @@ function TrackerApp({ view }: { view: View }) {
           ) : data && view === "members" ? (
             <MembersManager currentUser={user} notify={notify} refresh={refresh} />
           ) : data && dataMatches && view === "weeks" ? (
-            <WeeklyHistory data={data} week={week} selectWeek={selectWeek} notify={notify} refresh={refresh} />
+            <WeeklyHistory data={data} notify={notify} refresh={refresh} />
           ) : data && view === "warWeek" ? (
             <WarWeek data={data} rates={warRates} tech={warTech} admin={user.role === "ADMIN"} notify={notify} />
           ) : data && view === "spending" ? (

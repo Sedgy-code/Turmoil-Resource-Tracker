@@ -29,7 +29,7 @@ import { filterPlanningIssues, memberPlanningIssues, type PlanningIssueKey } fro
 import { EMPTY_RESOURCES, RESOURCE_FIELDS, numberFormat, type ResourceKey } from "@/lib/resources";
 import type { AscensionPillar, AscensionsResponse, DashboardResponse, Member, WarEstimate, WarRates, WarTech } from "@/lib/types";
 import { WAR_ACTIVITIES, boostedRates, estimateWar, warBoost } from "@/lib/war";
-import { ContributionCards } from "./contribution-cards";
+import { ContributionCards, type BoardChoice } from "./contribution-cards";
 import { TermHelp } from "./first-visit";
 import { Freshness } from "./freshness";
 import { MemberAvatar as Avatar, MemberName, MemberTitle } from "./member-identity";
@@ -268,6 +268,8 @@ function MemberResources({
     try { return window.localStorage.getItem(CONTRIBUTION_VIEW_KEY) === "table" ? "table" : "cards"; } catch { return "cards"; }
   });
   const [options, setOptions] = useState(false);
+  // The table shown in the cards view; kept while the member stays on the page.
+  const [board, setBoard] = useState<BoardChoice>("skillTickets");
   const chooseView = (next: "cards" | "table") => {
     setView(next);
     try { window.localStorage.setItem(CONTRIBUTION_VIEW_KEY, next); } catch { /* private mode: this visit only */ }
@@ -355,6 +357,8 @@ function MemberResources({
       </div>
       {incompleteMembers.length > 0 && <p className={missingDataStyles.legend}><CircleAlert size={13} aria-hidden="true" />{view === "cards" ? t("Dashed boxes show what a member still needs to add.") : t("Dashed boxes show numbers a member still needs to add.")}</p>}
       {view === "cards" ? (members.length ? <ContributionCards
+        board={board}
+        onBoard={setBoard}
         members={members}
         everyone={data.members}
         meId={data.currentUser.id}

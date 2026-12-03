@@ -8,6 +8,16 @@ export const COSMETIC_CATEGORY_LABELS: Record<CosmeticCategory, string> = {
   frame: "Avatar frame",
 };
 export const REWARD_TIERS = [10, 25, 50, 75, 100] as const;
+export type RewardTier = (typeof REWARD_TIERS)[number];
+
+/**
+ * The tier the Reward Shop opens on: the dearest one the member can afford that still has a reward
+ * they don't own. When none fits, the cheapest tier.
+ */
+export function openingTier(items: DewItem[], owned: string[], balance: number): RewardTier {
+  const hasNew = (tier: RewardTier) => items.some((item) => !item.legacy && item.cost === tier && !owned.includes(item.id));
+  return [...REWARD_TIERS].reverse().find((tier) => tier <= balance && hasNew(tier)) ?? REWARD_TIERS[0];
+}
 export const EMPTY_EQUIPPED_COSMETICS: EquippedCosmetics = {
   badge: null,
   title: null,
