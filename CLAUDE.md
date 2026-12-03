@@ -4,7 +4,7 @@
 
 The owner is not a developer. Explain everything in plain words, keep updates
 short, and never ask him to run commands. Give direct links when he needs to
-click something (for example the pull request to merge).
+click something.
 
 ## How to work (Superpowers skills)
 
@@ -33,8 +33,10 @@ change:
    When feedback comes back (from a reviewer, GitHub or the owner),
    `receiving-code-review`: check each point is right before acting on it.
 9. **Finish** — `finishing-a-development-branch`, always choosing: push the
-   branch and open a pull request for him to approve. Never merge it yourself
-   or push to `main` (it deploys to Vercel).
+   branch and open a pull request. If it's a change he approved, merge it
+   yourself once GitHub's checks pass and your own checks are done, then tell
+   him it's live. Merging deploys the Clan Hub on Vercel, so roll back there if
+   it breaks the site. Never push straight to `main`.
 
 Also:
 - `writing-skills` — when he asks for a new skill for this project, or to
