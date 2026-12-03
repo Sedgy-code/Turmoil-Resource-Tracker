@@ -84,6 +84,47 @@
 
 /* The cards */
 .contrib-boards { display: grid; gap: 14px; padding: 2px 21px 16px; }
+
+/* One table at a time: a row of resource buttons, scrolling sideways inside itself on a phone. */
+.contrib-picker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  min-width: 0;
+}
+.contrib-picker::-webkit-scrollbar { display: none; }
+.contrib-picker button {
+  --tone: #3ee67a;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  padding: 6px 13px 6px 9px;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: 14px;
+  background: #0f1715;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+.contrib-picker button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, #0f1715);
+  box-shadow: 0 0 14px -5px var(--tone);
+}
+.contrib-picker button > svg { flex-shrink: 0; }
+.contrib-picker button.tone-gold > svg { color: #ffd56b; }
+.contrib-picker button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .contrib-board {
   --tone: #3ee67a;
   min-width: 0;
@@ -93,13 +134,20 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 9%, #0f1715), #0c1412 72%);
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--tone) 60%, transparent), inset 0 0 22px -12px color-mix(in srgb, var(--tone) 45%, transparent);
 }
-.contrib-board.tone-green { --tone: #3ee67a; }
-.contrib-board.tone-gold { --tone: #f2b33c; }
-.contrib-board.tone-violet { --tone: #a070ff; }
-.contrib-board.tone-ice { --tone: #3fbfff; }
-.contrib-board.tone-teal { --tone: #2fe4a8; }
-.contrib-board.tone-pink { --tone: #e84fd0; }
-.contrib-board.tone-peach { --tone: #f0a878; }
+.contrib-board.tone-green,
+.contrib-picker .tone-green { --tone: #3ee67a; }
+.contrib-board.tone-gold,
+.contrib-picker .tone-gold { --tone: #f2b33c; }
+.contrib-board.tone-violet,
+.contrib-picker .tone-violet { --tone: #a070ff; }
+.contrib-board.tone-ice,
+.contrib-picker .tone-ice { --tone: #3fbfff; }
+.contrib-board.tone-teal,
+.contrib-picker .tone-teal { --tone: #2fe4a8; }
+.contrib-board.tone-pink,
+.contrib-picker .tone-pink { --tone: #e84fd0; }
+.contrib-board.tone-peach,
+.contrib-picker .tone-peach { --tone: #f0a878; }
 
 .contrib-head,
 .contrib-row {
@@ -228,7 +276,7 @@ a.contrib-name:focus-visible .member-name-text { text-decoration: underline; tex
 .contrib-updated { display: flex; justify-content: flex-end; font-size: 12.5px; white-space: nowrap; }
 
 @media (min-width: 900px) {
-  .contrib-boards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+  .contrib-boards > .contrib-board { width: min(100%, 720px); }
 }
 @media (max-width: 650px) {
   .contrib-tools { flex-basis: 100%; max-width: none; }

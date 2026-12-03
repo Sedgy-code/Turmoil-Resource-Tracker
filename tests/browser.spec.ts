@@ -797,11 +797,11 @@ test("mobile dashboard, menu, complete resource form, and week navigation fit th
   }
   const eggsCard = page.locator(".arsenal-eggsPetsTotal");
   await expect(eggsCard).toBeHidden();
-  await page.getByRole("button", { name: "Total eggs/pets", exact: true }).click();
+  await page.getByRole("button", { name: "Total eggs/pets", exact: true }).and(tiles).click();
   await expect(eggsCard).toBeVisible();
   await expect(eggsCard).toContainText("Total eggs/pets");
   await expect(page.locator(".arsenal-card:visible")).toHaveCount(1);
-  await page.getByRole("button", { name: "Hammers", exact: true }).click();
+  await page.getByRole("button", { name: "Hammers", exact: true }).and(tiles).click();
   await expect(page.locator(".arsenal-hammers")).toBeVisible();
   await expect(eggsCard).toBeHidden();
   // The full member table scrolls sideways inside its own box, not the page.

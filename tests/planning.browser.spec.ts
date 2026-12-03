@@ -511,10 +511,16 @@ test("weekly resource rewards are capped and four cosmetic categories equip inde
     const weekly = page.locator('[aria-label="This week’s Clan Point rewards"]');
     await expect(weekly).toContainText("+20 points");
     await expect(weekly).toContainText("+10 points");
+    // One tier at a time, picked with the tier buttons.
+    const tierButtons = page.getByRole("group", { name: "Reward tiers", exact: true });
+    const showTier = (index: number, cost: number) =>
+      tierButtons.getByRole("button", { name: `Tier ${index + 1}: ${cost} Clan Points each`, exact: true }).click();
     for (const [index, cost] of [10, 25, 50, 75, 100].entries()) {
+      await showTier(index, cost);
       const tier = page.getByRole("region", { name: `Tier ${index + 1}: ${cost} Clan Points each`, exact: true });
       await expect(tier.locator("article.dew-item")).toHaveCount(4);
     }
+    await showTier(0, 10);
     const selected = [
       afterTwo.items.find((item) => item.id === "forge-scout")!,
       ...["title", "accent", "frame"].map((category) => tiered.find((item) => item.category === category && item.cost === 10)!),
@@ -547,6 +553,7 @@ test("weekly resource rewards are capped and four cosmetic categories equip inde
     }
     await page.reload();
     await expectHeaderBalance(page, balance);
+    await showTier(0, 10);
     await expect(classic).toHaveJSProperty("open", false);
     await classic.locator("summary").click();
     const profile = page.getByRole("region", { name: "Your equipped rewards", exact: true });

@@ -34,7 +34,7 @@ import { useSortable } from "./sortable";
 import { useStackFold } from "./stack-fold";
 import { ClanPointsBalance } from "./clan-points-balance";
 import { PullToRefresh } from "./pull-to-refresh";
-import { ContributionCards } from "./contribution-cards";
+import { ContributionCards, type BoardChoice } from "./contribution-cards";
 import { EggIcon, EggshellIcon, HammerIcon, HorseshoeIcon, KeyIcon, RESOURCE_ICONS, TicketIcon, VialIcon } from "./resource-icons";
 import { announceClanPointsUpdate } from "@/lib/clan-points";
 import { SNIPE_ANSWERED } from "@/lib/snipe-day";
@@ -740,6 +740,7 @@ function TrackerApp({ view }: { view: View }) {
                       : view === "spending" ? "Who spends first on each clan day, and whether you’re ready to ascend."
                         : view === "snipes" ? "Plan events and say when you can join."
                           : view === "store" ? "Earn Clan Points by saving your resources each week, voting for clan days and joining snipes."
+                          : view === "weeks" ? "Saved every Monday at 00:00 UTC, with who was in the clan then. Saved weeks can’t be changed."
                             : "Saved weekly totals for the clan.")}
               </p>}
             </div>
@@ -855,7 +856,7 @@ function TrackerApp({ view }: { view: View }) {
           ) : data && view === "members" ? (
             <MembersManager currentUser={user} notify={notify} refresh={refresh} />
           ) : data && dataMatches && view === "weeks" ? (
-            <Weeks data={data} week={week} selectWeek={selectWeek} notify={notify} refresh={refresh} />
+            <Weeks data={data} notify={notify} refresh={refresh} />
           ) : data && view === "warWeek" ? (
             <WarWeek data={data} rates={warRates} tech={warTech} admin={user.role === "ADMIN"} notify={notify} />
           ) : data && view === "spending" ? (
@@ -1189,6 +1190,8 @@ function MemberResources({
     try { return window.localStorage.getItem(CONTRIBUTION_VIEW_KEY) === "table" ? "table" : "cards"; } catch { return "cards"; }
   });
   const [options, setOptions] = useState(false);
+  // The table shown in the cards view; kept while the member stays on the page.
+  const [board, setBoard] = useState<BoardChoice>("skillTickets");
   const chooseView = (next: "cards" | "table") => {
     setView(next);
     try { window.localStorage.setItem(CONTRIBUTION_VIEW_KEY, next); } catch { /* private mode: this visit only */ }
@@ -1276,6 +1279,8 @@ function MemberResources({
       </div>
       {incompleteMembers.length > 0 && <p className={missingDataStyles.legend}><CircleAlert size={13} aria-hidden="true" />{view === "cards" ? t("Dashed boxes show what a member still needs to add.") : t("Dashed boxes show numbers a member still needs to add.")}</p>}
       {view === "cards" ? (members.length ? <ContributionCards
+        board={board}
+        onBoard={setBoard}
         members={members}
         everyone={data.members}
         meId={data.currentUser.id}
@@ -2326,103 +2331,23 @@ function MembersManager({
   );
 }
 
+/** Weekly History: the week picker at the top, the war and vial totals, then every saved week. */
 function Weeks({
   data,
-  week,
-  selectWeek,
   notify,
   refresh,
 }: {
   data: DashboardResponse;
-  week: string;
-  selectWeek: (value: string) => void;
   notify: (message: string, error?: boolean) => void;
   refresh: () => Promise<void>;
 }) {
-  const t = useT();
-  const weeks = [...new Set([currentWeek(), week, ...data.weeks])]
-    .sort()
-    .reverse();
   return (
     <>
-      <section className="archive-intro panel">
-        <CalendarDays size={28} />
-        <div>
-          <h2>{t("Weekly history")}</h2>
-          <p>{t("Every Monday at 00:00 UTC the clan’s totals are saved, with who was in the clan then. Look back at any week here; saved weeks can’t be changed.")}</p>
-        </div>
-        <span className="count-badge">{t("{count} saved weeks", { count: data.weeks.length })}</span>
-      </section>
       <WarTotalsHistory />
       <WarTotalsHistory kind="vials" />
       <BankHistory admin={data.currentUser.role === "ADMIN"} notify={notify} refresh={refresh} />
-      <div className="weeks-grid">
-        {weeks.map((item) => (
-          <article
-            className={`week-card panel ${item === week ? "selected-week" : ""}`}
-            key={item}
-          >
-            <div>
-              <span className="week-card-icon">
-                <CalendarDays size={23} />
-              </span>
-              {item === currentWeek() && (
-                <span className="status-badge active-status">
-                  <i />
-                  {t("Current week")}
-                </span>
-              )}
-            </div>
-            <h2>{t("Week of {date}", { date: formatWeek(item) })}</h2>
-            <p>
-              {formatWeek(item)} – {formatWeek(shiftDate(item, 6))}
-            </p>
-            {item === week && (
-              <div className="week-card-stats">
-                <span>
-                  <Users size={15} />
-                  {t("{count} members saved", { count: data.stats.submittedMembers })}
-                </span>
-                <span>
-                  {t("{count} skill tickets", { count: numberFormat(data.totals.skillTickets) })}
-                </span>
-              </div>
-            )}
-            <div className="week-card-actions">
-              <Link className="button secondary" href={`/?week=${item}`}>
-                {t("View that week")}
-                <ArrowUpRight size={15} />
-              </Link>
-              {item !== week && (
-                <button
-                  className="icon-button"
-                  aria-label={t("Select week of {date}", { date: formatWeek(item) })}
-                  onClick={() => selectWeek(item)}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              )}
-              {item === week && (
-                <span className="selected-label">
-                  <Check size={14} />
-                  {t("Selected")}
-                </span>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="archive-note">
-        <CircleHelp size={16} />
-        <span>{t("Weeks begin Monday 00:00 UTC. Saved weeks are read-only; everyone’s current numbers carry forward.")}</span>
-      </div>
     </>
   );
-}
-function shiftDate(week: string, days: number) {
-  const date = new Date(`${week}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 function DashboardSkeleton() {
   const t = useT();
