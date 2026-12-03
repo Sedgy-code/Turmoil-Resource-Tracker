@@ -238,3 +238,17 @@ test("when Discord says to slow down, the post waits and tries once more, then s
   assert.equal(discord.messageCalls().filter((call) => call.method === "POST").length, 2);
   assert.equal(await status(owner, "aboutUs"), "new");
 });
+
+test("a failed post is written to the server log with its reason, so it never fails silently", async () => {
+  discord = new FakeDiscord();
+  const logged: string[] = [];
+  const original = console.warn;
+  console.warn = (...parts: unknown[]) => { logged.push(parts.join(" ")); };
+  try {
+    await assert.rejects(postGuideChannel(leader, "aboutUs", deps()), code("OWNER_REQUIRED"));
+  } finally { console.warn = original; }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /aboutUs/);
+  assert.match(logged[0], /OWNER_REQUIRED/);
+  assert.match(logged[0], /Only the clan owner can post these/);
+});
