@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { Pool, types as pgTypes, type CustomTypesConfig, type PoolClient } from "pg";
+import { Pool, types as pgTypes, type CustomTypesConfig } from "pg";
 import { PGlite } from "@electric-sql/pglite";
 import { ApiError } from "./errors";
+import { describeFailure, retryingPostgres } from "./db-retry";
 import { isDemo } from "./config";
 import { SCHEMA_SQL } from "./schema";
 
@@ -30,17 +31,6 @@ export const postgresTypes: CustomTypesConfig = {
   },
 };
 
-function pgConnection(client: Pool | PoolClient): SqlConnection {
-  return {
-    async query<T extends Record<string, unknown>>(
-      sql: string,
-      params: unknown[] = [],
-    ) {
-      return (await client.query<T>(sql, params)).rows;
-    },
-  };
-}
-
 /**
  * pg treats sslmode=require (Neon's default), prefer and verify-ca as verify-full, and logs a
  * security warning every time the server starts until the URL says so. Writing verify-full out
@@ -51,34 +41,37 @@ export function explicitSslMode(url: string): string {
   return url.replace(/([?&]sslmode=)(?:require|prefer|verify-ca)(?=&|$)/i, "$1verify-full");
 }
 
+/**
+ * Up to 5 connections. One left unused for 10 seconds is closed (pg's default, written out here),
+ * and every connection is renewed after 5 minutes, so none lives on to be cut off by the database
+ * or the network. Opening one gives up after 10 seconds.
+ */
+const MAX_CONNECTIONS = 5;
+const IDLE_TIMEOUT_MS = 10_000;
+const MAX_LIFETIME_SECONDS = 5 * 60;
+
 export async function openDatabase(
   options: { url?: string; localPath?: string } = {},
 ): Promise<Database> {
   if (options.url) {
     const pool = new Pool({
       connectionString: explicitSslMode(options.url),
-      max: 5,
+      max: MAX_CONNECTIONS,
       connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: IDLE_TIMEOUT_MS,
+      maxLifetimeSeconds: MAX_LIFETIME_SECONDS,
       types: postgresTypes,
     });
-    const connection = pgConnection(pool);
+    // A connection waiting in the pool can drop at any time (the database restarting, the network).
+    // pg then reports an "error" on the pool, and with nobody listening Node stops the whole server.
+    // The pool has already thrown that connection away; the next request opens a new one.
+    pool.on("error", (error) => console.warn(`Idle connection closed: ${describeFailure(error)}`));
+    // Tries once more on a new connection when that can't run a change twice (see db-retry.ts).
+    const { query, transaction } = retryingPostgres(pool, { idleTimeoutMs: IDLE_TIMEOUT_MS, maxConnections: MAX_CONNECTIONS });
     return {
-      ...connection,
       dialect: "postgres",
-      async transaction<T>(work: (connection: SqlConnection) => Promise<T>) {
-        const client = await pool.connect();
-        try {
-          await client.query("BEGIN");
-          const result = await work(pgConnection(client));
-          await client.query("COMMIT");
-          return result;
-        } catch (error) {
-          await client.query("ROLLBACK");
-          throw error;
-        } finally {
-          client.release();
-        }
-      },
+      query,
+      transaction,
       async close() {
         await pool.end();
       },

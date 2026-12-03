@@ -49,6 +49,7 @@ import { FieldGuide, type GuidedField } from "./field-guide";
 import { LanguageProvider, useLanguage, useT, type Translate } from "@/lib/i18n";
 import missingDataStyles from "./missing-data-indicator.module.css";
 import { loginHref } from "@/lib/return-path";
+import { tryTwice } from "@/lib/try-twice";
 import { ADMIN_VIEWS, VIEW_HREF, phoneBar, sectionOf, sectionTabs, sideMenu, sideMenuActive, type Section, type View } from "@/lib/navigation";
 import { useLeaveGuard } from "./leave-guard";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -337,7 +338,8 @@ function TrackerApp({ view }: { view: View }) {
   }, [params]);
   const checkSession = useCallback(async () => {
     try {
-      const result = await api<SessionResponse>("/api/session");
+      // A dropped connection or a server hiccup gets one more try before the error screen.
+      const result = await tryTwice(() => api<SessionResponse>("/api/session"));
       if (result.canonicalOrigin && window.location.origin !== result.canonicalOrigin) {
         // Opened from an old link: move to the public address so sign-in sticks.
         window.location.replace(`${result.canonicalOrigin}${window.location.pathname}${window.location.search}`);
