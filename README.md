@@ -109,6 +109,8 @@ Use a persistent secret across deployments. Rotating it invalidates encrypted Di
 
 Production uses a standard PostgreSQL connection and works with providers such as Neon, Supabase Postgres, or another managed PostgreSQL service. Provide the provider-supported connection URL and TLS settings; keep certificate verification enabled. Supabase's PostgreSQL connection URL is used directly—the app does not require a Supabase browser key or Supabase Auth.
 
+Connections left unused for 10 seconds are closed, and every connection is renewed after 5 minutes. If a connection drops (the database restarting, the network, or the server waking from a pause), the app tries once more on a new connection, but only when that can't save a change twice: when the connection failed before the query was sent, or when the query only reads. Opening the Hub in the browser also tries once more, a second later, before it shows the "Couldn't connect" screen.
+
 For manual database initialization, run the idempotent migration:
 
 ```bash
@@ -213,7 +215,7 @@ These workflows run only against demo mode, ensure the required sample entries h
 - **Membership or role denied:** confirm the copied server ID, confirm the account belongs to that server, and check the required role ID if configured.
 - **Missing configuration:** use demo mode only for local previews, or supply the OAuth variables and `AUTH_SECRET` for real sign-in. Production needs a hosted `DATABASE_URL`.
 - **No admin access:** sign in as the configured `INITIAL_ADMIN_DISCORD_ID`, or ask an existing active admin to promote your account. Changing the configured ID does not demote existing admins.
-- **Database connection fails:** confirm the connection URL, provider allowlist, TLS configuration, and database permissions. Use the hosting provider's supported connection format.
+- **Database connection fails:** confirm the connection URL, provider allowlist, TLS configuration, and database permissions. Use the hosting provider's supported connection format. The server log names what failed without the database's own words, for example `Tracker request failed: database connection lost (57P01)`.
 - **A member cannot regain access:** an admin must reactivate deactivated members; Discord sign-in does not override deactivation.
 
 Keep database backups and protect the Discord application secret, authentication secret, and database credentials. Restore local development data from `.data` when moving a development workspace; managed production databases should use their provider's backup facilities.

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { WarEstimateError } from "../war";
+import { describeFailure } from "./db-retry";
 
 export class ApiError extends Error {
   constructor(
@@ -45,11 +46,9 @@ export function errorResponse(error: unknown): NextResponse {
       { status: 400, headers: { "Cache-Control": "private, no-store" } },
     );
   }
-  // Never include database errors or OAuth response payloads in responses or logs.
-  console.error(
-    "Tracker request failed",
-    error instanceof Error ? error.name : "UnknownError",
-  );
+  // Never include database errors or OAuth response payloads in responses or logs: the log says
+  // what failed in a few words of its own (e.g. "database connection lost").
+  console.error(`Tracker request failed: ${describeFailure(error)}`);
   return NextResponse.json(
     {
       error: "Something went wrong. Please try again.",
