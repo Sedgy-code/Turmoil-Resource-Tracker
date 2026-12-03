@@ -40,7 +40,7 @@ export function TroublemakersCard({ memberId }: { memberId: string }) {
           {item(checks!.score, t("Contribution score of {count}+", { count: TROUBLEMAKER_GUIDE.score }), standing.score === null ? "—" : String(standing.score))}
           {item(checks!.strikes, t("No strikes"), String(standing.strikes))}
         </ul>
-        {standing.score === null && <p className="me-hint">{t("Your score shows after your first full war.")}</p>}
+        {standing.score === null && <p className="me-hint">{t("Your score shows after your first two weeks and your first full war.")}</p>}
         {checks!.all && <p className="me-hint">{t("You meet the guide. Keep it up, and a leader may invite you.")}</p>}
       </>}
   </section>;
