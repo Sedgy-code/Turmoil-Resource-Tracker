@@ -17,6 +17,7 @@ import { LanguagePicker } from "./language-picker";
 import { MemberAvatar, MemberName, MemberTitle } from "./member-identity";
 import { MyPlaces } from "./my-places";
 import { NextWarVote } from "./next-war-vote";
+import { TroublemakersCard } from "./troublemakers-card";
 import { useClanDayVotes, useNow } from "./war-week";
 import "./me-page.css";
 
@@ -139,6 +140,8 @@ export function MePage({ data, notify, refresh, onSignOut, onOpenGuide }: {
       </> : <p className="me-empty">{t("Couldn’t load your Clan Points. Check your connection, then open this page again.")}</p>}
       <Link className="button primary me-wide" href="/reward-shop"><Sparkles size={17} />{t("Open the Reward Shop")}</Link>
     </section>
+
+    <TroublemakersCard memberId={me.id} />
 
     {votes?.open && <NextWarVote votes={votes} vote={vote} weekEnd={war.weekEnd} now={now} notify={notify} memberId={me.id} />}
 

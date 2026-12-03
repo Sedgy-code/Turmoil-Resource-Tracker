@@ -1,0 +1,78 @@
+import { existsSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+import type { ContributionRankingResponse, MyStanding, SessionResponse } from "../src/lib/types";
+
+// Turmoil Troublemakers on a phone: the guide on Me, and the leaders' "check on" box on the Ranking page.
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+test.use({
+  baseURL,
+  browserName: "chromium",
+  launchOptions: {
+    executablePath: process.env.CHROMIUM_PATH ||
+      (!process.env.CI && existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
+  },
+  viewport: { width: 390, height: 844 },
+  actionTimeout: 15_000,
+});
+test.describe.configure({ mode: "serial" });
+test.setTimeout(90_000);
+
+async function demo(page: Page) {
+  const response = await page.request.get("/api/session");
+  expect(response.ok()).toBeTruthy();
+  const session = (await response.json()) as SessionResponse;
+  test.skip(!session.demo || !session.user, "Run browser workflows with DEMO_MODE=true on a development server.");
+}
+
+const noSidewaysScroll = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+const standing = (value: MyStanding) => async (page: Page) =>
+  page.route("**/api/me/standing", (route) => route.fulfill({ json: value }));
+
+test("Me shows the Troublemakers guide and where the member stands", async ({ page }) => {
+  await demo(page);
+  await standing({ troublemaker: false, daysInClan: 42, score: 64, strikes: 0 })(page);
+  await page.goto("/me");
+  const card = page.getByRole("region", { name: "Turmoil Troublemakers" });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Leaders choose who joins");
+  await expect(card.locator("li")).toHaveCount(3);
+  await expect(card.locator("li.done")).toHaveCount(2);
+  await expect(card).toContainText("64");
+  await noSidewaysScroll(page);
+  await card.screenshot({ path: "test-results/troublemakers-me-guide.png" });
+});
+
+test("Me tells a Troublemaker where their channel is", async ({ page }) => {
+  await demo(page);
+  await standing({ troublemaker: true, daysInClan: 90, score: 88, strikes: 0 })(page);
+  await page.goto("/me");
+  const card = page.getByRole("region", { name: "Turmoil Troublemakers" });
+  await expect(card).toContainText("You’re one of the Turmoil Troublemakers.");
+  await expect(card).toContainText("#troublemakers");
+  await expect(card.locator("li")).toHaveCount(0);
+  await card.screenshot({ path: "test-results/troublemakers-me-member.png" });
+});
+
+test("the Ranking page lists Troublemakers who are slipping", async ({ page }) => {
+  await demo(page);
+  await page.route("**/api/ranking", async (route) => {
+    const ranking = await (await route.fetch()).json() as ContributionRankingResponse;
+    const ranked = ranking.rows.filter((row) => !row.settling);
+    // The lowest scorer is a Troublemaker (slipping); the highest is one too (doing fine).
+    ranked[0].member.troublemaker = true;
+    ranked[0].score = 30;
+    ranked.at(-1)!.member.troublemaker = true;
+    ranked.at(-1)!.score = 95;
+    await route.fulfill({ json: ranking });
+  });
+  await page.goto("/contribution-ranking");
+  const box = page.getByRole("region", { name: /Troublemakers to check on/ });
+  await expect(box).toBeVisible();
+  await expect(box.locator("li")).toHaveCount(1);
+  await expect(box).toContainText("Score 30");
+  await expect(page.locator(".rank-tm")).toHaveCount(2);
+  await noSidewaysScroll(page);
+  await box.screenshot({ path: "test-results/troublemakers-ranking.png" });
+});

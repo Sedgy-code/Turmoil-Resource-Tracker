@@ -1,5 +1,5 @@
 import { currentWeek, shiftWeek } from "../resources";
-import type { ContributionRankingResponse, ContributionRow, Member, RankingMetric } from "../types";
+import type { ContributionRankingResponse, ContributionRow, Member, MyStanding, RankingMetric } from "../types";
 import { database, type Database } from "./db";
 import { refreshDiscordJoinDates } from "./discord-sync";
 import { ApiError } from "./errors";
@@ -65,6 +65,27 @@ export async function contributionRanking(actor: Member, db?: Database, now = ne
   const connection = db ?? await database();
   const actorRows = await connection.query("SELECT * FROM app_members WHERE id = $1 AND active = TRUE", [actor.id]);
   if (!actorRows.length || memberFromRow(actorRows[0]).role !== "ADMIN") throw new ApiError(403, "Only administrators can see the contribution ranking.", "ADMIN_REQUIRED");
+  return computeRanking(connection, now, { ...options, refreshJoinDates: true });
+}
+
+/**
+ * The signed-in member's own standing for the Turmoil Troublemakers guide (time in the clan, their
+ * score and strikes). Only their own row: everyone else's stays with the leaders.
+ */
+export async function myStanding(actor: Member, db?: Database, now = new Date()): Promise<MyStanding> {
+  const connection = db ?? await database();
+  const ranking = await computeRanking(connection, now, { refreshJoinDates: false });
+  const mine = ranking.rows.find((row) => row.member.id === actor.id);
+  if (!mine) throw new ApiError(403, "Only active clan members can see this.", "MEMBER_REQUIRED");
+  return {
+    troublemaker: mine.member.troublemaker === true,
+    daysInClan: mine.daysInClan,
+    score: mine.settling ? null : mine.score,
+    strikes: mine.member.strikes ?? 0,
+  };
+}
+
+async function computeRanking(connection: Database, now: Date, options: { fetcher?: typeof fetch; refreshJoinDates: boolean }): Promise<ContributionRankingResponse> {
   const strikes = await strikeCounts(connection);
   const activeMembers = async () => (await connection.query("SELECT * FROM app_members WHERE active = TRUE")).map((row) => {
     const member = memberFromRow(row);
@@ -72,7 +93,7 @@ export async function contributionRanking(actor: Member, db?: Database, now = ne
   });
   let members = await activeMembers();
   // Anyone without a Discord join date yet (new since last night's check): ask Discord now.
-  if (process.env.DISCORD_BOT_TOKEN && members.some((member) => !member.discordJoinedAt) && Date.now() - joinDatesRefreshedAt > JOIN_DATE_REFRESH_MS) {
+  if (options.refreshJoinDates && process.env.DISCORD_BOT_TOKEN && members.some((member) => !member.discordJoinedAt) && Date.now() - joinDatesRefreshedAt > JOIN_DATE_REFRESH_MS) {
     joinDatesRefreshedAt = Date.now();
     try {
       if (await refreshDiscordJoinDates({ db: connection, fetcher: options.fetcher })) members = await activeMembers();

@@ -1,24 +1,20 @@
 /* The clan's look on every page, from JBUC10's Home design: glowing cards, gold main buttons,
-   slate chips that turn gold when chosen, cool blue secondary text, and painted mountains behind
-   each page title. Colours carry meaning: green is the clan and its progress, gold is points and
-   the main action, red is battle day.
+   charcoal chips that turn gold when chosen, and painted mountains behind each page title. All
+   colours come from the Turmoil crest (globals.css): charcoal, gold and emerald. Colours carry
+   meaning: emerald is the clan, live things and progress, gold is points and what to tap, red
+   (danger) is battle day and warnings, always next to a word.
    Loaded after the other stylesheets. Rules start with .app-shell so they also win over the
    pages' own files, whatever order those load in. */
 
 :root {
-  --muted: #a9bad6;
-  --subtle: #8a9dbd;
-  --border: #22363a;
-  --panel: #111c19;
-  --panel-hover: #11202a;
-  --glow-green: #2fe46c;
-  --chip-line: #2a4552;
-  --chip-bg: linear-gradient(180deg, #11222b, #0b171d);
-  --chosen-line: #f2bf4b;
-  --chosen-bg: linear-gradient(180deg, #3b2c0a, #1c1505);
-  --chosen-glow: 0 0 0 1px #f2bf4b55, 0 0 16px -2px #f2bf4b88;
-  --row-line: #1c3530;
-  --row-bg: #141d1bd9;
+  --glow-green: var(--emerald);
+  --chip-line: var(--border);
+  --chip-bg: linear-gradient(180deg, var(--panel-hover), var(--panel));
+  --chosen-line: var(--gold);
+  --chosen-bg: linear-gradient(180deg, color-mix(in srgb, var(--gold) 20%, var(--bg)), color-mix(in srgb, var(--gold) 5%, var(--bg)));
+  --chosen-glow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 16px -2px color-mix(in srgb, var(--gold) 55%, transparent);
+  --row-line: var(--border);
+  --row-bg: color-mix(in srgb, var(--panel) 85%, transparent);
 }
 
 /* Painted mountains behind the title of every page (they fade out to the left and bottom). */
@@ -38,7 +34,7 @@
   font-weight: 800;
   letter-spacing: -0.6px;
   line-height: 1.15;
-  background: linear-gradient(180deg, #fff 30%, #c9d3df);
+  background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--text) 50%, var(--muted)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -51,7 +47,7 @@
   margin-top: 10px;
   border-radius: 4px;
   background: var(--glow-green);
-  box-shadow: 0 0 12px #2fe46caa;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--emerald) 65%, transparent);
 }
 .app-shell .page-heading p {
   margin-top: 10px;
@@ -60,7 +56,7 @@
   line-height: 1.45;
 }
 
-/* Tabs inside a section: slate pills, gold when open. */
+/* Tabs inside a section: charcoal pills, gold when open. */
 .app-shell .section-tabs {
   gap: 6px;
   margin: -6px 0 16px;
@@ -76,7 +72,7 @@
   border: 1px solid var(--chip-line);
   border-radius: 999px;
   background: var(--chip-bg);
-  color: #c4d3e8;
+  color: var(--text);
   font-size: 13.5px;
   font-weight: 650;
   text-shadow: none;
@@ -84,7 +80,7 @@
 .app-shell .section-tabs a.active {
   border-color: var(--chosen-line);
   background: var(--chosen-bg);
-  color: #ffd56b;
+  color: var(--gold);
   box-shadow: var(--chosen-glow);
 }
 
@@ -96,43 +92,43 @@
 .app-shell .management-stats article,
 .app-shell .week-card,
 .app-shell .history-block {
-  border: 1.5px solid #2fe46c47;
+  border: 1.5px solid color-mix(in srgb, var(--emerald) 30%, transparent);
   border-radius: 18px;
-  background: radial-gradient(120% 80% at 0% 0%, #0e2a1b99 0%, transparent 55%), linear-gradient(180deg, #111c19, #0c1513);
-  box-shadow: 0 0 22px -10px #2fe46c66, inset 0 0 26px -16px #2fe46c77;
+  background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--emerald) 9%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--panel), var(--sidebar));
+  box-shadow: 0 0 22px -10px color-mix(in srgb, var(--emerald) 40%, transparent), inset 0 0 26px -16px color-mix(in srgb, var(--emerald) 45%, transparent);
 }
 .app-shell .stat-card::before { display: none; }
 .app-shell .panel h2,
 .app-shell .panel h3,
-.app-shell .planning-panel h2 { color: #f2f5f8; }
+.app-shell .planning-panel h2 { color: var(--text); }
 
 /* Points and rewards glow gold. */
 .app-shell .stat-card.arsenal-total,
 .app-shell .planning-dew-intro,
 .app-shell .war-day-today,
 .app-shell .war-week-now.tone-on {
-  border-color: #e2ad3cb0;
-  background: radial-gradient(100% 70% at 0% 0%, #3a2b0a77, transparent 62%), linear-gradient(180deg, #1a160e, #13100b);
-  box-shadow: 0 0 22px -8px #e2ad3c88, inset 0 0 24px -12px #e2ad3c55;
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 62%), linear-gradient(180deg, var(--panel), var(--sidebar));
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--gold) 55%, transparent), inset 0 0 24px -12px color-mix(in srgb, var(--gold) 35%, transparent);
 }
 /* Today in the war takes the colour of the day, as on Home. */
 .app-shell .war-week-now.tone-battle {
-  border-color: #d63a4dc4;
-  background: radial-gradient(100% 70% at 0% 0%, #3b0f17aa, transparent 62%), linear-gradient(180deg, #1a0f12, #120d0e);
-  box-shadow: 0 0 22px -8px #d63a4d99;
+  border-color: color-mix(in srgb, var(--danger) 75%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--danger-surface) 65%, transparent), transparent 62%), linear-gradient(180deg, var(--sidebar), var(--sidebar));
+  box-shadow: 0 0 22px -8px transparent;
 }
 .app-shell .war-week-now.tone-hold {
-  border-color: #e8894a99;
-  background: radial-gradient(100% 70% at 0% 0%, #3a1f0d88, transparent 62%), linear-gradient(180deg, #100b08, #0a0806);
-  box-shadow: 0 0 22px -10px #e8894a77;
+  border-color: color-mix(in srgb, var(--muted) 60%, transparent);
+  background: radial-gradient(100% 70% at 0% 0%, color-mix(in srgb, var(--panel-hover) 55%, transparent), transparent 62%), linear-gradient(180deg, var(--bg), var(--bg));
+  box-shadow: 0 0 22px -10px transparent;
 }
 .app-shell .war-week-now.tone-claim {
-  border-color: #2fe46c99;
-  box-shadow: 0 0 22px -8px #2fe46c77, inset 0 0 26px -16px #2fe46c77;
+  border-color: color-mix(in srgb, var(--emerald) 60%, transparent);
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--emerald) 45%, transparent), inset 0 0 26px -16px color-mix(in srgb, var(--emerald) 45%, transparent);
 }
-.app-shell .war-week-now.tone-battle .war-week-kicker { color: #ff7d8a; }
-.app-shell .war-week-now.tone-hold .war-week-kicker { color: #f7b285; }
-.app-shell .war-week-now.tone-claim .war-week-kicker { color: #6cf59a; }
+.app-shell .war-week-now.tone-battle .war-week-kicker { color: var(--danger); }
+.app-shell .war-week-now.tone-hold .war-week-kicker { color: var(--muted); }
+.app-shell .war-week-now.tone-claim .war-week-kicker { color: var(--emerald); }
 .app-shell .war-week-timer {
   border-color: var(--row-line);
   border-radius: 12px;
@@ -157,11 +153,11 @@
   box-shadow: var(--chosen-glow);
 }
 .app-shell .planning-weekly-reward.earned {
-  border-color: #2fe46c77;
-  background: linear-gradient(180deg, #0b2416, #06120c);
+  border-color: color-mix(in srgb, var(--emerald) 45%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--emerald) 10%, var(--bg)), var(--sidebar));
 }
 
-/* Buttons: gold for the main action, slate for the rest, gold text for small links. */
+/* Buttons: gold for the main action, charcoal for the rest, gold text for small links. */
 .app-shell .button,
 .app-shell .planning-button {
   min-height: 40px;
@@ -173,34 +169,34 @@
 .app-shell .button.primary,
 .app-shell .planning-button:not(.planning-button-subtle) {
   border: 0;
-  background: linear-gradient(180deg, #ffd770, #f0ac37);
-  color: #1d1404;
+  background: linear-gradient(180deg, var(--gold), var(--gold));
+  color: var(--on-gold);
   font-weight: 750;
-  box-shadow: 0 8px 20px -10px #f3b54acc, inset 0 1px 0 #fff3d0, inset 0 -2px 0 #c98a22;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent), inset 0 1px 0 var(--text), inset 0 -2px 0 var(--gold);
 }
 .app-shell .button.primary:hover,
 .app-shell .planning-button:not(.planning-button-subtle):hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffe08a, #f5b845);
+  background: linear-gradient(180deg, var(--gold-hover), var(--gold-hover));
 }
 .app-shell .button.secondary,
 .app-shell .planning-button-subtle {
   border: 1px solid var(--chip-line);
   background: var(--chip-bg);
-  color: #d6e1ef;
+  color: var(--text);
 }
 .app-shell .button.secondary:hover,
 .app-shell .planning-button-subtle:hover:not(:disabled) {
-  border-color: #3f6678;
-  background: linear-gradient(180deg, #15303b, #0d1d25);
-  color: #fff;
+  border-color: var(--subtle);
+  background: linear-gradient(180deg, var(--panel-hover), var(--panel-hover));
+  color: var(--text);
 }
 .app-shell .button.subtle {
   background: transparent;
-  color: #ffd56b;
+  color: var(--gold);
 }
 .app-shell .button.subtle:hover {
-  background: #e2ad3c14;
-  color: #ffe08a;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  color: var(--gold-hover);
 }
 .app-shell .button.small-button {
   min-height: 34px;
@@ -208,13 +204,13 @@
   font-size: 12.5px;
 }
 
-/* Choices (filters, day pickers): slate chips that turn gold when chosen. */
+/* Choices (filters, day pickers): charcoal chips that turn gold when chosen. */
 .app-shell .planning-tabs button,
 .app-shell .war-clan-day {
   border: 1px solid var(--chip-line);
   border-radius: 12px;
   background: var(--chip-bg);
-  color: #d6e1ef;
+  color: var(--text);
   font-size: 13px;
 }
 .app-shell .planning-tabs button[aria-pressed="true"],
@@ -222,14 +218,14 @@
 .app-shell button.war-clan-day.on:hover {
   border-color: var(--chosen-line);
   background: var(--chosen-bg);
-  color: #ffd56b;
+  color: var(--gold);
   box-shadow: var(--chosen-glow);
 }
 .app-shell .planning-tabs button:hover:not(:disabled):not([aria-pressed="true"]),
 .app-shell button.war-clan-day:hover:not(.on) {
-  border-color: #3f6678;
-  background: linear-gradient(180deg, #15303b, #0d1d25);
-  color: #fff;
+  border-color: var(--subtle);
+  background: linear-gradient(180deg, var(--panel-hover), var(--panel-hover));
+  color: var(--text);
 }
 
 /* Boxes to type in */
@@ -245,10 +241,10 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border: 1px solid #2fe46c88;
+  border: 1px solid color-mix(in srgb, var(--emerald) 55%, transparent);
   border-radius: 999px;
-  background: #0a2415;
-  color: #5cf394;
+  background: color-mix(in srgb, var(--emerald) 10%, var(--bg));
+  color: var(--emerald);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -262,18 +258,18 @@
 }
 
 /* Tables, the same on every page and built like the Member contributions cards: a glowing frame
-   in the table's colour (gold, or teal for vials), a tinted header band, readable rows, and the
+   in the table's colour (gold, or emerald for vials), a tinted header band, readable rows, and the
    gold row for first place. Cells are solid so pinned columns stay readable when scrolled. */
 .app-shell .table-scroll,
 .app-shell .planning-table-wrap {
-  --table-tone: #f2b33c;
+  --table-tone: var(--gold);
   border: 1.5px solid color-mix(in srgb, var(--table-tone) 70%, transparent);
   border-radius: 16px;
-  background: #0f1715;
+  background: var(--panel);
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--table-tone) 60%, transparent), inset 0 0 22px -12px color-mix(in srgb, var(--table-tone) 45%, transparent);
 }
 .app-shell .table-scroll.tone-teal,
-.app-shell .vial-daily .table-scroll { --table-tone: #2fe4a8; }
+.app-shell .vial-daily .table-scroll { --table-tone: var(--emerald); }
 /* Inside a card, the table sits inset like the resource cards do. */
 .app-shell .panel > .table-scroll,
 .app-shell .panel > .planning-table-wrap,
@@ -287,51 +283,51 @@
   --table-tone: inherit;
   height: 48px;
   padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--table-tone, #f2b33c) 45%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--table-tone, #f2b33c) 30%, #0a0d0c), color-mix(in srgb, var(--table-tone, #f2b33c) 10%, #0a0d0c));
-  color: #eef3f8;
+  border-bottom: 1px solid color-mix(in srgb, var(--table-tone, var(--gold)) 45%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--table-tone, var(--gold)) 30%, var(--bg)), color-mix(in srgb, var(--table-tone, var(--gold)) 10%, var(--bg)));
+  color: var(--text);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
 }
 .app-shell .resource-table thead th svg:not(.res-icon),
-.app-shell .planning-table thead th svg:not(.res-icon) { color: color-mix(in srgb, var(--table-tone, #f2b33c) 80%, #fff); }
+.app-shell .planning-table thead th svg:not(.res-icon) { color: color-mix(in srgb, var(--table-tone, var(--gold)) 80%, var(--text)); }
 .app-shell .resource-table td,
 .app-shell .management-table td,
 .app-shell .planning-table td,
 .app-shell .planning-table tbody th {
   padding: 10px 14px;
-  border-bottom: 1px solid #ffffff0d;
-  background: #0f1715;
-  color: #eef3f8;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
+  background: var(--panel);
+  color: var(--text);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .app-shell .resource-table tbody tr:nth-child(even) td,
 .app-shell .management-table tbody tr:nth-child(even) td,
 .app-shell .planning-table tbody tr:nth-child(even) td,
-.app-shell .planning-table tbody tr:nth-child(even) th { background: #131c1a; }
+.app-shell .planning-table tbody tr:nth-child(even) th { background: color-mix(in srgb, var(--panel-hover) 50%, var(--panel)); }
 .app-shell .resource-table tbody tr:hover td,
 .app-shell .management-table tbody tr:hover td,
 .app-shell .planning-table tbody tr:hover td,
-.app-shell .planning-table tbody tr:hover th { background: #10201f; }
+.app-shell .planning-table tbody tr:hover th { background: var(--panel-hover); }
 /* First place: the row glows in the table's colour, as on the cards. */
 .app-shell .resource-table tbody tr:has(.contrib-rank.m1) td {
-  background: color-mix(in srgb, var(--table-tone, #f2b33c) 16%, #0f1715);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--table-tone, #f2b33c) 35%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--table-tone, #f2b33c) 35%, transparent);
+  background: color-mix(in srgb, var(--table-tone, var(--gold)) 16%, var(--panel));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--table-tone, var(--gold)) 35%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--table-tone, var(--gold)) 35%, transparent);
 }
 .app-shell .resource-table td:has(> .contrib-rank) { width: 52px; padding-top: 12px; text-align: center; }
-.app-shell .war-points { color: #ffd56b; }
-.app-shell .resource-table td.sticky-member { border-right-color: #ffffff14; }
-.app-shell .table-member strong { color: #eef3f8; font-size: 13.5px; }
+.app-shell .war-points { color: var(--gold); }
+.app-shell .resource-table td.sticky-member { border-right-color: color-mix(in srgb, var(--text) 8%, transparent); }
+.app-shell .table-member strong { color: var(--text); font-size: 13.5px; }
 .app-shell .table-member > div > span,
 .app-shell .updated-cell small { font-size: 11.5px; }
 .app-shell .freshness { font-size: 12.5px; }
 .app-shell .table-footer {
   padding: 12px 18px;
-  border-top-color: #ffffff12;
-  background: #0c1513;
+  border-top-color: color-mix(in srgb, var(--text) 7%, transparent);
+  background: var(--sidebar);
   color: var(--muted);
   font-size: 12px;
 }
@@ -353,11 +349,11 @@
 .app-shell .planning-check > span { font-size: 13.5px; }
 .app-shell .planning-check small { font-size: 12px; color: var(--muted); }
 .app-shell .planning-activity-chip,
-.app-shell .planning-chip { gap: 6px; padding: 5px 10px; border-color: var(--chip-line); border-radius: 10px; background: var(--chip-bg); color: #d6e1ef; font-size: 12.5px; }
+.app-shell .planning-chip { gap: 6px; padding: 5px 10px; border-color: var(--chip-line); border-radius: 10px; background: var(--chip-bg); color: var(--text); font-size: 12.5px; }
 .app-shell .planning-rate-list > div { font-size: 13px; }
 .guide-card h3 .res-icon { flex-shrink: 0; }
 
-/* Group switches above lists (Flagged / Good savers, Active / Inactive members…): slate pills,
+/* Group switches above lists (Flagged / Good savers, Active / Inactive members…): charcoal pills,
    gold when picked, as on Member contributions. */
 .app-shell .table-tabs:not(.contrib-status) {
   flex-wrap: wrap;
@@ -375,7 +371,7 @@
   border: 1px solid var(--chip-line);
   border-radius: 12px;
   background: var(--chip-bg);
-  color: #d6e1ef;
+  color: var(--text);
   font-size: 13.5px;
   font-weight: 650;
   text-shadow: none;
@@ -383,18 +379,18 @@
 .app-shell .table-tabs:not(.contrib-status) > button.active {
   border-color: var(--chosen-line);
   background: var(--chosen-bg);
-  color: #ffd56b;
+  color: var(--gold);
   box-shadow: var(--chosen-glow);
 }
 .app-shell .table-tabs:not(.contrib-status) > button span {
   padding: 2px 7px;
   border-radius: 7px;
-  background: #ffffff12;
-  color: #eef3f8;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
   font-size: 12px;
   font-weight: 750;
 }
-.app-shell .table-tabs:not(.contrib-status) > button.active span { background: #ffd56b; color: #2a1d02; }
+.app-shell .table-tabs:not(.contrib-status) > button.active span { background: var(--gold); color: var(--on-gold); }
 @media (max-width: 650px) {
   .app-shell .table-tabs:not(.contrib-status) { padding: 4px 12px 12px; }
 }
@@ -406,7 +402,7 @@
   padding: 0 14px;
   border: 1px solid var(--chip-line);
   border-radius: 14px;
-  background: #060d10;
+  background: var(--bg);
   color: var(--muted);
 }
 .app-shell .search-input input { font-size: 15px; }
@@ -415,19 +411,19 @@
 /* The public tracker guide page matches the hub. */
 .guide-page .guide-intro,
 .guide-page .guide-card {
-  border: 1.5px solid #2fe46c47;
+  border: 1.5px solid color-mix(in srgb, var(--emerald) 30%, transparent);
   border-radius: 18px;
-  background: radial-gradient(120% 80% at 0% 0%, #0e2a1b99 0%, transparent 55%), linear-gradient(180deg, #111c19, #0c1513);
-  box-shadow: 0 0 22px -10px #2fe46c66, inset 0 0 26px -16px #2fe46c77;
+  background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--emerald) 9%, transparent) 0%, transparent 55%), linear-gradient(180deg, var(--panel), var(--sidebar));
+  box-shadow: 0 0 22px -10px color-mix(in srgb, var(--emerald) 40%, transparent), inset 0 0 26px -16px color-mix(in srgb, var(--emerald) 45%, transparent);
 }
 .guide-page .button.primary {
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(180deg, #ffd770, #f0ac37);
-  color: #1d1404;
+  background: linear-gradient(180deg, var(--gold), var(--gold));
+  color: var(--on-gold);
   font-size: 14px;
   font-weight: 750;
-  box-shadow: 0 8px 20px -10px #f3b54acc, inset 0 1px 0 #fff3d0, inset 0 -2px 0 #c98a22;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gold) 80%, transparent), inset 0 1px 0 var(--text), inset 0 -2px 0 var(--gold);
 }
 
 /* Resource pictures keep their size, even in narrow table cells. */

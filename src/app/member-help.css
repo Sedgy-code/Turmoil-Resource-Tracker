@@ -18,9 +18,9 @@
   gap: 7px;
   padding: 0 10px;
   min-height: 38px;
-  border: 1px solid #a8862f88;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   border-radius: 12px;
-  background: #08110e;
+  background: var(--sidebar);
   color: var(--gold);
   position: relative;
 }
@@ -44,7 +44,7 @@
 .language-chevron {
   position: absolute;
   inset-inline-end: 9px;
-  color: #c2cad6;
+  color: var(--muted);
   pointer-events: none;
 }
 .language-picker select:focus-visible {
@@ -53,7 +53,7 @@
   border-radius: 4px;
 }
 .language-picker option {
-  background: #0c1510;
+  background: var(--sidebar);
   color: var(--text);
 }
 .login-language {
@@ -129,13 +129,13 @@
 .field-guide-panel {
   margin-top: 4px;
   padding: 10px;
-  border: 1px solid #b4974955;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   border-radius: 8px;
-  background: #0a120d;
+  background: var(--sidebar);
 }
 .field-guide-panel p {
   margin: 0 0 8px;
-  color: #dec486;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 8px 20px;
   padding: 13px 0;
-  border-top: 1px solid #ffffff10;
+  border-top: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
 }
 .entry-row:first-child {
   border-top: 0;
@@ -276,7 +276,7 @@
 .entry-row-field input:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px #d9a52b26;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
 }
 .entry-row-field:has(.entry-row-suffix) input {
   padding-inline-end: 30px;
@@ -326,7 +326,7 @@
 /* Public picture guide (/guide) */
 .guide-page {
   min-height: 100vh;
-  background: radial-gradient(ellipse at 50% 0%, #2d93381a, transparent 55%), var(--bg);
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--emerald) 7%, transparent), transparent 55%), var(--bg);
   color: var(--text);
   padding: 22px 16px 48px;
 }
@@ -354,9 +354,9 @@
 .guide-intro {
   margin-top: 28px;
   padding: 24px;
-  border: 1px solid #b4974955;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   border-radius: 12px;
-  background: #0c1510;
+  background: var(--sidebar);
 }
 .guide-intro h1 {
   margin: 6px 0 8px;
@@ -404,7 +404,7 @@
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #0a120d;
+  background: var(--sidebar);
   min-width: 0;
 }
 .guide-card h3 {
@@ -421,14 +421,14 @@
   height: 26px;
   border-radius: 50%;
   background: var(--gold);
-  color: #0c1510;
+  color: var(--on-gold);
   font-size: 13px;
   font-weight: 800;
   flex: none;
 }
 .guide-card p {
   margin: 0 0 10px;
-  color: #dec486;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -504,15 +504,15 @@
   margin-bottom: 14px;
   border-radius: 12px;
   text-align: start;
-  background: radial-gradient(ellipse at top right, #ae8d2a1c, transparent 70%), linear-gradient(145deg, #1d291f, #121c15);
-  border: 1px solid #b69e565f;
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--gold) 8%, transparent), transparent 70%), linear-gradient(145deg, var(--panel-hover), var(--panel));
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
 .arsenal-total .stat-label {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  color: #bfd0c2;
+  color: var(--muted);
   font-size: 12px;
 }
 .arsenal-total .arsenal-summary-copy {
@@ -561,8 +561,8 @@
 .arsenal-row .war-point-range strong {
   font-size: clamp(15px, 1.25vw, 18px);
 }
-/* The resource pictures carry their own colours and glow; their boxes are dark slate. */
-.arsenal-grid .resource-icon { width: 40px; height: 40px; border-radius: 12px; background: #0d1a20; border-color: #2a4552; }
+/* The resource pictures carry their own colours and glow; their boxes are dark charcoal. */
+.arsenal-grid .resource-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--panel); border-color: var(--border); }
 
 /* Phones and tablets: five small picture buttons instead of five wide cards. The tapped one
    opens its card underneath; tapping it again closes it. Wide screens show all five cards. */
@@ -583,16 +583,16 @@
     place-items: center;
     min-height: 54px;
     padding: 0;
-    border: 1px solid #2a4552;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: linear-gradient(180deg, #11222b, #0b171d);
+    background: linear-gradient(180deg, var(--panel-hover), var(--panel));
     cursor: pointer;
   }
   /* Chosen: a gold frame; the picture keeps its own colour. */
   .arsenal-tile[aria-pressed="true"] {
-    border-color: #f2bf4b;
-    background: linear-gradient(180deg, #3b2c0a, #1c1505);
-    box-shadow: 0 0 0 1px #f2bf4b55, 0 0 16px -2px #f2bf4b88;
+    border-color: var(--gold);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 20%, var(--bg)), color-mix(in srgb, var(--gold) 5%, var(--bg)));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 16px -2px color-mix(in srgb, var(--gold) 55%, transparent);
   }
   /* The card that opens: centred under the buttons. */
   .arsenal-grid.arsenal-row .arsenal-card.shown {
@@ -635,7 +635,7 @@
 }
 .arsenal-more {
   margin-top: 12px;
-  border-top: 1px solid #9aae8b2c;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 15%, transparent);
   padding-top: 8px;
 }
 .arsenal-more > summary {
@@ -676,13 +676,13 @@
 
 /* Member contributions: mark only the boxes that are missing something */
 .resource-table td.cell-missing {
-  box-shadow: inset 0 0 0 1px #d9a52b99;
-  background: #2a2412;
-  color: #f0c560;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent);
+  background: color-mix(in srgb, var(--gold) 15%, var(--bg));
+  color: var(--gold);
   white-space: nowrap;
 }
 .cell-missing-icon {
-  color: #f0c560;
+  color: var(--gold);
   margin-inline-end: 5px;
   vertical-align: -1px;
 }
@@ -691,7 +691,7 @@
   align-items: flex-start;
   gap: 4px;
   margin-top: 3px;
-  color: #f0c560 !important;
+  color: var(--gold) !important;
   font-size: 12.5px;
   line-height: 1.4;
   white-space: normal;
@@ -708,7 +708,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 3px;
-  color: #8fdc6a !important;
+  color: var(--emerald) !important;
   font-size: 12.5px;
   line-height: 1.4;
   white-space: normal;
@@ -730,16 +730,16 @@
   font-weight: 800;
   line-height: 1.5;
   vertical-align: 1px;
-  border: 1px solid #3f7a4c;
-  background: #15281a;
-  color: #9fd3a9;
+  border: 1px solid color-mix(in srgb, var(--emerald) 55%, var(--bg));
+  background: color-mix(in srgb, var(--emerald) 15%, var(--bg));
+  color: var(--emerald);
   -webkit-text-fill-color: currentColor;
 }
-.snipe-badge-gold { border-color: #e7c779; background: #3a2e0e; color: #ffd76a; box-shadow: 0 0 8px #e7c77940; }
-.snipe-badge-silver { border-color: #c9d1d9; background: #23272b; color: #e6edf3; }
-.snipe-badge-bronze { border-color: #d0905a; background: #2e1d10; color: #f2b483; }
-.resource-table td.snipe-cell { color: #9fd3a9; font-weight: 700; }
-.resource-table td.war-cell { color: #f0d58a; font-variant-numeric: tabular-nums; }
+.snipe-badge-gold { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 20%, var(--bg)); color: var(--gold); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 25%, transparent); }
+.snipe-badge-silver { border-color: var(--text); background: var(--panel-hover); color: var(--text); }
+.snipe-badge-bronze { border-color: color-mix(in srgb, var(--gold) 55%, var(--bg)); background: color-mix(in srgb, var(--gold) 10%, var(--bg)); color: color-mix(in srgb, var(--gold) 80%, var(--bg)); }
+.resource-table td.snipe-cell { color: var(--emerald); font-weight: 700; }
+.resource-table td.war-cell { color: var(--gold); font-variant-numeric: tabular-nums; }
 .sidebar-profile span.member-name-text {
   display: inline;
   margin: 0;
@@ -767,9 +767,9 @@
 .entry-row-badge {
   margin-inline-start: 4px;
   padding: 1px 7px;
-  border: 1px solid #e6bd5977;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
   border-radius: 999px;
-  background: #2a2614;
+  background: color-mix(in srgb, var(--gold) 15%, var(--bg));
   color: var(--gold);
   font-size: 12.5px;
   font-weight: 700;
@@ -868,4 +868,4 @@
 
 /* Under a changed box: the saved number, or a dashed warning when the new one looks like an extra digit. */
 .entry-row-was { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.35; text-align: end; }
-.entry-row-was.jump { padding: 5px 8px; border: 1.5px dashed #c9d4e3; border-radius: 8px; color: #f2f5f8; font-weight: 600; text-align: start; }
+.entry-row-was.jump { padding: 5px 8px; border: 1.5px dashed var(--text); border-radius: 8px; color: var(--text); font-weight: 600; text-align: start; }
