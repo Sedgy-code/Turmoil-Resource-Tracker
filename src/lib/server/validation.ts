@@ -44,17 +44,21 @@ export const resourceSchema = z
   .strict()
   .transform(normalizeResources);
 
+// 0 (or nothing) means the box was left empty: the Hub then uses the usual cost (see effectiveSummoningCosts).
 export const summoningCostsSchema = z
   .object({
-    fiveSkills: z
-      .number()
-      .min(SKILL_SUMMON_COST_MIN)
-      .max(SKILL_SUMMON_COST_MAX)
-      .refine(
-        skillCostHasValidPrecision,
-        "Skill summon cost can have at most one decimal place.",
-      ),
-    mount: z.number().min(MOUNT_SUMMON_COST_MIN).max(MOUNT_SUMMON_COST_MAX),
+    fiveSkills: z.union([
+      z.literal(0),
+      z
+        .number()
+        .min(SKILL_SUMMON_COST_MIN)
+        .max(SKILL_SUMMON_COST_MAX)
+        .refine(
+          skillCostHasValidPrecision,
+          "Skill summon cost can have at most one decimal place.",
+        ),
+    ]).default(0),
+    mount: z.union([z.literal(0), z.number().min(MOUNT_SUMMON_COST_MIN).max(MOUNT_SUMMON_COST_MAX)]).default(0),
   })
   .strict();
 
@@ -72,7 +76,7 @@ export const planningDetailsSchema = z.object({
   eggSummonMerges: z.number().int().min(0).max(1_000_000).default(0),
   extraMountChancePercent: extraChancePercent.optional(),
   extraPetSummonPercent: extraChancePercent.optional(),
-  // Needed to save (assessBankCompleteness explains a missing one); older saves don't have it.
+  // Optional: without one, hammers use the clan's general hammer range.
   forgeLevel: z.number().int().min(1).max(FORGE_MAX_LEVEL).optional(),
   calculationVersion: z.literal(2).optional(),
 }).strict();
@@ -93,7 +97,7 @@ const completePlanningDetailsSchema = planningDetailsSchema.extend({
 export const saveBankSchema = z.object({
   memberId: z.string().uuid().optional(),
   resources: completeBankResourcesSchema,
-  summoningCosts: summoningCostsSchema,
+  summoningCosts: summoningCostsSchema.default({ fiveSkills: 0, mount: 0 }),
   planningDetails: completePlanningDetailsSchema,
   notes: z.string().trim().max(2000).default(""),
 }).strict();

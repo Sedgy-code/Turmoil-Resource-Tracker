@@ -81,13 +81,42 @@ function order(members: Member[], metric: Metric, direction: Direction): Member[
   });
 }
 
-export function ContributionCards(props: ContributionData) {
+/** Which table shows: one resource, or last war points with when each member last saved. */
+export type BoardChoice = ResourceKey | "activity";
+
+/**
+ * One table at a time, picked with a row of resource buttons above it (the row scrolls sideways
+ * when it doesn't fit). The page keeps the choice, so it survives a search that matches nobody.
+ */
+export function ContributionCards({ board, onBoard, ...props }: ContributionData & { board: BoardChoice; onBoard: (board: BoardChoice) => void }) {
+  const chosen = BOARDS.find((item) => item.key === board);
   return (
     <div className="contrib-boards">
-      {BOARDS.map((board) => (
-        <ResourceBoard key={board.key} resource={board.key} label={board.label} tone={board.tone} data={props} />
-      ))}
-      <ActivityBoard data={props} />
+      <BoardPicker board={board} onBoard={onBoard} />
+      {chosen
+        ? <ResourceBoard key={chosen.key} resource={chosen.key} label={chosen.label} tone={chosen.tone} data={props} />
+        : <ActivityBoard data={props} />}
+    </div>
+  );
+}
+
+export function BoardPicker({ board, onBoard }: { board: BoardChoice; onBoard: (board: BoardChoice) => void }) {
+  const t = useT();
+  return (
+    <div className="contrib-picker" role="group" aria-label={t("Resource")}>
+      {BOARDS.map(({ key, label, tone }) => {
+        const Picture: ResourcePicture = RESOURCE_ICONS[key];
+        return (
+          <button key={key} type="button" className={`tone-${tone}`} aria-pressed={board === key} onClick={() => onBoard(key)}>
+            <Picture size={22} />
+            <span>{t(label)}</span>
+          </button>
+        );
+      })}
+      <button type="button" className="tone-gold" aria-pressed={board === "activity"} onClick={() => onBoard("activity")}>
+        <Trophy size={18} aria-hidden="true" />
+        <span>{t("Last war points")}</span>
+      </button>
     </div>
   );
 }

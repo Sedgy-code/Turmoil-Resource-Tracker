@@ -19,15 +19,15 @@ function member(id: string, username: string): Member {
   return { id, username, discordId: id, avatarUrl: null, role: "MEMBER", active: true, lastUpdatedAt: null, joinedAt: "2026-10-12T00:00:00.000Z" };
 }
 
-test("saved positive inventories identify every missing cost and bonus chance by member", () => {
+test("saved positive inventories identify every missing bonus chance by member (summon costs use the usual figures)", () => {
   const entry = bank("member", { skillTickets: 1000, mountKeys: 100, eggshellsTotal: 100 });
   entry.summoningCosts = { fiveSkills: 0, mount: 0 };
   entry.planningDetails = { ...EMPTY_PLANNING_DETAILS };
-  assert.deepEqual(entryPlanningIssues(entry).map((issue) => issue.key), ["fiveSkills", "mount", "extraMountChancePercent", "extraPetSummonPercent"]);
+  assert.deepEqual(entryPlanningIssues(entry).map((issue) => issue.key), ["extraMountChancePercent", "extraPetSummonPercent"]);
   const affected = memberPlanningIssues({ entries: [entry], members: [member("member", "Bank owner")], live: true });
   assert.equal(affected.length, 1);
   assert.equal(affected[0].username, "Bank owner");
-  assert.deepEqual(affected[0].issues.map((issue) => issue.label), ["Cost for 5 skills", "Mount summon cost", "Extra mount chance %", "Extra pet summon %"]);
+  assert.deepEqual(affected[0].issues.map((issue) => issue.label), ["Extra mount chance %", "Extra pet summon %"]);
 });
 
 test("zero inventories and explicit zero chances never produce misleading estimate warnings", () => {
@@ -41,21 +41,14 @@ test("zero inventories and explicit zero chances never produce misleading estima
   assert.deepEqual(entryPlanningIssues(noBonus), []);
 });
 
-test("cost warnings follow the same selected activity criteria as the war calculator", () => {
+test("empty or unreadable summon costs are never flagged as missing, whatever is selected", () => {
   const entry = bank("legacy", { skillTickets: 1000, mountKeys: 100 });
   entry.summoningCosts = { fiveSkills: Number.NaN, mount: Number.POSITIVE_INFINITY };
-  entry.planningDetails = { ...EMPTY_PLANNING_DETAILS, newMountMerges: 0 };
+  entry.planningDetails = { ...EMPTY_PLANNING_DETAILS, newMountMerges: 1 };
   const selections: WarActivity[][] = [["hammers"], ["skillSummons"], ["mountSummons"], ["newMountMerges"], ["skillSummons", "mountSummons", "newMountMerges"]];
-  for (const activities of selections) {
-    const costs = entryPlanningIssues(entry, "historical", activities).filter((issue) => issue.key === "fiveSkills" || issue.key === "mount");
-    assert.equal(costs.length, estimateWar([entry], DEFAULT_WAR_RATES, activities, "historical").missingCosts);
-  }
-  entry.planningDetails.newMountMerges = 1;
-  assert.deepEqual(entryPlanningIssues(entry, "historical", ["newMountMerges"]).map((issue) => issue.key), ["mount"]);
-  entry.planningDetails = { ...CHANCE_PLANNING_DETAILS, extraMountChancePercent: 0 };
+  for (const activities of selections) assert.deepEqual(entryPlanningIssues(entry, "historical", activities), []);
+  entry.planningDetails = { ...CHANCE_PLANNING_DETAILS, extraMountChancePercent: 20 };
   assert.deepEqual(entryPlanningIssues(entry, "current", ["newMountMerges"]), []);
-  entry.planningDetails.extraMountChancePercent = 20;
-  assert.deepEqual(entryPlanningIssues(entry, "current", ["newMountMerges"]).map((issue) => issue.key), ["mount"]);
 });
 
 test("legacy historical manual actions do not require unrelated modern chance fields", () => {
@@ -86,9 +79,9 @@ test("card filtering preserves affected member names and excludes empty banks an
   mount.planningDetails = { ...EMPTY_PLANNING_DETAILS };
   const complete = bank("complete");
   const affected = memberPlanningIssues({ entries: [mount, skill, complete], members: [member("skill", "Alpha"), member("mount", "Beta"), member("complete", "Complete"), member("no-bank", "Unsaved")], live: true });
-  assert.deepEqual(affected.map((row) => row.username), ["Alpha", "Beta"]);
-  assert.deepEqual(filterPlanningIssues(affected, ["fiveSkills"]).map((row) => [row.username, row.issues.length]), [["Alpha", 1]]);
-  assert.deepEqual(filterPlanningIssues(affected, ["mount", "extraMountChancePercent"]).map((row) => [row.username, row.issues.length]), [["Beta", 2]]);
+  // Alpha only lacks a summon cost, which uses the usual figure; Beta lacks an extra chance.
+  assert.deepEqual(affected.map((row) => row.username), ["Beta"]);
+  assert.deepEqual(filterPlanningIssues(affected, ["extraMountChancePercent"]).map((row) => [row.username, row.issues.length]), [["Beta", 1]]);
   assert.deepEqual(filterPlanningIssues(affected, ["extraPetSummonPercent"]), []);
 });
 
