@@ -3,6 +3,7 @@ import {
   test,
   expect,
   type APIRequestContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 import type {
@@ -11,14 +12,17 @@ import type {
   Member,
   SessionResponse,
 } from "../src/lib/types";
+import { forgePointsPerHammer, validForgeLevel } from "../src/lib/forge";
 import { CHANCE_PLANNING_DETAILS, EMPTY_RESOURCES, RESOURCE_FIELDS } from "../src/lib/resources";
 // The Hub's default rates (no clan tech is saved in the test database, so these are the points shown).
 import { DEFAULT_WAR_RATES as R } from "../src/lib/war";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+// GitHub's computers have a Chromium of their own at /usr/bin/chromium. On GitHub (CI is set)
+// the tests use the one `npx playwright install chromium` adds instead, as they do here.
 const executablePath =
   process.env.CHROMIUM_PATH ||
-  (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
+  (!process.env.CI && existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 test.use({
   baseURL,
   browserName: "chromium",
@@ -57,6 +61,15 @@ async function patchMember(request: APIRequestContext, member: Member) {
     data: { role: member.role, active: member.active },
   });
   expect(response.ok(), await response.text()).toBeTruthy();
+}
+/**
+ * Types into a box the way a person does. Tapping a box selects its number one frame later, so the
+ * next key replaces it; typing before that frame would select (and then replace) the first key typed.
+ */
+async function typeInto(page: Page, box: Locator, text: string) {
+  await box.click();
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  await box.pressSequentially(text);
 }
 async function noPageOverflow(page: Page) {
   expect(
@@ -169,27 +182,28 @@ test("desktop resources persist, update live totals, preserve history, and expor
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: /^Hi, / })).toBeVisible();
     await expect(page.locator(".home-jobs-card")).toBeVisible();
-    // Wide screens open the clan totals on Home; phones fold them away.
-    await expect(page.locator(".home-more")).toHaveJSProperty("open", true);
+    // Home stays short: the clan's totals and every member's numbers live on the Clan tab.
+    await expect(page.locator(".arsenal-row")).toHaveCount(0);
+    await expect(page.locator(".member-resources")).toHaveCount(0);
+    await page.getByRole("link", { name: "Clan", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Clan", exact: true })).toBeVisible();
+    // Member contributions start as cards; View options switches this device to the full table.
+    await expect(page.locator(".member-resources")).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await page.getByRole("button", { name: "View options", exact: true }).click();
+    await page.getByRole("button", { name: "Table", exact: true }).click();
     await expect(page.getByRole("table")).toBeVisible();
     // Clan Tech Vials (tracked only, no war points): a column in the member table.
     await expect(page.getByRole("columnheader", { name: "Clan Tech Vials", exact: true })).toHaveCount(1);
-    const topRow = [
-      page.locator(".stat-grid .stat-card").filter({ hasText: "Skill Tickets" }),
-      page.locator(".stat-grid .arsenal-mountKeys"),
-      page.locator(".stat-grid .arsenal-eggsPetsTotal"),
-    ];
-    const topRowBounds = await Promise.all(topRow.map((card) => card.boundingBox()));
-    expect(topRowBounds.every(Boolean)).toBeTruthy();
-    expect(Math.abs(topRowBounds[0]!.y - topRowBounds[1]!.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(topRowBounds[0]!.y - topRowBounds[2]!.y)).toBeLessThanOrEqual(1);
-    expect(topRowBounds[0]!.x).toBeLessThan(topRowBounds[1]!.x);
-    expect(topRowBounds[1]!.x).toBeLessThan(topRowBounds[2]!.x);
-    const cards = page.locator(".arsenal-row .stat-card");
-    await expect(cards).toHaveCount(5);
-    const bounds = await Promise.all(Array.from({ length: 5 }, (_, index) => cards.nth(index).boundingBox()));
+    // Wide screens show the five resource cards in one row, in this order.
+    const cardOrder = ["hammers", "skillTickets", "eggsPetsTotal", "mountKeys", "mountsToMerge"];
+    await expect(page.locator(".arsenal-row .stat-card")).toHaveCount(cardOrder.length);
+    const bounds = await Promise.all(cardOrder.map((key) => page.locator(`.arsenal-row .arsenal-${key}`).boundingBox()));
     expect(bounds.every(Boolean)).toBeTruthy();
-    expect(Math.max(...bounds.map((box) => box!.y)) - Math.min(...bounds.map((box) => box!.y))).toBeLessThanOrEqual(1);
+    for (let index = 1; index < bounds.length; index++) {
+      expect(Math.abs(bounds[index]!.y - bounds[0]!.y)).toBeLessThanOrEqual(1);
+      expect(bounds[index]!.x).toBeGreaterThan(bounds[index - 1]!.x);
+    }
     await expect(page.locator(".arsenal-total")).toBeVisible();
     await noPageOverflow(page);
     await page.screenshot({
@@ -229,11 +243,19 @@ test("desktop resources persist, update live totals, preserve history, and expor
     );
     const saved = await dashboard(request, original.week);
     expect(saved.totals.hammers).toBe(original.totals.hammers - ownEntry.resources.hammers + 12345);
-    await page.getByRole("link", { name: "Home", exact: true }).click();
-    const hammerCard = page.locator(".stat-card").filter({ hasText: "Hammers" });
+    await page.getByRole("link", { name: "Clan", exact: true }).click();
+    const hammerCard = page.locator(".arsenal-hammers");
     const format = new Intl.NumberFormat("en-US");
-    await expect(hammerCard.locator(".war-point-range strong")).toHaveText([format.format(saved.totals.hammers * R.hammersMin), format.format(saved.totals.hammers * R.hammersMax)]);
-    await expect(hammerCard.locator(".arsenal-note")).toContainText("2–5 points per hammer.");
+    // A member's forge level scores their hammers at its expected points; the rest use the general range.
+    const hammerPoints = (rate: number) => Math.round(saved.entries.reduce((sum, entry) => {
+      const forge = validForgeLevel(entry.planningDetails?.forgeLevel);
+      return sum + entry.resources.hammers * (forge ? forgePointsPerHammer(forge) : rate);
+    }, 0));
+    const [hammersMin, hammersMax] = [hammerPoints(R.hammersMin), hammerPoints(R.hammersMax)];
+    await expect(hammerCard.locator(".war-point-range strong")).toHaveText([format.format(hammersMin), format.format(hammersMax)]);
+    const perHammer = (points: number) => format.format(Math.round(points / saved.totals.hammers * 10) / 10);
+    await expect(hammerCard.locator(".arsenal-note")).toContainText(perHammer(hammersMin) === perHammer(hammersMax)
+      ? `${perHammer(hammersMin)} points per hammer.` : `${perHammer(hammersMin)}–${perHammer(hammersMax)} points per hammer.`);
     // The live bank remains saved while completed weekly snapshots stay fixed.
     expect((await dashboard(request, previous.week)).entries).toEqual(previous.entries);
     expect(saved.live).toBe(true);
@@ -257,7 +279,7 @@ test("desktop resources persist, update live totals, preserve history, and expor
     await expect(page.locator(".arsenal-eggsPetsTotal .war-points-total")).toHaveText(format.format(eggPoints));
     const fixedPoints = wholeSkills * R.skillSummons + mountPoints + eggPoints + saved.totals.mountsToMerge * R.mountMerges;
     await expect(page.locator(".arsenal-summary .war-point-range strong")).toHaveText([
-      format.format(fixedPoints + saved.totals.hammers * R.hammersMin), format.format(fixedPoints + saved.totals.hammers * R.hammersMax),
+      format.format(fixedPoints + hammersMin), format.format(fixedPoints + hammersMax),
     ]);
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export CSV", exact: true }).click();
@@ -270,11 +292,15 @@ test("desktop resources persist, update live totals, preserve history, and expor
     const chunks: Buffer[] = [];
     for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
     const csv = Buffer.concat(chunks).toString("utf8");
-    expect(csv.trim().split("\r\n")).toHaveLength(7);
-    expect(csv).toContain(`Eggshells total,${saved.totals.eggshellsTotal}`);
-    expect(csv).toContain(`Skill Tickets,${saved.totals.skillTickets}`);
-    expect(csv).toContain(`Total eggs/pets,${saved.totals.eggsPetsTotal}`);
-    expect(csv).toContain("Clan Tech Vials");
+    // A spreadsheet for leaders: the clan's totals first, then one row per member who saved.
+    const rows = csv.replace(/^\uFEFF/, "").trim().split("\r\n").map((line) => line.split(","));
+    expect(rows).toHaveLength(saved.entries.length + 2);
+    expect(rows[0]).toEqual(["Member", ...RESOURCE_FIELDS.map(({ label }) => label), "Last updated"]);
+    expect(rows[0]).toContain("Clan Tech Vials");
+    expect(rows[1]).toEqual(["CLAN TOTAL", ...RESOURCE_FIELDS.map(({ key }) => String(saved.totals[key as keyof typeof saved.totals])), ""]);
+    const ownName = saved.members.find((member) => member.id === ownEntry.memberId)!.username;
+    expect(rows.find((row) => row[0] === ownName)?.slice(1, -1)).toEqual(
+      RESOURCE_FIELDS.map(({ key }) => String(saved.entries.find((entry) => entry.memberId === ownEntry.memberId)!.resources[key as keyof typeof saved.totals])));
     expect(csv).not.toMatch(/Common|Rare|Epic|Legendary|Ultimate|Mythic/);
     await expect(page.locator(".arsenal-eggsPetsTotal")).toContainText(
       new Intl.NumberFormat("en-US").format(saved.totals.eggsPetsTotal),
@@ -285,7 +311,7 @@ test("desktop resources persist, update live totals, preserve history, and expor
       page.getByRole("heading", { name: "Weekly History", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "View dashboard" }).first(),
+      page.getByRole("link", { name: "View that week" }).first(),
     ).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
@@ -315,11 +341,11 @@ test("hammer clan war estimates follow the selected week and show a zero range f
     return date.toISOString().slice(0, 10);
   };
   const previousWeek = adjacentWeek(-1);
-  const nextWeek = adjacentWeek(1);
+  const twoWeeksBack = adjacentWeek(-2);
   const hammerTotals = new Map([
     [original.week, 1_234],
     [previousWeek, 67_890],
-    [nextWeek, 0],
+    [twoWeeksBack, 0],
   ]);
   await page.route(/\/api\/bank(?:\?|$)/, (route) => {
     const week = new URL(route.request().url()).searchParams.get("week") || original.week;
@@ -327,25 +353,41 @@ test("hammer clan war estimates follow the selected week and show a zero range f
       json: {
         ...original,
         week,
-        entries: original.entries.map((entry, index) => ({ ...entry, resources: { ...entry.resources, hammers: index === 0 ? hammerTotals.get(week) ?? 0 : 0 } })),
+        // Earlier weeks are read-only saved history, as the server answers them.
+        live: week === original.week,
+        // One member holds every hammer, with no forge level, so the general per-hammer range applies.
+        entries: original.entries.map((entry, index) => ({
+          ...entry,
+          planningDetails: index === 0 ? { ...entry.planningDetails, forgeLevel: undefined } : entry.planningDetails,
+          resources: { ...entry.resources, hammers: index === 0 ? hammerTotals.get(week) ?? 0 : 0 },
+        })),
         totals: { ...original.totals, hammers: hammerTotals.get(week) ?? 0 },
       },
     });
   });
-  await page.goto(`/?week=${original.week}`);
-  const hammerCard = page.locator(".stat-card").filter({ hasText: "Hammers" });
-  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(["2,468", "6,170"]);
-  await expect(hammerCard.locator(".arsenal-note")).toContainText("2–5 points per hammer.");
-  await page.getByRole("button", { name: "Previous week", exact: true }).click();
+  const range = (hammers: number) => [hammers * R.hammersMin, hammers * R.hammersMax].map((points) => new Intl.NumberFormat("en-US").format(points));
+  // This week's live totals are on the Clan tab.
+  await page.goto("/clan");
+  const hammerCard = page.locator(".arsenal-hammers");
+  await expect(hammerCard.locator(".stat-number")).toHaveText("1,234");
+  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(range(1_234));
+  await expect(hammerCard.locator(".arsenal-note")).toContainText(`${R.hammersMin}–${R.hammersMax} points per hammer.`);
+  // An earlier week opens on Home (from Weekly History), with buttons to step between weeks.
+  await page.goto(`/?week=${previousWeek}`);
   await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(previousWeek);
   await expect(hammerCard.locator(".stat-number")).toHaveText("67,890");
-  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(["135,780", "339,450"]);
-  await page.getByRole("button", { name: "Next week", exact: true }).click();
-  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(["2,468", "6,170"]);
-  await page.getByRole("button", { name: "Next week", exact: true }).click();
-  await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(nextWeek);
+  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(range(67_890));
+  await page.getByRole("button", { name: "Previous week", exact: true }).click();
+  await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(twoWeeksBack);
   await expect(hammerCard.locator(".stat-number")).toHaveText("0");
   await expect(hammerCard.locator(".war-point-range strong")).toHaveText(["0", "0"]);
+  await page.getByRole("button", { name: "Next week", exact: true }).click();
+  await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(previousWeek);
+  await expect(hammerCard.locator(".war-point-range strong")).toHaveText(range(67_890));
+  // Stepping on to this week goes back to Home itself, which leaves the totals to the Clan tab.
+  await page.getByRole("button", { name: "Next week", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Hi, / })).toBeVisible();
+  await expect(hammerCard).toHaveCount(0);
 });
 
 test("blank resource fields block saving while explicitly entered zero quantities are valid", async ({
@@ -382,20 +424,27 @@ test("blank resource fields block saving while explicitly entered zero quantitie
     await expect(page.locator(".bank-completeness")).toContainText("Fill in every box to save");
     await expect(page.locator(".bank-completeness")).toContainText("20 Clan Points");
     const tickets = page.getByLabel("Skill Tickets", { exact: true });
-    await tickets.pressSequentially("42");
+    await typeInto(page, tickets, "42");
     await expect(tickets).toHaveValue("42");
+    // Tapping a filled box selects its number, so typing replaces it instead of adding digits.
+    await tickets.blur();
+    await typeInto(page, tickets, "43");
+    await expect(tickets).toHaveValue("43");
     const eggs = page.getByLabel("Total eggs/pets", { exact: true });
-    await eggs.pressSequentially("7");
+    await typeInto(page, eggs, "7");
     await expect(eggs).toHaveValue("7");
-    for (const invalid of ["-1", "1.5", "1000000001"]) {
-      await tickets.fill(invalid);
-      expect(
-        await tickets.evaluate((input: HTMLInputElement) =>
-          input.checkValidity(),
-        ),
-      ).toBeFalsy();
+    // Number-only boxes: a minus sign or a decimal point can't go into a whole-number box...
+    for (const [typed, kept] of [["-1", "1"], ["1.5", "15"]]) {
+      await tickets.fill(typed);
+      await expect(tickets).toHaveValue(kept);
     }
+    // ...and a number above the limit is listed as still to fill in, like a blank box.
+    const missingFields = page.locator(".bank-missing-fields");
+    await expect(missingFields).not.toContainText("Skill Tickets");
+    await tickets.fill("1000000001");
+    await expect(missingFields).toContainText("Skill Tickets");
     await tickets.fill("42");
+    await expect(missingFields).not.toContainText("Skill Tickets");
     for (const { label } of RESOURCE_FIELDS) {
       const input = page.getByLabel(label, { exact: true });
       if (await input.inputValue() === "") await input.fill("0");
@@ -463,26 +512,38 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
     await page.getByLabel("Mount Keys", { exact: true }).fill("75");
     const skillCost = page.getByLabel(skillCostLabel, { exact: true });
     const mountCost = page.getByLabel(mountCostLabel, { exact: true });
-    for (const [input, invalidValues, validValues] of [
-      [skillCost, ["0", "149.9", "200.1", "175.55"], ["150", "150.1", "175.5", "200"]],
-      [mountCost, ["0", "37.49", "50.01"], ["37.5", "45.25", "50"]],
-    ] as const) {
+    // Costs go in number-only boxes. Like the server, the form refuses a cost outside its range:
+    // it is listed as still to fill in and Save stays off until it is right.
+    const save = page.getByRole("button", { name: "Save resources", exact: true });
+    const completeness = page.locator(".bank-completeness");
+    const costs = [
+      [skillCost, "Cost for 5 skills", ["0", "149.9", "200.1", "175.55"], ["150", "150.1", "175.5", "200"]],
+      [mountCost, "Mount summon cost", ["0", "37.49", "50.01"], ["37.5", "45.25", "50"]],
+    ] as const;
+    for (const [input, missingLabel, invalidValues, validValues] of costs) {
       await expect(input).toHaveAttribute("required", "");
       await expect(input).toHaveAttribute("inputmode", "decimal");
       for (const invalid of invalidValues) {
         await input.fill(invalid);
-        expect(await input.evaluate((field: HTMLInputElement) => field.checkValidity())).toBeFalsy();
+        await expect(completeness).toContainText(missingLabel);
+        await expect(save).toBeDisabled();
       }
       for (const valid of validValues) {
         await input.fill(valid);
-        expect(await input.evaluate((field: HTMLInputElement) => field.checkValidity())).toBeTruthy();
+        await expect(completeness).not.toContainText(missingLabel);
+        await expect(save).toBeEnabled();
       }
+    }
+    // An empty cost is missing too, and the box itself is required.
+    for (const [input, missingLabel] of costs) {
       await input.fill("");
       await expect(input).toHaveValue("");
       expect(await input.evaluate((field: HTMLInputElement) => field.checkValidity())).toBeFalsy();
+      await expect(completeness).toContainText(missingLabel);
+      await expect(save).toBeDisabled();
     }
-    await skillCost.pressSequentially("175.5");
-    await mountCost.pressSequentially("37.5");
+    await typeInto(page, skillCost, "175.5");
+    await typeInto(page, mountCost, "37.5");
     await expect(page.locator(".save-bar")).toContainText("Unsaved changes");
     await page.getByRole("button", { name: "Save resources", exact: true }).click();
     await expect(page.locator(".toast")).toContainText(/Saved!|resources are saved/);
@@ -500,13 +561,18 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
       ? Math.floor(entry.resources.mountKeys / entry.summoningCosts.mount) : 0), 0);
     expect(saved.summons.skills).toBe(baselineSkills + 40);
     expect(saved.summons.mounts).toBe(baselineMounts + 4);
-    await page.getByRole("link", { name: "Home", exact: true }).click();
-    const skillCard = page.locator(".stat-card").filter({ hasText: "Skill Tickets" });
+    // The clan's totals and summon counts are on the Clan tab.
+    await page.getByRole("link", { name: "Clan", exact: true }).click();
+    const skillCard = page.locator(".arsenal-skillTickets");
     const mountCard = page.locator(".arsenal-mountKeys");
     await expect(skillCard.locator(".arsenal-metric").filter({ hasText: "Total skill summons" }).locator("strong")).toHaveText(new Intl.NumberFormat("en-US").format(saved.summons.skills));
     await expect(skillCard.locator(".war-points-total")).toHaveText(new Intl.NumberFormat("en-US").format(saved.summons.skills * R.skillSummons));
     await expect(mountCard.locator(".arsenal-metric").filter({ hasText: "Total mount summons" }).locator("strong")).toHaveText(new Intl.NumberFormat("en-US").format(saved.summons.mounts));
+    // Personal costs stay out of the member table.
+    await page.getByRole("button", { name: "View options", exact: true }).click();
+    await page.getByRole("button", { name: "Table", exact: true }).click();
     const headers = page.getByRole("table").locator("thead");
+    await expect(headers).toContainText("Skill Tickets");
     await expect(headers).not.toContainText(/summon|cost/i);
     await page.getByRole("link", { name: "My Resources", exact: true }).click();
     await page.getByLabel(skillCostLabel, { exact: true }).fill("");
@@ -520,9 +586,9 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
       .toEqual({ fiveSkills: 175.5, mount: 37.5 });
     await page.getByLabel(skillCostLabel, { exact: true }).fill("0");
     await page.getByLabel(mountCostLabel, { exact: true }).fill("0");
-    for (const label of [skillCostLabel, mountCostLabel]) {
-      expect(await page.getByLabel(label, { exact: true }).evaluate((field: HTMLInputElement) => field.checkValidity())).toBeFalsy();
-    }
+    // A zero cost is not a cost: both are still to fill in.
+    await expect(page.locator(".bank-missing-fields")).toContainText("Cost for 5 skills");
+    await expect(page.locator(".bank-missing-fields")).toContainText("Mount summon cost");
     await page.getByLabel(skillCostLabel, { exact: true }).fill("200");
     await page.getByLabel(mountCostLabel, { exact: true }).fill("50");
     await page.getByLabel("Total eggs/pets", { exact: true }).fill("0");
@@ -540,7 +606,7 @@ test("personal summoning costs persist and enforce required decimal ranges", asy
     await expect(page.getByLabel(skillCostLabel, { exact: true })).toHaveValue("200");
     await expect(page.getByLabel(mountCostLabel, { exact: true })).toHaveValue("50");
     await expect(page.getByLabel("Total eggs/pets", { exact: true })).toHaveValue("0");
-    await page.getByRole("link", { name: "Home", exact: true }).click();
+    await page.getByRole("link", { name: "Clan", exact: true }).click();
     if (cleared.summons.missingSkillCosts > 0) {
       await expect(skillCard.locator(".summon-warning").filter({ hasText: "summon cost" })).toContainText(String(cleared.summons.missingSkillCosts));
     } else {
@@ -615,14 +681,12 @@ test("refreshed clan profile replaces the login snapshot and retries a changed a
   });
   await page.goto(`/resources?week=${original.week}`);
   const sidebarProfile = page.locator(".sidebar-profile");
-  await expect(sidebarProfile.locator("strong")).toHaveText(
-    "CurrentClanNickname",
-  );
+  // The name itself: once the demo admin has joined a snipe, a badge with a count follows it.
+  const sidebarName = sidebarProfile.locator("strong .member-name-text");
+  await expect(sidebarName).toHaveText("CurrentClanNickname");
   await expect(sidebarProfile.locator(".avatar img")).toHaveCount(0);
   await page.getByRole("button", { name: "Next week", exact: true }).click();
-  await expect(sidebarProfile.locator("strong")).toHaveText(
-    "UpdatedClanNickname",
-  );
+  await expect(sidebarName).toHaveText("UpdatedClanNickname");
   const avatar = sidebarProfile.locator(".avatar img");
   await expect(avatar).toHaveAttribute("src", updatedAvatar);
   await expect
@@ -675,13 +739,14 @@ test("admin can edit another member, promote, deactivate, and restore access", a
       edited.entries.find((candidate) => candidate.memberId === member.id)
         ?.resources.hammers,
     ).toBe(43210);
-    await page
-      .getByRole("link", { name: "Manage Members", exact: true })
-      .click();
+    // Leaders manage the roster under Leadership › Members.
+    await page.getByRole("link", { name: "Leadership", exact: true }).click();
+    await page.getByRole("link", { name: "Members", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Manage Members", exact: true })).toBeVisible();
     const row = page.getByRole("row").filter({ hasText: member.username });
     await row.getByRole("button", { name: "Make admin", exact: true }).click();
     await expect(
-      row.getByRole("button", { name: "Demote", exact: true }),
+      row.getByRole("button", { name: "Remove admin", exact: true }),
     ).toBeVisible();
     await row.getByRole("button", { name: "Deactivate", exact: true }).click();
     await expect(row).toHaveCount(0);
@@ -701,7 +766,7 @@ test("admin can edit another member, promote, deactivate, and restore access", a
     await page
       .getByRole("button", { name: "Active members", exact: true })
       .click();
-    await row.getByRole("button", { name: "Demote", exact: true }).click();
+    await row.getByRole("button", { name: "Remove admin", exact: true }).click();
     await expect(
       row.getByRole("button", { name: "Make admin", exact: true }),
     ).toBeVisible();
@@ -732,22 +797,36 @@ test("mobile dashboard, menu, complete resource form, and week navigation fit th
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /^Hi, / })).toBeVisible();
   await expect(page.locator(".home-jobs-card")).toBeVisible();
-  await expect(page.locator(".home-more")).toHaveJSProperty("open", false);
-  await page.locator(".home-more > summary").click();
-  await expect(page.getByRole("table")).toBeVisible();
-  const mobileCards = page.locator(".stat-grid > article");
-  await expect(mobileCards).toHaveCount(6);
-  const mobileBounds = await Promise.all(Array.from({ length: 6 }, (_, index) => mobileCards.nth(index).boundingBox()));
-  expect(mobileBounds.every(Boolean)).toBeTruthy();
-  const visualOrder = mobileBounds.map((bounds) => bounds!).sort((a, b) => a.y - b.y);
-  for (let index = 1; index < visualOrder.length; index++) {
-    expect(Math.abs(visualOrder[0].x - visualOrder[index].x)).toBeLessThanOrEqual(1);
-    expect(visualOrder[index].y).toBeGreaterThanOrEqual(visualOrder[index - 1].y + visualOrder[index - 1].height);
+  // Home stays short on a phone; the clan's totals are one tap away on the Clan tab.
+  await expect(page.locator(".arsenal-card")).toHaveCount(0);
+  await page.locator(".bottom-bar").getByRole("link", { name: "Clan", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Clan", exact: true })).toBeVisible();
+  await expect(page.locator(".arsenal-summary .war-point-range strong")).toHaveCount(2);
+  // Phones show a row of resource pictures; tapping one opens that resource's card.
+  const tiles = page.locator(".arsenal-tile");
+  await expect(tiles).toHaveCount(5);
+  const tileBounds = await Promise.all(Array.from({ length: 5 }, (_, index) => tiles.nth(index).boundingBox()));
+  expect(tileBounds.every(Boolean)).toBeTruthy();
+  for (let index = 1; index < tileBounds.length; index++) {
+    expect(Math.abs(tileBounds[index]!.y - tileBounds[0]!.y)).toBeLessThanOrEqual(1);
+    expect(tileBounds[index]!.x).toBeGreaterThan(tileBounds[index - 1]!.x);
   }
-  await expect(page.locator(".arsenal-eggsPetsTotal")).toContainText("Total eggs/pets");
+  const eggsCard = page.locator(".arsenal-eggsPetsTotal");
+  await expect(eggsCard).toBeHidden();
+  await page.getByRole("button", { name: "Total eggs/pets", exact: true }).click();
+  await expect(eggsCard).toBeVisible();
+  await expect(eggsCard).toContainText("Total eggs/pets");
+  await expect(page.locator(".arsenal-card:visible")).toHaveCount(1);
+  await page.getByRole("button", { name: "Hammers", exact: true }).click();
+  await expect(page.locator(".arsenal-hammers")).toBeVisible();
+  await expect(eggsCard).toBeHidden();
+  // The full member table scrolls sideways inside its own box, not the page.
+  await page.getByRole("button", { name: "View options", exact: true }).click();
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await expect(page.getByRole("table")).toBeVisible();
   await noPageOverflow(page);
   await page.screenshot({
-    path: testInfo.outputPath("mobile-dashboard.png"),
+    path: testInfo.outputPath("mobile-clan.png"),
     fullPage: true,
   });
   await page
@@ -756,7 +835,12 @@ test("mobile dashboard, menu, complete resource form, and week navigation fit th
   await page.getByRole("link", { name: "My Resources", exact: true }).click();
   await expect(page.getByLabel("Skill Tickets", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Total eggs/pets", { exact: true })).toHaveCount(1);
-  await expect(page.locator('input[type="number"]')).toHaveCount(13);
+  // Number-only boxes: seven resources and two costs; saved levels and chances fold behind "Change".
+  const boxes = page.locator(".bank-fields input[inputmode]");
+  await expect(boxes).toHaveCount(9);
+  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await expect(boxes).toHaveCount(15);
+  await expect(page.getByLabel("Forge level", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Clan Tech Vials", { exact: true })).toHaveCount(1);
   await expect(page.getByLabel("Skill summon cost (×5)", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Mount summon cost (×1)", { exact: true })).toBeVisible();
@@ -789,8 +873,9 @@ test("mobile dashboard, menu, complete resource form, and week navigation fit th
   await expect(page.getByLabel("Skill summon cost (×5)", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Mount summon cost (×1)", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
-  await page.locator(".sidebar").getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page.locator(".arsenal-card")).toHaveCount(6);
+  await page.locator(".sidebar").getByRole("link", { name: "Clan", exact: true }).click();
+  await expect(page.locator(".arsenal-card")).toHaveCount(5);
+  await expect(page.locator(".arsenal-tile")).toHaveCount(5);
   await expect(page.locator(".stat-war-points")).toHaveCount(5);
   await expect(page.locator(".arsenal-summary .war-point-range strong")).toHaveCount(2);
   await noPageOverflow(page);
@@ -863,20 +948,24 @@ test("Monday rollover refreshes the default live bank and preserves an explicitl
     return route.fulfill({ json: { ...current, week, live: !snapshot,
       snapshot: snapshot ? { capturedAt: monday.toISOString(), automatic: false } : null } });
   });
-  await page.goto("/");
-  await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(previousMonday);
-  await expect(page.getByRole("table")).toBeVisible();
+  // The Clan tab shows the live bank, so it follows the week across the Monday cutoff. Its member
+  // links (for leaders) open that week's resources.
+  await page.goto("/clan");
+  await expect(page.locator(".arsenal-total")).toBeVisible();
+  await expect.poll(() => calls.some((call) => call.week === previousMonday && !call.snapshot)).toBeTruthy();
+  const memberLink = page.locator(".member-resources a[href*='member=']").first();
+  await expect(memberLink).toHaveAttribute("href", new RegExp(`week=${previousMonday}&`));
   calls.length = 0;
   await page.clock.fastForward(10_000);
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(current.week);
+  await expect(memberLink).toHaveAttribute("href", new RegExp(`week=${current.week}&`));
   await expect.poll(() => calls.some((call) => call.week === current.week)).toBeTruthy();
   expect(calls.every((call) => call.week === current.week && !call.snapshot)).toBeTruthy();
 
   await page.clock.setSystemTime(sunday);
   await page.goto(`/?week=${previousMonday}&snapshot=${snapshotId}`);
   await expect(page.getByLabel("Select week", { exact: true })).toHaveValue(previousMonday);
-  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.locator(".arsenal-total")).toBeVisible();
   calls.length = 0;
   await page.clock.fastForward(10_000);
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));

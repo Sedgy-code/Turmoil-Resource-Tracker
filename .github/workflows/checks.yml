@@ -22,3 +22,76 @@ jobs:
         run: npm test
       - name: Every interface text has a translation
         run: node scripts/i18n-keys.mjs
+
+  # A real browser uses the Hub the way members do, on a computer-sized and a
+  # phone-sized screen. It runs in demo mode: made-up members, nothing sent to
+  # Discord, and a fresh test database each time.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEMO_MODE: "true"
+      APP_URL: http://localhost:3000
+      LOCAL_DATABASE_PATH: .data/turmoil-browser-tests
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install the browser the tests use
+        run: npx playwright install --with-deps chromium
+      - name: Start the Hub in demo mode
+        # Pages are prepared on their first visit. Don't open them all up front:
+        # preparing them all at once takes far more memory than one by one.
+        run: |
+          npm run dev > dev-server.log 2>&1 &
+          # Wait until it answers. Its first answer also sets up the demo clan.
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail --output /dev/null http://localhost:3000/api/session; then break; fi
+            sleep 2
+          done
+          curl --silent --fail --output /dev/null http://localhost:3000/api/session
+      - name: Browser tests
+        run: npm run test:browser -- --trace off
+      - name: Show the Hub's log
+        if: failure()
+        run: cat dev-server.log
+      - name: Keep the test results for a week
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results/
+          retention-days: 7
+
+  # Saving, weekly history, snipes and Clan Points against a real PostgreSQL
+  # database, the kind the live Hub uses. It starts empty each time.
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: PostgreSQL integration test
+        run: npx tsx --test tests/postgres-integration.test.ts
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
