@@ -1,0 +1,59 @@
+{
+  "replaces": "rewards-2.webp",
+  "version": 2,
+  "guide": "Rewards",
+  "title": "Clan War Rewards",
+  "subtitle": "What everyone in Turmoil gets after each war, by clan tier and result. Claim within 1 day, during the cooldown.",
+  "note": "Leave mid-war after scoring 50k+ and you're locked out of rewards",
+  "tables": [
+    {
+      "caption": "Win",
+      "tone": "win",
+      "columns": [
+        {"label": "Tier", "key": true, "tier": true},
+        {"label": "Hammers"},
+        {"label": "Skill tickets"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"},
+        {"label": "Clan tech vials"}
+      ],
+      "rows": [
+        ["SSS 50+ pts", "5.8k", "8.6k", "5.7k", "6.5k", "4.4k", "100"],
+        ["SS 35+ pts", "5.5k", "8.2k", "5.5k", "6.2k", "4.2k", "50"],
+        ["S 25+ pts", "5.3k", "7.8k", "5.2k", "5.9k", "4k", "20"],
+        ["A 20+ pts", "3.75k", "3.6k", "2.5k", "2.8k", "1.9k", "15"],
+        ["B 15+ pts", "2.13k", "2.1k", "1.4k", "1.58k", "1k", "10"],
+        ["C 10+ pts", "1.06k", "1.05k", "700", "800", "525", "10"],
+        ["D 5+ pts", "530", "520", "350", "400", "250", "10"],
+        ["E 0+ pts", "265", "260", "170", "200", "125", "10"]
+      ]
+    },
+    {
+      "caption": "Loss",
+      "tone": "loss",
+      "columns": [
+        {"label": "Tier", "key": true, "tier": true},
+        {"label": "Hammers"},
+        {"label": "Skill tickets"},
+        {"label": "Eggshells"},
+        {"label": "Potions"},
+        {"label": "Mount keys"},
+        {"label": "Clan tech vials"}
+      ],
+      "rows": [
+        ["SSS 50+ pts", "2.65k", "3.9k", "2.6k", "2.9k", "2k", "40"],
+        ["SS 35+ pts", "2.65k", "3.9k", "2.6k", "2.9k", "2k", "20"],
+        ["S 25+ pts", "2.65k", "3.9k", "2.6k", "2.9k", "2k", "10"],
+        ["A 20+ pts", "1.87k", "1.8k", "1.25k", "1.4k", "1k", "8"],
+        ["B 15+ pts", "1.06k", "1.05k", "700", "790", "500", "5"],
+        ["C 10+ pts", "530", "525", "350", "400", "260", "5"],
+        ["D 5+ pts", "265", "260", "175", "200", "125", "5"],
+        ["E 0+ pts", "130", "130", "85", "100", "65", "5"]
+      ]
+    }
+  ],
+  "parts": [
+    {}
+  ]
+}
