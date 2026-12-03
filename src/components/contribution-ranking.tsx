@@ -9,6 +9,7 @@ import type { ContributionRankingResponse, ContributionRow, RankingMetric } from
 import { MemberAvatar, MemberName } from "./member-identity";
 import { useSortable } from "./sortable";
 import { useStackFold } from "./stack-fold";
+import { slippingTroublemakers, TROUBLEMAKER_GUIDE } from "@/lib/troublemakers";
 import "./hoarding-watch.css";
 
 const METRIC_LABELS: Record<RankingMetric, string> = {
@@ -48,6 +49,7 @@ export function ContributionRanking() {
   // Members settling in aren't scored yet: they get their own list below the ranking.
   const ranked = rows.filter((row) => !row.settling);
   const settling = rows.filter((row) => row.settling);
+  const slipping = slippingTroublemakers(rows);
   const { sorted, header } = useSortable<ContributionRow, Column>(ranked, {
     rank: (row) => -row.rank,
     member: (row) => row.member.username,
@@ -68,7 +70,7 @@ export function ContributionRanking() {
   const wars = (row: ContributionRow) => row.warsCounted > 0 && <small className="rank-sub">{t("{count} of {total} wars", { count: row.warsPlayed, total: row.warsCounted })}</small>;
   const joinedOn = (row: ContributionRow) => row.member.discordJoinedAt && <small className="rank-sub">{new Intl.DateTimeFormat(language, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(row.member.discordJoinedAt))}</small>;
   const lastSaved = (row: ContributionRow) => row.lastSavedAt ? t("{days} days ago", { days: Math.floor((Date.now() - new Date(row.lastSavedAt).getTime()) / 86_400_000) }) : t("Never");
-  const badges = (row: ContributionRow, strikes = true) => <>{row.member.neverSignedIn && <span className="rank-never">{t("Never signed in")}</span>}{strikes && !!row.member.strikes && <span className="rank-never">⚠️ {t("{count} strikes", { count: row.member.strikes })}</span>}</>;
+  const badges = (row: ContributionRow, strikes = true) => <>{row.member.troublemaker && <span className="rank-tm">😈 {t("Troublemaker")}</span>}{row.member.neverSignedIn && <span className="rank-never">{t("Never signed in")}</span>}{strikes && !!row.member.strikes && <span className="rank-never">⚠️ {t("{count} strikes", { count: row.member.strikes })}</span>}</>;
   return <div className="hoard-page">
     <section className="panel hoard-intro">
       <div>
@@ -91,6 +93,14 @@ export function ContributionRanking() {
         <button className="button subtle" onClick={() => void load()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : undefined} />{t("Refresh")}</button>
       </div>
     </section>
+    {slipping.length > 0 && <section className="panel rank-slipping" aria-labelledby="rank-slipping-title">
+      <h2 id="rank-slipping-title">😈 {t("Troublemakers to check on")}</h2>
+      <p>{t("These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.", { count: TROUBLEMAKER_GUIDE.slippingScore })}</p>
+      <ul>{slipping.map(({ row, reasons }) => <li key={row.member.id}>
+        <MemberAvatar member={row.member} small /><strong><MemberName member={row.member} /></strong>
+        <span>{reasons.map((reason) => reason === "score" ? t("Score {count}", { count: row.score }) : t("{count} strikes", { count: row.member.strikes ?? 0 })).join(" · ")}</span>
+      </li>)}</ul>
+    </section>}
     <section className="panel">
       <div className="table-scroll"><table className="resource-table rank-table stack-table">
         <thead><tr>

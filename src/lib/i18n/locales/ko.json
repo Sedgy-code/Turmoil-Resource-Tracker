@@ -1577,5 +1577,20 @@
  "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count}주 연속! 클랜 숫자를 늘 최신으로 유지해 줘서 고마워요.",
  "{days}d {hours}h": "{days}일 {hours}시간",
  "{hours}h {minutes}m": "{hours}시간 {minutes}분",
- "{minutes}m": "{minutes}분"
+ "{minutes}m": "{minutes}분",
+ "Troublemakers to check on": "확인할 Troublemakers",
+ "These Turmoil Troublemakers have a score under {count} or a strike. Leaders decide whether they step down.": "이 Turmoil Troublemakers는 점수가 {count} 미만이거나 경고가 있습니다. 그룹에서 빠질지는 리더가 결정합니다.",
+ "Score {count}": "점수 {count}",
+ "Couldn’t load this. Check your connection, then open this page again.": "불러오지 못했어요. 연결을 확인한 뒤 이 페이지를 다시 여세요.",
+ "You’re one of the Turmoil Troublemakers.": "당신은 Turmoil Troublemakers의 일원입니다.",
+ "Your private channel on Discord is #troublemakers, where leaders ask for your ideas.": "Discord의 전용 채널은 #troublemakers이며, 리더들이 당신의 의견을 묻는 곳입니다.",
+ "Trusted, active members who help leaders plan, with their own Discord channel. Leaders choose who joins. This is what they look for:": "리더의 계획을 돕는 믿을 수 있고 활발한 멤버로, 전용 Discord 채널이 있습니다. 누가 들어올지는 리더가 정합니다. 리더가 보는 기준:",
+ "{count}+ weeks in the clan": "클랜 가입 {count}주 이상",
+ "{count} days": "{count}일",
+ "Contribution score of {count}+": "기여 점수 {count} 이상",
+ "No strikes": "경고 없음",
+ "Your score shows after your first two weeks and your first full war.": "점수는 첫 2주와 첫 번째 전체 전쟁 이후에 표시됩니다.",
+ "You meet the guide. Keep it up, and a leader may invite you.": "기준을 충족했어요. 이대로 계속하면 리더가 초대할 수도 있어요.",
+ "Troublemaker": "Troublemaker",
+ "Turmoil Troublemakers": "Turmoil Troublemakers"
 }

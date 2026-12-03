@@ -6,6 +6,7 @@ import { discordJoinDate } from "./discord";
 import { ApiError } from "./errors";
 import { recordMemberProfile } from "./auth";
 import { iso, memberFromRow } from "./mappers";
+import { TROUBLEMAKER_ROLE_NAME } from "../troublemakers";
 
 /** Never remove more than this share of the roster in one go; something is probably wrong with Discord. */
 const MAX_REMOVAL_SHARE = 0.3;
@@ -27,14 +28,37 @@ export interface GuildMember {
   joined_at?: string | null;
 }
 
-/** The clan's Discord role ("Turmoil" unless DISCORD_CLAN_ROLE_NAME says otherwise). */
-export async function clanRoleId(token: string, fetcher: typeof fetch): Promise<string | null> {
-  if (process.env.DISCORD_ROLE_ID) return process.env.DISCORD_ROLE_ID;
+/** A Discord role's id from its name (any case), or null when Discord can't say. */
+async function roleIdByName(name: string, token: string, fetcher: typeof fetch): Promise<string | null> {
   const response = await fetcher(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId())}/roles`, { headers: { Authorization: `Bot ${token}` } });
   if (!response.ok) return null;
   const roles = await response.json() as { id: string; name: string }[];
-  const wanted = (process.env.DISCORD_CLAN_ROLE_NAME || "Turmoil").toLowerCase();
+  const wanted = name.toLowerCase();
   return Array.isArray(roles) ? roles.find((role) => String(role?.name ?? "").toLowerCase() === wanted)?.id ?? null : null;
+}
+
+/** The clan's Discord role ("Turmoil" unless DISCORD_CLAN_ROLE_NAME says otherwise). */
+export async function clanRoleId(token: string, fetcher: typeof fetch): Promise<string | null> {
+  if (process.env.DISCORD_ROLE_ID) return process.env.DISCORD_ROLE_ID;
+  return roleIdByName(process.env.DISCORD_CLAN_ROLE_NAME || "Turmoil", token, fetcher);
+}
+
+/** The Turmoil Troublemakers role (trusted, active members), or null if it can't be found. */
+async function troublemakerRoleId(token: string, fetcher: typeof fetch): Promise<string | null> {
+  try { return await roleIdByName(TROUBLEMAKER_ROLE_NAME, token, fetcher); } catch { return null; }
+}
+
+/**
+ * Marks who has the Turmoil Troublemakers role on Discord; only changes are written. Without the
+ * role (not found, or Discord didn't say), nothing changes.
+ */
+async function saveTroublemakers(tx: SqlConnection, guildMembers: GuildMember[], roleId: string | null): Promise<void> {
+  if (!roleId) return;
+  const holders = new Set(guildMembers.filter((member) => member.roles?.includes(roleId)).map((member) => member.user?.id ?? ""));
+  for (const row of await tx.query("SELECT id, discord_id, troublemaker FROM app_members")) {
+    const has = holders.has(String(row.discord_id));
+    if (has !== (row.troublemaker === true)) await tx.query("UPDATE app_members SET troublemaker = $2 WHERE id = $1", [row.id, has]);
+  }
 }
 
 /** Every server member, read with the site's bot. */
@@ -119,10 +143,12 @@ export async function syncDiscordMembers(dependencies: { db?: Database; fetcher?
   const present = new Set(guildMembers.filter((member) => !requiredRole || member.roles?.includes(requiredRole)).map((member) => member.user!.id!));
   const roleId = await clanRoleId(token, fetcher);
   const clanMembers = roleId ? guildMembers.filter((member) => member.roles?.includes(roleId)) : [];
+  const troublemakersRole = await troublemakerRoleId(token, fetcher);
   const db = dependencies.db ?? await database();
   return db.transaction(async (tx) => {
     await lockAdministration(tx, db.dialect);
     await saveJoinDates(tx, guildMembers);
+    await saveTroublemakers(tx, guildMembers, troublemakersRole);
     const members = await tx.query("SELECT id, discord_id, username, role, active, avatar_url FROM app_members");
     const autoRemoved = new Set((await tx.query("SELECT member_id FROM member_auto_removals")).map((row) => String(row.member_id)));
     const active = members.filter((row) => row.active === true);
