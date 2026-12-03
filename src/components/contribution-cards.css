@@ -112,7 +112,7 @@
   min-height: 48px;
   padding: 6px 12px 6px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 30%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 24%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
   color: var(--text);
   font-size: 13px;
   font-weight: 700;

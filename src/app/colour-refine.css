@@ -35,7 +35,11 @@
 }
 
 /* 2. Readable text: no grey that fades into the background, and a lighter battle red. */
-.app-shell .contrib-rank.none { color: var(--subtle); }
+.app-shell .contrib-rank.none { color: var(--muted); }
+.app-shell .war-day-done header span,
+.app-shell .war-day-done .war-day-badge.hold,
+.app-shell .war-day-done .war-day-clan dd,
+.app-shell .war-day-done .war-day-clan dt { color: var(--text); }
 .app-shell .war-week-now.tone-battle .war-week-kicker,
 .app-shell .home-badge.battle { color: var(--danger); }
 
