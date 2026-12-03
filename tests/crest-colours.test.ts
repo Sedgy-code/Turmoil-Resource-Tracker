@@ -38,6 +38,7 @@ const KEPT: { file: string; selector?: RegExp; why: string }[] = [
   { file: "src/app/clan-theme.css", selector: /\.cosmetic-(accent|frame)-/, why: "name colours and frames members buy in the Reward Shop" },
   { file: "src/components/spending-order.css", selector: /^\.spend-(post-preview|discord|embed)/, why: "the preview of a Discord post looks like Discord" },
   { file: "src/components/builds.css", selector: /^\.builds-(discord|embed)/, why: "the preview of a Discord post looks like Discord" },
+  { file: "src/components/guide-posts.css", selector: /^\.guide-(discord|message|embed|text|code|gallery)/, why: "the preview of the guide posts looks like Discord" },
 ];
 
 type Rgba = { r: number; g: number; b: number; a: number };
