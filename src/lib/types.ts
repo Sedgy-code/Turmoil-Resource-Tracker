@@ -267,8 +267,19 @@ export interface AscensionsResponse {
 export interface ClanDaysResponse {
   week: string;
   days: number[];
-  /** A save week: leadership expects to lose this war, so nobody spends (there are no clan days). */
+  /** A save week: leadership expects to lose this war, so nobody spends (there are no Fight Days). */
   saveWeek: boolean;
+  /** The vials plan for that week's Clan Tech Race: null until someone sets it. */
+  vials: import("./war-plan").Vials | null;
+  /** Donate X: the vials each member donates this race. */
+  vialsAmount: number | null;
+  vialsNote: string;
+  vialsSource: import("./war-plan").VialsSource;
+  /**
+   * After a leader's save (or for leaders, when a ping is still owed): whether #war-plan got the
+   * change, and whether members still need their ping. Absent when #war-plan isn't involved.
+   */
+  post?: { updated: boolean; pingOwed: boolean } | null;
 }
 export interface WarDayRow {
   member: Member | null;
