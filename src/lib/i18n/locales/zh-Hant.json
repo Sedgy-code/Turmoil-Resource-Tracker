@@ -1550,5 +1550,8 @@
  "🎉 Your first save! Two quick extras": "🎉 首次儲存！還有兩件小事",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 首次儲存！你的數字已計入公會總計。",
  "💰 Good saver": "💰 會存也會用",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 連續 {count} 週！感謝你讓公會的數字保持最新。"
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 連續 {count} 週！感謝你讓公會的數字保持最新。",
+ "{days}d {hours}h": "{days} 天 {hours} 小時",
+ "{hours}h {minutes}m": "{hours} 小時 {minutes} 分鐘",
+ "{minutes}m": "{minutes} 分鐘"
 }

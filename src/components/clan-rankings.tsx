@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 import { ASCENSIONS_UPDATED, PILLAR_LABELS } from "@/lib/ascension";
 import { downloadRows } from "@/lib/csv";
-import { useT } from "@/lib/i18n";
+import { useLanguage, useT } from "@/lib/i18n";
+import { utcDateTime } from "@/lib/war-calendar";
 import { filterPlanningIssues, memberPlanningIssues, type PlanningIssueKey } from "@/lib/planning-completeness";
 import { EMPTY_RESOURCES, RESOURCE_FIELDS, numberFormat, type ResourceKey } from "@/lib/resources";
 import type { AscensionPillar, AscensionsResponse, DashboardResponse, Member, WarEstimate, WarRates, WarTech } from "@/lib/types";
@@ -265,7 +266,7 @@ function MemberResources({
   admin: boolean;
   snapshotId: string | null;
 }) {
-  const t = useT();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
   const ascending = useAscending(week);
@@ -453,7 +454,7 @@ function MemberResources({
                   <td
                     className="updated-cell"
                     title={
-                      entry ? new Date(entry.updatedAt).toLocaleString() : ""
+                      entry ? utcDateTime(entry.updatedAt, language) : ""
                     }
                   >
                     {entry ? (

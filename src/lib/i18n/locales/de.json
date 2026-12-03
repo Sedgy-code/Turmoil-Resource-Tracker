@@ -1550,5 +1550,8 @@
  "🎉 Your first save! Two quick extras": "🎉 Zum ersten Mal gespeichert! Noch zwei kurze Extras",
  "🎉 Your first save! Welcome to the clan’s numbers.": "🎉 Zum ersten Mal gespeichert! Willkommen in den Clan-Zahlen.",
  "💰 Good saver": "💰 Guter Sparer",
- "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} Wochen in Folge! Danke, dass du die Clan-Zahlen aktuell hältst."
+ "🔥 {count} weeks in a row! Thanks for keeping the clan’s numbers fresh.": "🔥 {count} Wochen in Folge! Danke, dass du die Clan-Zahlen aktuell hältst.",
+ "{days}d {hours}h": "{days} T. {hours} Std.",
+ "{hours}h {minutes}m": "{hours} Std. {minutes} Min.",
+ "{minutes}m": "{minutes} Min."
 }

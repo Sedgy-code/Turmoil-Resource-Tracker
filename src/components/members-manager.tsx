@@ -5,6 +5,7 @@ import { ArrowDownToLine, History, LoaderCircle, Search, ShieldCheck, Swords, Us
 import { api } from "@/lib/api-client";
 import { downloadRows } from "@/lib/csv";
 import { useLanguage } from "@/lib/i18n";
+import { utcDateTime } from "@/lib/war-calendar";
 import type { ClanSettings, Member, MembersResponse } from "@/lib/types";
 import { Freshness } from "./freshness";
 import { MemberHistoryPanel } from "./member-history";
@@ -265,7 +266,7 @@ export function MembersManager({
                     data-label={t("Last resource update")}
                     title={
                       member.lastUpdatedAt
-                        ? new Date(member.lastUpdatedAt).toLocaleString()
+                        ? utcDateTime(member.lastUpdatedAt, language)
                         : ""
                     }
                   >

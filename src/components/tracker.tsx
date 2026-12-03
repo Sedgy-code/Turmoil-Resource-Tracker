@@ -492,6 +492,7 @@ function TrackerApp({ view }: { view: View }) {
             {user.role === "ADMIN" && <button
               className="icon-button mobile-menu"
               aria-label={t("Open navigation")}
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={22} />
