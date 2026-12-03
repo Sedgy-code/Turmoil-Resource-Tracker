@@ -117,7 +117,8 @@ test("PostgreSQL preserves legacy data, live banks, snapshots, planning, rewards
 
     const inventory = { ...EMPTY_RESOURCES, skillTickets: 159, mountKeys: 79, hammers: 20, eggsPetsTotal: 30 };
     const costs = { fiveSkills: 200, mount: 40 };
-    const details = { ...CHANCE_PLANNING_DETAILS, skillLevel: 46, mountLevel: 72, extraMountChancePercent: 20, extraPetSummonPercent: 25 };
+    // Saving needs a forge level (1–50) on top of the version 2 chance details.
+    const details = { ...CHANCE_PLANNING_DETAILS, skillLevel: 46, mountLevel: 72, extraMountChancePercent: 20, extraPetSummonPercent: 25, forgeLevel: 30 };
     const versionsBeforeRejectedSave = (await db.query("SELECT id FROM bank_versions WHERE member_id=$1", [memberId])).length;
     await assert.rejects(saveBank(member, { resources: inventory, notes: "Legacy costs and missing chances are incomplete" }, db), failure("BANK_INCOMPLETE"));
     assert.equal((await db.query("SELECT id FROM bank_versions WHERE member_id=$1", [memberId])).length, versionsBeforeRejectedSave);
@@ -187,9 +188,11 @@ test("PostgreSQL preserves legacy data, live banks, snapshots, planning, rewards
 
     const plan = await createSnipe(leader, { title: "PostgreSQL planning smoke",startsAt: new Date(Date.now() + 86_400_000).toISOString(),activities: ["hammers"] }, db);
     const attendance = await respondToSnipe(member, plan.id, { answer: "yes" }, db);
-    assert.deepEqual(attendance.counts, { yes: 1,no: 0,unanswered: 1 });
-    assert.equal(attendance.estimate.minimum, 50);
-    assert.equal(attendance.estimate.maximum, 125);
+    assert.deepEqual(attendance.counts, { yes: 1,maybe: 0,no: 0,unanswered: 1 });
+    // A known forge level scores hammers at its expected points, not the general range:
+    // forge level 30 expects 3 points a hammer, so 25 hammers are exactly 75 points.
+    assert.equal(attendance.estimate.minimum, 75);
+    assert.equal(attendance.estimate.maximum, 75);
     assert.equal((await getDew(member, db)).snipeRewardEarned, false);
     const startedAt = new Date(Math.max(Date.now() - 1000, new Date(`${week}T00:00:00Z`).getTime())).toISOString();
     await db.query("UPDATE snipe_plans SET starts_at=$2 WHERE id=$1", [plan.id, startedAt]);

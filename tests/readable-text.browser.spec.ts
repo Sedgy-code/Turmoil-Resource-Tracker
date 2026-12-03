@@ -3,9 +3,10 @@ import { test, expect, type Page } from "@playwright/test";
 
 // On a phone, the numbers and labels people read are at least 12px, and the key figures about 13px.
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000";
+// On GitHub (CI is set) the tests use Playwright's own Chromium, not the computer's.
 const executablePath =
   process.env.CHROMIUM_PATH ||
-  (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
+  (!process.env.CI && existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 test.use({
   baseURL,
   browserName: "chromium",

@@ -207,7 +207,7 @@ In a second terminal, run:
 npm run test:browser
 ```
 
-These workflows run only against demo mode, ensure the required sample entries have valid prices, and restore the resource values, valid costs, and member settings changed during each test. For an isolated test database, also set `LOCAL_DATABASE_PATH=.data/turmoil-browser-tests` when starting the server. The suite uses `/usr/bin/chromium` if present. Set `CHROMIUM_PATH` to another system Chromium executable, or install Playwright's browser with `npx playwright install chromium`. The default test origin is `http://localhost:3000`; set `PLAYWRIGHT_BASE_URL` and the matching server `APP_URL` if using another origin.
+These workflows run only against demo mode, ensure the required sample entries have valid prices, and restore the resource values, valid costs, and member settings changed during each test. For an isolated test database, also set `LOCAL_DATABASE_PATH=.data/turmoil-browser-tests` when starting the server. The suite uses `/usr/bin/chromium` if present (except on GitHub, where it uses Playwright's own Chromium). Set `CHROMIUM_PATH` to another system Chromium executable, or install Playwright's browser with `npx playwright install chromium`. The default test origin is `http://localhost:3000`; set `PLAYWRIGHT_BASE_URL` and the matching server `APP_URL` if using another origin.
 
 ## Troubleshooting
 
