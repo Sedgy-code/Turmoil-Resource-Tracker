@@ -98,17 +98,17 @@ html.home-screen-app body {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1.5px solid #e2ad3c99;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 60%, transparent);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #2f250b, #120e05);
-  color: #f6c95a;
-  box-shadow: 0 6px 18px #000b, 0 0 12px #e2ad3c33;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold) 15%, var(--bg)), var(--bg));
+  color: var(--gold);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--bg) 75%, transparent), 0 0 12px color-mix(in srgb, var(--gold) 20%, transparent);
   pointer-events: none;
 }
 .pull-refresh.ready {
-  border-color: #ffd56b;
-  color: #ffd56b;
-  box-shadow: 0 6px 18px #000b, 0 0 18px #ffd56b77;
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--bg) 75%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 45%, transparent);
 }
 .pull-refresh.refreshing svg {
   animation: pull-refresh-spin 0.8s linear infinite;
@@ -121,5 +121,5 @@ html.home-screen-app body {
 }
 
 /* Offline: one calm line at the top of the page. */
-.offline-banner { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 10px 14px; border: 1.5px dashed #c9d4e3; border-radius: 14px; background: #0f1a1f; color: #f2f5f8; font-size: 14.5px; line-height: 1.4; }
-.offline-banner svg { flex-shrink: 0; color: #a6acfe; }
+.offline-banner { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 10px 14px; border: 1.5px dashed var(--text); border-radius: 14px; background: var(--panel); color: var(--text); font-size: 14.5px; line-height: 1.4; }
+.offline-banner svg { flex-shrink: 0; color: var(--muted); }

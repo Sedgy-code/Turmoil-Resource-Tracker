@@ -14,14 +14,14 @@
   flex-shrink: 0;
   width: 48px;
   height: 44px;
-  border: 1.5px solid #e2ad3c99;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 60%, transparent);
   border-radius: 14px;
-  background: linear-gradient(180deg, #2b2209, #141005);
-  color: #ffd56b;
-  box-shadow: 0 0 14px -4px #e2ad3c88;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 15%, var(--bg)), color-mix(in srgb, var(--gold) 5%, var(--bg)));
+  color: var(--gold);
+  box-shadow: 0 0 14px -4px color-mix(in srgb, var(--gold) 55%, transparent);
   cursor: pointer;
 }
-.contrib-options-toggle.open { border-color: #ffd56b; box-shadow: 0 0 0 1px #ffd56b55, 0 0 18px -2px #e2ad3c; }
+.contrib-options-toggle.open { border-color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 18px -2px var(--gold); }
 .contrib-options { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 21px 12px; }
 .contrib-options button,
 .member-resources .contrib-status button {
@@ -31,7 +31,7 @@
   border: 1px solid var(--chip-line);
   border-radius: 14px;
   background: var(--chip-bg);
-  color: #d6e1ef;
+  color: var(--text);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -41,7 +41,7 @@
 .member-resources .contrib-status button.active {
   border-color: var(--chosen-line);
   background: var(--chosen-bg);
-  color: #ffd56b;
+  color: var(--gold);
   box-shadow: var(--chosen-glow);
 }
 
@@ -68,38 +68,38 @@
   min-width: 30px;
   padding: 3px 7px;
   border-radius: 8px;
-  background: #ffffff12;
-  color: #eef3f8;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
   font-size: 13px;
   font-weight: 800;
   text-align: center;
 }
-.member-resources .contrib-status button.active span { background: #ffd56b; color: #2a1d02; }
+.member-resources .contrib-status button.active span { background: var(--gold); color: var(--on-gold); }
 .member-resources .contrib-status button > i { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; }
-.member-resources .contrib-status .updated > i { background: #2fe46c; box-shadow: 0 0 7px #2fe46c; }
-.member-resources .contrib-status .pending > i { background: #ffc53d; box-shadow: 0 0 7px #ffc53d; }
-.member-resources .contrib-status .all > svg { color: #ffd56b; filter: drop-shadow(0 0 4px #ffcf4d88); }
-.member-resources .contrib-status .ascending > svg { flex-shrink: 0; color: #6cf59a; filter: drop-shadow(0 0 4px #2fe46c88); }
+.member-resources .contrib-status .updated > i { background: var(--emerald); box-shadow: 0 0 7px var(--emerald); }
+.member-resources .contrib-status .pending > i { background: var(--gold); box-shadow: 0 0 7px var(--gold); }
+.member-resources .contrib-status .all > svg { color: var(--gold); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--gold) 55%, transparent)); }
+.member-resources .contrib-status .ascending > svg { flex-shrink: 0; color: var(--emerald); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--emerald) 55%, transparent)); }
 .member-resources.view-table .table-scroll-hint { justify-content: flex-end; margin: 0 21px 8px; font-size: 12px; color: var(--muted); }
 
 /* The cards */
 .contrib-boards { display: grid; gap: 14px; padding: 2px 21px 16px; }
 .contrib-board {
-  --tone: #3ee67a;
+  --tone: var(--emerald);
   min-width: 0;
   overflow: hidden;
   border: 1.5px solid color-mix(in srgb, var(--tone) 70%, transparent);
   border-radius: 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 9%, #0f1715), #0c1412 72%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 9%, var(--panel)), var(--sidebar) 72%);
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--tone) 60%, transparent), inset 0 0 22px -12px color-mix(in srgb, var(--tone) 45%, transparent);
 }
-.contrib-board.tone-green { --tone: #3ee67a; }
-.contrib-board.tone-gold { --tone: #f2b33c; }
-.contrib-board.tone-violet { --tone: #a070ff; }
-.contrib-board.tone-ice { --tone: #3fbfff; }
-.contrib-board.tone-teal { --tone: #2fe4a8; }
-.contrib-board.tone-pink { --tone: #e84fd0; }
-.contrib-board.tone-peach { --tone: #f0a878; }
+.contrib-board.tone-green { --tone: var(--emerald); }
+.contrib-board.tone-gold { --tone: var(--gold); }
+.contrib-board.tone-violet { --tone: var(--emerald); }
+.contrib-board.tone-ice { --tone: var(--gold); }
+.contrib-board.tone-teal { --tone: var(--emerald); }
+.contrib-board.tone-pink { --tone: var(--gold); }
+.contrib-board.tone-peach { --tone: var(--emerald); }
 
 .contrib-head,
 .contrib-row {
@@ -113,7 +113,7 @@
   padding: 6px 12px 6px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 30%, transparent), color-mix(in srgb, var(--tone) 8%, transparent));
-  color: #eef3f8;
+  color: var(--text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -139,23 +139,23 @@
   padding: 3px 12px 3px 8px;
   font-size: 14px;
 }
-.contrib-row:nth-child(even) { background: #ffffff05; }
+.contrib-row:nth-child(even) { background: color-mix(in srgb, var(--text) 2%, transparent); }
 .contrib-row.top {
   background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 24%, transparent), color-mix(in srgb, var(--tone) 6%, transparent));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tone) 35%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--tone) 35%, transparent);
 }
-.contrib-row.me { background: #ffd56b12; box-shadow: inset 3px 0 0 #ffd56b; }
+.contrib-row.me { background: color-mix(in srgb, var(--gold) 7%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
 .contrib-gap { padding: 0 0 2px; color: var(--muted); line-height: 1; text-align: center; }
 .contrib-member { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .contrib-member .avatar { flex-shrink: 0; width: 24px; height: 24px; font-size: 8px; }
-.contrib-name { min-width: 0; overflow: hidden; color: #eef3f8; font-weight: 600; }
+.contrib-name { min-width: 0; overflow: hidden; color: var(--text); font-weight: 600; }
 .contrib-name .member-name { display: flex; align-items: center; min-width: 0; }
 .contrib-name .member-name > :not(.member-name-text) { flex-shrink: 0; }
 .contrib-name .member-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.contrib-name:hover .member-name-text,
 a.contrib-name:focus-visible .member-name-text { text-decoration: underline; text-underline-offset: 3px; }
 .contrib-member .you-badge { flex-shrink: 0; padding: 1px 5px; font-size: 12px; }
-.contrib-ascending { flex-shrink: 0; color: #6cf59a; }
+.contrib-ascending { flex-shrink: 0; color: var(--emerald); }
 .contrib-value {
   display: inline-flex;
   align-items: center;
@@ -163,18 +163,18 @@ a.contrib-name:focus-visible .member-name-text { text-decoration: underline; tex
   gap: 4px;
   min-width: 78px;
   padding-left: 10px;
-  border-left: 1px solid #ffffff14;
-  color: #f2f5f8;
+  border-left: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   font-weight: 650;
   white-space: nowrap;
 }
-.contrib-value.missing { color: #f0c560; }
-.contrib-value.war { color: #ffd56b; }
+.contrib-value.missing { color: var(--gold); }
+.contrib-value.war { color: var(--gold); }
 
-/* Places: gold with a crown, blue, bronze, then plain numbers. */
+/* Places: gold with a crown, silver, bronze, then plain numbers. */
 .contrib-rank { justify-self: center; min-width: 26px; color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; }
-.contrib-rank.none { color: #4c5d6e; }
+.contrib-rank.none { color: var(--subtle); }
 .contrib-rank.medal {
   position: relative;
   display: inline-grid;
@@ -183,15 +183,15 @@ a.contrib-name:focus-visible .member-name-text { text-decoration: underline; tex
   height: 21px;
   padding: 0 6px;
   border-radius: 7px;
-  color: #fff;
+  color: var(--text);
   font-size: 12.5px;
   font-weight: 800;
-  text-shadow: 0 1px 0 #0006;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 40%, transparent);
 }
-.contrib-rank.m1 { background: linear-gradient(180deg, #ffe58a, #e3a227); color: #3a2505; text-shadow: none; box-shadow: inset 0 1px 0 #fff8, 0 0 10px -2px #ffcf4d; }
-.contrib-rank.m2 { background: linear-gradient(180deg, #8fd0ff, #2f74d6); box-shadow: inset 0 1px 0 #fff6, 0 0 10px -2px #4fa8ff; }
-.contrib-rank.m3 { background: linear-gradient(180deg, #ffb27a, #c85f26); box-shadow: inset 0 1px 0 #fff6, 0 0 10px -2px #ff8a4d; }
-.contrib-crown { position: absolute; top: -8px; left: 50%; width: 16px; height: 9px; margin-left: -8px; fill: #ffd56b; filter: drop-shadow(0 0 3px #ffcf4d); }
+.contrib-rank.m1 { background: linear-gradient(180deg, var(--gold-hover), var(--gold)); color: var(--on-gold); text-shadow: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 55%, transparent), 0 0 10px -2px var(--gold); }
+.contrib-rank.m2 { background: linear-gradient(180deg, var(--muted), var(--subtle)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 40%, transparent), 0 0 10px -2px transparent; }
+.contrib-rank.m3 { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 50%, var(--bg)), color-mix(in srgb, var(--gold) 30%, var(--bg))); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 40%, transparent), 0 0 10px -2px color-mix(in srgb, var(--gold) 45%, transparent); }
+.contrib-crown { position: absolute; top: -8px; left: 50%; width: 16px; height: 9px; margin-left: -8px; fill: var(--gold); filter: drop-shadow(0 0 3px var(--gold)); }
 .contrib-row.top { padding-top: 7px; }
 
 .contrib-more {
@@ -221,8 +221,8 @@ a.contrib-name:focus-visible .member-name-text { text-decoration: underline; tex
 .contrib-sort.stacked { flex-direction: column; justify-content: center; justify-self: stretch; gap: 2px; min-height: 44px; text-align: center; }
 .contrib-sort.stacked > span { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .contrib-sort.stacked strong { font-size: 11.5px; line-height: 1.15; white-space: normal; }
-.contrib-sort.stacked.on strong { color: #ffd56b; }
-.contrib-sort.stacked > svg:first-child { flex-shrink: 0; color: #ffd56b; }
+.contrib-sort.stacked.on strong { color: var(--gold); }
+.contrib-sort.stacked > svg:first-child { flex-shrink: 0; color: var(--gold); }
 .contrib-sort.stacked > span > svg { flex-shrink: 0; color: var(--tone); }
 .contrib-activity .contrib-value { min-width: 0; }
 .contrib-updated { display: flex; justify-content: flex-end; font-size: 12.5px; white-space: nowrap; }

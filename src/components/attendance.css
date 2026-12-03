@@ -3,7 +3,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #101611;
+  background: var(--panel);
 }
 .snipe-attendance-heading {
   display: flex;
@@ -24,13 +24,13 @@
   padding: 7px 9px;
   color: var(--text);
   font-size: 11px;
-  border: 1px solid #32503a;
+  border: 1px solid color-mix(in srgb, var(--emerald) 35%, var(--bg));
   border-radius: 6px;
-  background: #1c3021;
+  background: color-mix(in srgb, var(--emerald) 20%, var(--bg));
   overflow-wrap: anywhere;
 }
-.snipe-confirmed-list svg { flex-shrink: 0; color: #77cb8a; }
-.snipe-confirmed-list small { color: #a1c6a9; font-size: 9px; }
+.snipe-confirmed-list svg { flex-shrink: 0; color: var(--emerald); }
+.snipe-confirmed-list small { color: var(--muted); font-size: 9px; }
 .snipe-attendance-management { border-top: 1px solid var(--border); margin-top: 15px; padding-top: 4px; }
 .snipe-attendance-management h4 { color: var(--muted); font-size: 12px; margin: 15px 0 0; }
 .snipe-attendance-actions li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
@@ -62,10 +62,10 @@
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: #0c120e;
+  background: var(--sidebar);
   min-width: 0;
 }
-.snipe-checklist li.ticked { border-color: #3f7a4c; background: #18301f; }
+.snipe-checklist li.ticked { border-color: color-mix(in srgb, var(--emerald) 55%, var(--bg)); background: color-mix(in srgb, var(--emerald) 20%, var(--bg)); }
 .snipe-checklist label {
   display: flex;
   align-items: center;
@@ -81,18 +81,18 @@
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  accent-color: #4caf61;
+  accent-color: var(--emerald);
   cursor: pointer;
 }
-.snipe-said-yes { color: #9fd3a9; font-size: 12px; white-space: nowrap; }
-.snipe-said-maybe { color: #e6c46a; font-size: 12px; white-space: nowrap; }
-.snipe-needs-attendance { border-color: #d9a52b88 !important; color: #f0c560 !important; }
+.snipe-said-yes { color: var(--emerald); font-size: 12px; white-space: nowrap; }
+.snipe-said-maybe { color: var(--gold); font-size: 12px; white-space: nowrap; }
+.snipe-needs-attendance { border-color: color-mix(in srgb, var(--gold) 55%, transparent) !important; color: var(--gold) !important; }
 
 /* Check in: one big button while the snipe is on; calendar links before it starts. */
 .snipe-checkin { margin: 0 24px 16px; }
 .snipe-checkin-button { width: 100%; min-height: 52px; font-size: 16px; }
-.snipe-checkin-button span { margin-inline-start: 6px; padding: 2px 8px; border-radius: 999px; background: #1d140422; font-size: 12.5px; }
-.snipe-checked-in { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border: 1px solid #2fe46c77; border-radius: 14px; background: #0b2716; color: #6cf59a; font-weight: 700; }
+.snipe-checkin-button span { margin-inline-start: 6px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--on-gold) 15%, transparent); font-size: 12.5px; }
+.snipe-checked-in { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--emerald) 15%, var(--bg)); color: var(--emerald); font-weight: 700; }
 .snipe-calendar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 24px 16px; }
 .snipe-calendar .planning-button { min-height: 44px; }
 .snipe-calendar-google { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); font-size: 14px; font-weight: 650; }
@@ -126,13 +126,13 @@
 .snipe-assemble-meta .snipe-cancel-open { flex-shrink: 0; min-height: 40px; font-size: 13px; }
 
 /* Leaders: call a snipe off. Kept in History, marked Cancelled; Reopen undoes it. */
-.snipe-cancel-confirm { display: grid; gap: 12px; margin: -6px 24px 18px; padding: 14px 16px; border: 1px solid #e9958666; border-radius: 12px; background: #2a1412; }
+.snipe-cancel-confirm { display: grid; gap: 12px; margin: -6px 24px 18px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); border-radius: 12px; background: var(--danger-surface); }
 .snipe-cancel-confirm > p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.5; }
 .snipe-cancel-confirm .planning-form-actions { margin-top: 0; }
-.app-shell .snipe-cancel-confirm .snipe-cancel-button { background: linear-gradient(180deg, #f08c78, #d9604a); color: #1f0805; box-shadow: none; }
-.app-shell .snipe-cancel-confirm .snipe-cancel-button:hover:not(:disabled) { background: linear-gradient(180deg, #f6a08e, #e0705b); }
-.snipe-cancelled-chip { border-color: #e9958677 !important; color: #f0a596 !important; }
-.snipe-cancelled-note { margin-top: 6px; color: #f0a596; font-size: 12px; }
+.app-shell .snipe-cancel-confirm .snipe-cancel-button { background: linear-gradient(180deg, var(--danger), var(--danger)); color: var(--bg); box-shadow: none; }
+.app-shell .snipe-cancel-confirm .snipe-cancel-button:hover:not(:disabled) { background: linear-gradient(180deg, var(--danger), var(--danger)); }
+.snipe-cancelled-chip { border-color: color-mix(in srgb, var(--danger) 45%, transparent) !important; color: var(--danger) !important; }
+.snipe-cancelled-note { margin-top: 6px; color: var(--danger); font-size: 12px; }
 @media (max-width: 640px) {
   .snipe-cancel-confirm { margin-left: 16px; margin-right: 16px; }
   .snipe-cancel-confirm .planning-form-actions .planning-button { flex: 1; justify-content: center; }
