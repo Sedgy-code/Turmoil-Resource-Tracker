@@ -1890,10 +1890,10 @@ h1 {
   font-size: 12px;
 }
 .discord-button > svg:first-child {
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 .discord-button > svg:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .discord-button:hover {
   background: var(--gold-hover);
@@ -2270,11 +2270,15 @@ h1 {
   .sidebar {
     width: 225px;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    /* Hidden once it has slid away, so screen readers and the Tab key skip the closed menu. */
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s 0.2s;
     padding: 28px 16px 0;
   }
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease;
   }
   .sidebar-scrim {
     display: block;

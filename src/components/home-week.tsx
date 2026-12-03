@@ -121,8 +121,8 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
   const saveHint = saved
     ? streak >= 2 ? t("You earned 20 Clan Points. {count} weeks in a row!", { count: streak }) : t("You earned 20 Clan Points.")
     : war.day === 7
-      ? t("Earn 20 Clan Points. Please save before Day 1 starts, in {time}.", { time: countdown(war.nextDay, now) })
-      : t("Earn 20 Clan Points. The week closes in {time}.", { time: countdown(raceEnd(now), now) });
+      ? t("Earn 20 Clan Points. Please save before Day 1 starts, in {time}.", { time: countdown(war.nextDay, t, now) })
+      : t("Earn 20 Clan Points. The week closes in {time}.", { time: countdown(raceEnd(now), t, now) });
   const savedEntries = data.entries
     .filter((entry) => currentWeek(new Date(entry.updatedAt)) === week)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -273,7 +273,7 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
           <JobMark tone="slate" done={!!answer}><Target size={20} /></JobMark>
           <div className="home-job-text">
             <strong>{snipeTitle}<TermHelp term="snipe" /></strong>
-            <small>{displaySnipeTitle(snipe, t, language)} · {t("Starts in {time}", { time: countdown(new Date(snipe.startsAt), now) })}</small>
+            <small>{displaySnipeTitle(snipe, t, language)} · {t("Starts in {time}", { time: countdown(new Date(snipe.startsAt), t, now) })}</small>
           </div>
           <div className="home-choice" role="group" aria-label={t("Can you join this snipe?")}>
             <button aria-pressed={answer === "yes"} disabled={busy} onClick={() => void respond(snipe, "yes")}><Check size={16} />{t("Yes")}</button>
@@ -372,12 +372,12 @@ function HomeToday({ now, notify, memberId }: { now: Date; notify: (message: str
       {sub && <p className="home-today-sub">{sub}</p>}
       <p className="home-race">
         <VialIcon size={22} />
-        <span><strong>{t("Clan Tech Race")}</strong><TermHelp term="techRace" /> · {t("Knock-out in {time}", { time: countdown(war.nextDay, now) })}<br />{t("In clan missions, pick Clan Tech Vials first.")}</span>
+        <span><strong>{t("Clan Tech Race")}</strong><TermHelp term="techRace" /> · {t("Knock-out in {time}", { time: countdown(war.nextDay, t, now) })}<br />{t("In clan missions, pick Clan Tech Vials first.")}</span>
       </p>
       <div className="home-today-foot">
         {war.day < 7
-          ? <span className="home-today-time"><Clock size={14} />{t("Day {day} starts in {time}", { day: war.day + 1, time: countdown(war.nextDay, now) })}</span>
-          : !votes?.open && <span className="home-today-time"><Clock size={14} />{t("Next war starts in {time}", { time: countdown(war.weekEnd, now) })}</span>}
+          ? <span className="home-today-time"><Clock size={14} />{t("Day {day} starts in {time}", { day: war.day + 1, time: countdown(war.nextDay, t, now) })}</span>
+          : !votes?.open && <span className="home-today-time"><Clock size={14} />{t("Next war starts in {time}", { time: countdown(war.weekEnd, t, now) })}</span>}
         <Link className="home-link" href="/war">{t("See the war plan")}<ArrowRight size={15} /></Link>
       </div>
       </div>}

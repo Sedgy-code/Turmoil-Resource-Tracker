@@ -482,7 +482,7 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
           {waiting > 0 && <span className="spend-waiting" aria-label={t("{count} waiting for a leader", { count: waiting })}>{waiting}</span>}
           <Picture size={26} />
           <span>{t(SPEND_INFO[item.resource].label)}</span>
-          <small>{item.day === null ? "—" : item.today ? t("Today") : t("Day {day}", { day: item.day })}</small>
+          {item.day === null ? <small aria-hidden="true">—</small> : <small>{item.today ? t("Today") : t("Day {day}", { day: item.day })}</small>}
         </button>;
       })}
     </div>

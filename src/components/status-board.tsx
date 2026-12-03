@@ -102,7 +102,7 @@ export function StatusBoard({ notify }: { notify: (message: string, error?: bool
         return <div className="status-remind-all">
           <button type="button" className="button primary" disabled={busy !== null || waiting} onClick={() => void remindAll(counts.notStarted)}>
             {busy === "all" ? <LoaderCircle size={16} className="spin" /> : <Megaphone size={16} />}
-            {waiting ? t("Remind everyone again in {time}", { time: countdown(new Date(nextAt)) }) : t("Remind everyone not saved ({count})", { count: counts.notStarted })}
+            {waiting ? t("Remind everyone again in {time}", { time: countdown(new Date(nextAt), t) }) : t("Remind everyone not saved ({count})", { count: counts.notStarted })}
           </button>
           {board.lastReminder && <small className="status-nudged"><Bell size={13} aria-hidden="true" />{t("Reminded by {name}, {time}", { name: board.lastReminder.by, time: time(board.lastReminder.at) })}</small>}
         </div>;

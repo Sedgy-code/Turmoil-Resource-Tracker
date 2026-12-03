@@ -43,6 +43,7 @@ export function MemberAvatar({ member, small = false }: { member: IdentityMember
       className={`avatar${small ? " small" : ""}${frame?.style ? ` cosmetic-frame-${frame.style}` : ""}`}
       style={{ background: `color-mix(in srgb, var(--${tone}) 22%, var(--panel))`, color: `var(--${tone})` }}
       title={frame ? t(frame.name) : undefined}
+      aria-hidden="true"
     >
       {member.avatarUrl && !failed ? (
         <img src={member.avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
