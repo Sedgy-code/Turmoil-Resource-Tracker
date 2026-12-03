@@ -35,12 +35,13 @@ export function MemberAvatar({ member, small = false }: { member: IdentityMember
   const t = useT();
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [member.avatarUrl]);
-  const hue = [...member.username].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 360;
+  // Picture-less avatars take gold or emerald (the crest's colours), picked from the name so it never changes.
+  const tone = [...member.username].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 2 ? "emerald" : "gold";
   const frame = cosmeticItem(equippedCosmetics(member).frame, "frame");
   return (
     <span
       className={`avatar${small ? " small" : ""}${frame?.style ? ` cosmetic-frame-${frame.style}` : ""}`}
-      style={{ background: `hsl(${hue} 22% 25%)`, color: `hsl(${hue} 55% 80%)` }}
+      style={{ background: `color-mix(in srgb, var(--${tone}) 22%, var(--panel))`, color: `var(--${tone})` }}
       title={frame ? t(frame.name) : undefined}
       aria-hidden="true"
     >
