@@ -76,3 +76,24 @@ test("the Ranking page lists Troublemakers who are slipping", async ({ page }) =
   await noSidewaysScroll(page);
   await box.screenshot({ path: "test-results/troublemakers-ranking.png" });
 });
+
+test("the Ranking page shows Leader, Officer and Advisor tags from Discord roles", async ({ page }) => {
+  await demo(page);
+  await page.route("**/api/ranking", async (route) => {
+    const ranking = await (await route.fetch()).json() as ContributionRankingResponse;
+    const ranked = ranking.rows.filter((row) => !row.settling);
+    ranked[0].member.leadershipTitle = "LEADER";
+    ranked[1].member.leadershipTitle = "OFFICER";
+    ranked[2].member.leadershipTitle = "ADVISOR";
+    ranked[2].member.troublemaker = true;
+    await route.fulfill({ json: ranking });
+  });
+  await page.goto("/contribution-ranking");
+  await expect(page.locator(".rank-lead")).toHaveCount(3);
+  await expect(page.locator(".rank-lead", { hasText: "Clan Strategy and Policy Advisor" })).toBeVisible();
+  await expect(page.locator(".rank-lead", { hasText: "Leader" })).toBeVisible();
+  await expect(page.locator(".rank-lead", { hasText: "Officer" })).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.locator(".rank-table tbody tr").nth(2).screenshot({ path: "test-results/leadership-tags-ranking.png" });
+  await page.locator(".rank-table tbody").screenshot({ path: "test-results/leadership-tags-ranking-list.png" });
+});

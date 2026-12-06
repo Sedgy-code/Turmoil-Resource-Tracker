@@ -128,13 +128,17 @@ const APPROVED_EDITS = new Map([
     "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check #war-plan before you spend.",
     "War Day 1 starts **Tuesday 00:00 UTC** (Day 7 is Monday). Leadership may ask you to hold resources for a snipe, so check announcements before you spend.",
   ],
+  // Leadership roles (Ryan, 2026-12-06): TeddyFergo moved from Officers to Clan Strategy and Policy Advisor.
+  ["🪖 Officers - JBUC10 / Braxie", "🪖 Officers - JBUC10 / Braxie / TeddyFergo"],
 ]);
+/** Lines Ryan approved adding since the Sapphire posts. */
+const APPROVED_ADDITIONS = new Set(["🧭 Clan Strategy and Policy Advisors - RoyHuhMeah / TeddyFergo"]);
 const asPosted = (line: string) => APPROVED_EDITS.get(line) ?? line;
 
 test("the text is Sapphire's, word for word: every line of every card is in the old posts", () => {
   for (const card of allCards) {
     if (card.title) assert.ok(sapphire.includes(`**${card.title}**`), `title “${card.title}” is not in the old posts`);
-    for (const line of lines(card.description).map(asPosted)) assert.ok(sapphireLines.has(line), `“${line}” is not a line of the old posts`);
+    for (const line of lines(card.description).filter((item) => !APPROVED_ADDITIONS.has(item)).map(asPosted)) assert.ok(sapphireLines.has(line), `“${line}” is not a line of the old posts`);
     if (card.footer) {
       const shortened = card.footer.replace(/^Turmoil Guides · Game · /, "… ");
       assert.ok(sapphire.includes(`"${card.footer}"`) || sapphire.includes(`"${shortened}"`) || /unless noted|except the first/.test(sapphire), card.footer);
@@ -201,9 +205,9 @@ test("Quick Costs has its list once, with Skills at 37k–50k tickets", () => {
 test("#about-us: each banner, then its card", () => {
   const about = cards(channel("about-us"));
   assert.deepEqual(about.map((card) => [card.title ?? null, card.images.length, lines(card.description).length]), [
-    [null, 1, 0], ["Welcome to Turmoil - S27", 0, 1], [null, 1, 0], [null, 0, 7], [null, 1, 0], ["Turmoil", 0, 2],
+    [null, 1, 0], ["Welcome to Turmoil - S27", 0, 1], [null, 1, 0], [null, 0, 7], [null, 1, 0], ["Turmoil", 0, 3],
   ]);
-  for (const card of about) for (const line of lines(card.description).map(asPosted)) assert.ok(sapphireLines.has(line), line);
+  for (const card of about) for (const line of lines(card.description).filter((item) => !APPROVED_ADDITIONS.has(item)).map(asPosted)) assert.ok(sapphireLines.has(line), line);
   assert.ok(about.every((card) => !card.footer));
 });
 

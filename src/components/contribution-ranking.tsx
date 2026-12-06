@@ -10,6 +10,7 @@ import { MemberAvatar, MemberName } from "./member-identity";
 import { useSortable } from "./sortable";
 import { useStackFold } from "./stack-fold";
 import { slippingTroublemakers, TROUBLEMAKER_GUIDE } from "@/lib/troublemakers";
+import { LEADERSHIP_TAGS, type LeadershipTitle } from "@/lib/leadership-titles";
 import "./hoarding-watch.css";
 
 const METRIC_LABELS: Record<RankingMetric, string> = {
@@ -70,7 +71,8 @@ export function ContributionRanking() {
   const wars = (row: ContributionRow) => row.warsCounted > 0 && <small className="rank-sub">{t("{count} of {total} wars", { count: row.warsPlayed, total: row.warsCounted })}</small>;
   const joinedOn = (row: ContributionRow) => row.member.discordJoinedAt && <small className="rank-sub">{new Intl.DateTimeFormat(language, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(row.member.discordJoinedAt))}</small>;
   const lastSaved = (row: ContributionRow) => row.lastSavedAt ? t("{days} days ago", { days: Math.floor((Date.now() - new Date(row.lastSavedAt).getTime()) / 86_400_000) }) : t("Never");
-  const badges = (row: ContributionRow, strikes = true) => <>{row.member.troublemaker && <span className="rank-tm">😈 {t("Troublemaker")}</span>}{row.member.neverSignedIn && <span className="rank-never">{t("Never signed in")}</span>}{strikes && !!row.member.strikes && <span className="rank-never">⚠️ {t("{count} strikes", { count: row.member.strikes })}</span>}</>;
+  const leadershipTag = (title: LeadershipTitle) => ({ LEADER: t("Leader"), OFFICER: t("Officer"), ADVISOR: t("Clan Strategy and Policy Advisor") })[title];
+  const badges = (row: ContributionRow, strikes = true) => <>{row.member.leadershipTitle && <span className="rank-lead">{LEADERSHIP_TAGS[row.member.leadershipTitle].emoji} {leadershipTag(row.member.leadershipTitle)}</span>}{row.member.troublemaker && <span className="rank-tm">😈 {t("Troublemaker")}</span>}{row.member.neverSignedIn && <span className="rank-never">{t("Never signed in")}</span>}{strikes && !!row.member.strikes && <span className="rank-never">⚠️ {t("{count} strikes", { count: row.member.strikes })}</span>}</>;
   return <div className="hoard-page">
     <section className="panel hoard-intro">
       <div>

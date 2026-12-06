@@ -69,6 +69,8 @@
 .rule-input input { width: 90px; height: 38px; padding: 0 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 14px; font-weight: 700; }
 @media (max-width: 650px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
 .rank-tm { display: inline-block; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--emerald) 20%, var(--bg)); color: var(--emerald, var(--emerald)); font-size: 12px; }
+/* Leader, Officer and Clan Strategy and Policy Advisor (crest gold, from their Discord role). */
+.rank-lead { display: inline-block; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 20%, var(--bg)); color: var(--gold); font-size: 12px; }
 .rank-slipping h2 { margin: 0 0 6px; font-size: 18px; }
 .rank-slipping p { margin: 0 0 10px; color: var(--hw-cool, var(--text)); font-size: 14.5px; line-height: 1.45; }
 .rank-slipping ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

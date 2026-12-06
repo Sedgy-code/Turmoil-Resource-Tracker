@@ -71,7 +71,11 @@ export const GUIDE_CHANNELS: GuideChannel[] = [
       { images: [banner("mods-v2")] },
       {
         title: "Turmoil",
-        description: text("👑 Clan Leader - Sedgy", "🪖 Officers - JBUC10 / Braxie / TeddyFergo"),
+        description: text(
+          "👑 Clan Leader - Sedgy",
+          "🪖 Officers - JBUC10 / Braxie",
+          "🧭 Clan Strategy and Policy Advisors - RoyHuhMeah / TeddyFergo",
+        ),
         images: [],
       },
     ]],

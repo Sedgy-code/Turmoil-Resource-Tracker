@@ -1,5 +1,6 @@
 import type { Member, ResourceEntry } from "../types";
 import { cosmeticItem } from "../dew";
+import { isLeadershipTitle } from "../leadership-titles";
 import { normalizeResources, EMPTY_SUMMONING_COSTS, EMPTY_PLANNING_DETAILS, type SummoningCosts, type PlanningDetails } from "../resources";
 
 export function iso(value: unknown): string | null {
@@ -38,6 +39,8 @@ export function memberFromRow(row: Record<string, unknown>): Member {
     ...(row.discord_joined_at ? { discordJoinedAt: iso(row.discord_joined_at)! } : {}),
     // Has the Turmoil Troublemakers role on Discord (read in the Discord check).
     ...(row.troublemaker === true ? { troublemaker: true } : {}),
+    // Leader, Officer or Clan Strategy and Policy Advisor, from their Discord role.
+    ...(isLeadershipTitle(row.leadership_title) ? { leadershipTitle: row.leadership_title } : {}),
   };
 }
 export function entryFromRow(row: Record<string, unknown>): ResourceEntry {

@@ -1,4 +1,5 @@
 import type { ResourceKey, ResourceValues, SummoningCosts, PlanningDetails } from "./resources";
+import type { LeadershipTitle } from "./leadership-titles";
 
 export type MemberRole = "ADMIN" | "MEMBER";
 
@@ -27,6 +28,8 @@ export interface Member {
   remindersAllowed?: boolean;
   /** Has the Turmoil Troublemakers role on Discord (trusted, active members). */
   troublemaker?: boolean;
+  /** Leader, Officer or Clan Strategy and Policy Advisor, from their Discord role. */
+  leadershipTitle?: LeadershipTitle;
 }
 
 export interface ResourceEntry {
