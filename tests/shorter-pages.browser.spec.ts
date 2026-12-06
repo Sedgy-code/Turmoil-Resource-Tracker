@@ -135,3 +135,46 @@ test("the Tracker Guide opens each picture with a tap and has one card for the t
   await expect(levels.getByRole("img", { name: "Pets screen → tap ⓘ next to Summon. Use the Level number at the top." })).toBeVisible();
   await noSidewaysScroll(page);
 });
+
+test("Manage Members cards fit a phone: one-line names, no squeezed Discord IDs, nothing spilling out", async ({ page }) => {
+  await demo(page);
+  // Real Discord IDs are 18–19 digits, and a holiday makes the longest status ("Away until …").
+  await page.route(/\/api\/members(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { members: { username: string; discordId: string; holidayUntil?: string | null }[] };
+    body.members.forEach((member, index) => { member.discordId = String(710155781076549652n + BigInt(index)); });
+    body.members[1].username = "BabyChunTheGreatest";
+    body.members[1].holidayUntil = "2026-12-20";
+    await route.fulfill({ json: body });
+  });
+  await page.goto("/members");
+  const cards = page.locator("table.stack-table > tbody > tr");
+  await expect(cards.first()).toBeVisible();
+  await noSidewaysScroll(page);
+
+  // Folded, each card's title is one line of name, with no Discord ID wrapping over three lines.
+  for (const card of (await cards.all()).slice(0, 5)) {
+    const name = card.locator(".member-name").first();
+    const height = await name.evaluate((item) => item.getBoundingClientRect().height);
+    expect(height).toBeLessThan(34);
+    await expect(card.locator(".member-discord")).toBeHidden();
+  }
+
+  // Opened, the Discord ID sits on one line and every pill stays inside the card.
+  const away = cards.filter({ hasText: "BabyChunTheGreatest" });
+  await away.locator(".stack-toggle").click();
+  await expect(away.getByText("Away until 2026-12-20")).toBeVisible();
+  const id = away.locator(".member-discord");
+  await expect(id).toBeVisible();
+  expect(await id.evaluate((item) => item.getBoundingClientRect().height)).toBeLessThan(26);
+  const spills = await away.evaluate((row) => {
+    const edge = row.getBoundingClientRect();
+    const cells = [...row.querySelectorAll(":scope > td")];
+    return [...row.querySelectorAll(".status-badge, .role-badge, .roster-strikes")].filter((pill) => {
+      const box = pill.getBoundingClientRect();
+      const cell = cells.find((td) => td.contains(pill))!.getBoundingClientRect();
+      return box.right > Math.min(edge.right, cell.right) + 1 || box.left < Math.max(edge.left, cell.left) - 1;
+    }).map((pill) => pill.textContent);
+  });
+  expect(spills).toEqual([]);
+});
