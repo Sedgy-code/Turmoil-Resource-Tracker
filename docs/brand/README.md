@@ -19,7 +19,7 @@ Turmoil is a Forge Masters clan (tag TM, Server 27). Its look comes from the cla
 - Set text in `text`, secondary text and labels in `muted`, hints in `subtle`.
 - Use `gold` for what to tap or notice: primary buttons (`gold` fill, `on-gold` text, `gold-hover` under the pointer), the chosen tab or chip, key numbers and links. The bot's Discord embeds use `gold` as their colour bar.
 - Use `emerald` for live and active: the current page's dot, the live badge, "updated" dots.
-- Member tags on the ranking: leadership tags (👑 Leader, 🪖 Officer, 🧭 Clan Strategy and Policy Advisor) are `gold` text on a 20% `gold` tint; the 😈 Troublemaker tag is `emerald` on a 20% `emerald` tint. On Discord the Clan Strategy and Policy Advisor role is gold too.
+- Member tags on the ranking: each shows its Discord role's icon (`public/roles/*.svg`, the same badges as on Discord). Leadership tags (Leader, Officer, Clan Strategy and Policy Advisor) are `gold` text on a 20% `gold` tint; the Troublemaker tag is `emerald` on a 20% `emerald` tint. On Discord the Clan Strategy and Policy Advisor role is gold too.
 - Use `danger` for warnings, always beside a word, never colour alone. A warning badge sits on `danger-surface`.
 - Never use blue, indigo or purple: the crest has none. Glows and gradients stay within gold and emerald.
 - Show keyboard focus with a 2px solid `gold` outline, 4px out from the element.
