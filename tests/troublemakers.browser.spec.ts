@@ -101,3 +101,36 @@ test("the Ranking page shows Leader, Officer and Advisor tags from Discord roles
   await page.locator(".rank-table tbody tr").nth(2).screenshot({ path: "test-results/leadership-tags-ranking.png" });
   await page.locator(".rank-table tbody").screenshot({ path: "test-results/leadership-tags-ranking-list.png" });
 });
+
+test("a long name with badges and the Advisor tag still fits on a phone, score included", async ({ page }) => {
+  await demo(page);
+  await page.route("**/api/ranking", async (route) => {
+    const ranking = await (await route.fetch()).json() as ContributionRankingResponse;
+    const ranked = ranking.rows.filter((row) => !row.settling);
+    ranked[0].member.username = "Antoinelafoufou";
+    ranked[0].member.cosmetics = { ...ranked[0].member.cosmetics, badge: "war-ready" };
+    ranked[0].member.leadershipTitle = "ADVISOR";
+    ranked[0].member.troublemaker = true;
+    await route.fulfill({ json: ranking });
+  });
+  // Snipes and awards add badges beside every name (as on the live Hub).
+  const ids = ((await (await page.request.get("/api/ranking")).json()) as ContributionRankingResponse).rows.map((row) => row.member.id);
+  await page.route("**/api/recognition", (route) => route.fulfill({ json: {
+    snipes: { recent: Object.fromEntries(ids.map((id) => [id, 7])), total: {}, lastWeek: [] }, latestWar: null,
+    awards: { month: "2026-11", items: [{ award: "saver", memberIds: ids, value: 5 }, { award: "snipes", memberIds: ids, value: 9 }] },
+  } }));
+  await page.goto("/contribution-ranking");
+  const row = page.locator(".rank-table tbody tr").first();
+  await expect(row.locator(".rank-lead")).toBeVisible();
+  await expect(row.locator(".snipe-badge")).toBeVisible();
+  const right = (selector: string) => row.locator(selector).first().evaluate((element) => element.getBoundingClientRect().right);
+  // The score stays inside its card, left of the open button.
+  const card = await page.locator(".table-scroll").first().evaluate((element) => element.getBoundingClientRect().right);
+  expect(await right(".stack-key")).toBeLessThanOrEqual(card);
+  expect(await right(".stack-key")).toBeLessThanOrEqual(await row.locator(".stack-toggle").evaluate((element) => element.getBoundingClientRect().left));
+  expect(await right(".rank-lead")).toBeLessThanOrEqual(await right(".stack-key"));
+  // The place number stays on one line.
+  expect(await row.locator(".rank-place.stack-only").evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(40);
+  await noSidewaysScroll(page);
+  await row.screenshot({ path: "test-results/leadership-tags-long-name.png" });
+});

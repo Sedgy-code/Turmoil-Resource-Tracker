@@ -70,6 +70,16 @@
 @media (max-width: 650px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
 .rank-tm { display: inline-flex; align-items: center; gap: 4px; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--emerald) 20%, var(--bg)); color: var(--emerald, var(--emerald)); font-size: 12px; }
 .rank-lead img, .rank-tm img { flex: none; width: 14px; height: 14px; }
+/* Ranking cards on a phone: a long name with its badges wraps instead of pushing the score off
+   the screen, the tags stay as wide as their words, and the place number never breaks. */
+.rank-table .table-member > div { min-width: 0; }
+.rank-table .table-member strong { flex-wrap: wrap; row-gap: 2px; }
+.rank-table .table-member .member-name { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+.app-shell .rank-table.stack-table > tbody > tr > .stack-title { min-width: 0; }
+.rank-table .table-member > div > .rank-lead,
+.rank-table .table-member > div > .rank-tm,
+.rank-table .table-member > div > .rank-never { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: normal; }
+.rank-table .rank-place { flex: none; }
 /* Leader, Officer and Clan Strategy and Policy Advisor (crest gold, from their Discord role). */
 .rank-lead { display: inline-flex; align-items: center; gap: 4px; margin: 3px 0 0 4px; padding: 1px 6px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 20%, var(--bg)); color: var(--gold); font-size: 12px; }
 .rank-slipping h2 { margin: 0 0 6px; font-size: 18px; }
