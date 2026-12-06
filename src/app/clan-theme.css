@@ -1100,6 +1100,17 @@ body {
 .sidebar-profile strong > .member-name { display: inline; margin: 0; font-size: inherit; color: inherit; }
 .member-name > .member-cosmetic,
 .sidebar-profile .member-name > .member-cosmetic { display: inline; margin: 0 0 0 5px; font-size: 14px; color: inherit; }
+/* Discord role tags beside a member's name on every page (member-identity.tsx MemberTags): the
+   role's own icon and its name, on their own line under the name. Leadership tags are gold, the
+   Troublemaker tag emerald. Where a row only has room for one line, only the icons show. */
+.member-tags { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 4px; margin-top: 3px; }
+.member-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 7px 1px 4px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 1.35; white-space: normal; overflow-wrap: normal; text-align: start; }
+.member-tag img { flex: none; width: 14px; height: 14px; }
+.member-tag-lead { background: color-mix(in srgb, var(--gold) 20%, var(--bg)); color: var(--gold); }
+.member-tag-tm { background: color-mix(in srgb, var(--emerald) 20%, var(--bg)); color: var(--emerald); }
+:is(.contrib-name, .resource-table td.sticky-member, .sidebar-profile, .monthly-award-winners) .member-tags { flex-basis: auto; margin: 0 0 0 4px; flex-wrap: nowrap; }
+:is(.contrib-name, .resource-table td.sticky-member, .sidebar-profile, .monthly-award-winners) .member-tag { padding: 0; background: none; }
+:is(.contrib-name, .resource-table td.sticky-member, .sidebar-profile, .monthly-award-winners) .member-tag-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .member-title,
 .sidebar-profile .member-title,
 .table-member > div > .member-title { display: block; margin-top: 3px; color: var(--gold); font-size: 12px; line-height: 1.5; font-weight: 500; }

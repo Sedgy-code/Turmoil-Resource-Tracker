@@ -72,7 +72,7 @@ test("the Ranking page lists Troublemakers who are slipping", async ({ page }) =
   await expect(box).toBeVisible();
   await expect(box.locator("li")).toHaveCount(1);
   await expect(box).toContainText("Score 30");
-  await expect(page.locator(".rank-tm")).toHaveCount(2);
+  await expect(page.locator(".rank-table .member-tag-tm")).toHaveCount(2);
   await noSidewaysScroll(page);
   await box.screenshot({ path: "test-results/troublemakers-ranking.png" });
 });
@@ -89,14 +89,14 @@ test("the Ranking page shows Leader, Officer and Advisor tags from Discord roles
     await route.fulfill({ json: ranking });
   });
   await page.goto("/contribution-ranking");
-  await expect(page.locator(".rank-lead")).toHaveCount(3);
-  await expect(page.locator(".rank-lead", { hasText: "Clan Strategy and Policy Advisor" })).toBeVisible();
-  await expect(page.locator(".rank-lead", { hasText: "Leader" })).toBeVisible();
-  await expect(page.locator(".rank-lead", { hasText: "Officer" })).toBeVisible();
+  await expect(page.locator(".rank-table .member-tag-lead")).toHaveCount(3);
+  await expect(page.locator(".member-tag-lead", { hasText: "Clan Strategy and Policy Advisor" })).toBeVisible();
+  await expect(page.locator(".member-tag-lead", { hasText: "Leader" })).toBeVisible();
+  await expect(page.locator(".member-tag-lead", { hasText: "Officer" })).toBeVisible();
   // The same icons as the Discord roles, not emoji.
-  await expect(page.locator(".rank-lead img")).toHaveCount(3);
-  await expect(page.locator(".rank-tm img").first()).toHaveAttribute("src", "/roles/troublemaker.svg");
-  expect(await page.locator(".rank-lead img, .rank-tm img").evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await expect(page.locator(".rank-table .member-tag-lead img")).toHaveCount(3);
+  await expect(page.locator(".member-tag-tm img").first()).toHaveAttribute("src", "/roles/troublemaker.svg");
+  expect(await page.locator(".member-tag img").evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
   await noSidewaysScroll(page);
   await page.locator(".rank-table tbody tr").nth(2).screenshot({ path: "test-results/leadership-tags-ranking.png" });
   await page.locator(".rank-table tbody").screenshot({ path: "test-results/leadership-tags-ranking-list.png" });
@@ -121,16 +121,38 @@ test("a long name with badges and the Advisor tag still fits on a phone, score i
   } }));
   await page.goto("/contribution-ranking");
   const row = page.locator(".rank-table tbody tr").first();
-  await expect(row.locator(".rank-lead")).toBeVisible();
+  await expect(row.locator(".member-tag-lead")).toBeVisible();
   await expect(row.locator(".snipe-badge")).toBeVisible();
   const right = (selector: string) => row.locator(selector).first().evaluate((element) => element.getBoundingClientRect().right);
   // The score stays inside its card, left of the open button.
   const card = await page.locator(".table-scroll").first().evaluate((element) => element.getBoundingClientRect().right);
   expect(await right(".stack-key")).toBeLessThanOrEqual(card);
   expect(await right(".stack-key")).toBeLessThanOrEqual(await row.locator(".stack-toggle").evaluate((element) => element.getBoundingClientRect().left));
-  expect(await right(".rank-lead")).toBeLessThanOrEqual(await right(".stack-key"));
+  expect(await right(".member-tag-lead")).toBeLessThanOrEqual(await right(".stack-key"));
   // The place number stays on one line.
   expect(await row.locator(".rank-place.stack-only").evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(40);
   await noSidewaysScroll(page);
   await row.screenshot({ path: "test-results/leadership-tags-long-name.png" });
+});
+
+test("the role tags show beside members' names on other pages too", async ({ page }) => {
+  await demo(page);
+  // Every member list gets its members through the same name component; give everyone a title.
+  const titles = ["LEADER", "OFFICER", "ADVISOR"] as const;
+  await page.route("**/api/**", async (route) => {
+    const response = await route.fetch();
+    const type = response.headers()["content-type"] ?? "";
+    if (!type.includes("json")) return route.fulfill({ response });
+    const text = (await response.text()).replace(/"username":"([^"]*)"/g, (match) => `${match},"leadershipTitle":"${titles[match.length % 3]}","troublemaker":true`);
+    await route.fulfill({ response, body: text });
+  });
+  for (const path of ["/members", "/clan", "/contribution-ranking"]) {
+    await page.goto(path);
+    await expect(page.locator(".table-member .member-tag-lead:visible, .contrib-name .member-tag-lead:visible").first()).toBeVisible();
+    await expect(page.locator(".table-member .member-tag-tm:visible, .contrib-name .member-tag-tm:visible").first()).toBeVisible();
+    await noSidewaysScroll(page);
+  }
+  await page.goto("/members");
+  await page.screenshot({ path: "test-results/role-tags-members.png" });
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
