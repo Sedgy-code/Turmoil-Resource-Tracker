@@ -108,7 +108,7 @@ test("a long name with badges and the Advisor tag still fits on a phone, score i
     const ranking = await (await route.fetch()).json() as ContributionRankingResponse;
     const ranked = ranking.rows.filter((row) => !row.settling);
     ranked[0].member.username = "Antoinelafoufou";
-    ranked[0].member.cosmetics = { ...ranked[0].member.cosmetics, badge: "war-ready" };
+    ranked[0].member.cosmetics = { badge: "war-ready", title: null, accent: null, frame: null };
     ranked[0].member.leadershipTitle = "ADVISOR";
     ranked[0].member.troublemaker = true;
     await route.fulfill({ json: ranking });
