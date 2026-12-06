@@ -212,7 +212,7 @@ export function MembersManager({
           </div>
         )}
         <div className="table-scroll">
-          <table className="management-table stack-table">
+          <table className="management-table stack-table members-roster">
             <thead>
               <tr>
                 {rosterHeader("member", t("Member"))}
@@ -238,7 +238,7 @@ export function MembersManager({
                           )}
                         </strong>
                         <MemberTitle member={member} />
-                        <span>Discord · {member.discordId}{member.neverSignedIn ? ` · ${t("Never signed in")}` : ""}</span>
+                        <span className="member-discord">Discord · {member.discordId}{member.neverSignedIn ? ` · ${t("Never signed in")}` : ""}</span>
                       </div>
                     </div>
                   </td>
@@ -250,7 +250,7 @@ export function MembersManager({
                       {member.role === "ADMIN" ? t("Admin") : t("Member")}
                     </span>
                   </td>
-                  <td data-label={t("Status")}>
+                  <td className="stack-wide" data-label={t("Status")}>
                     <span
                       className={`status-badge ${member.active ? "active-status" : "inactive-status"}`}
                     >
