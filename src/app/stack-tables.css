@@ -85,12 +85,16 @@
   .stack-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
   .app-shell table.stack-table .member-actions { flex-direction: row; flex-wrap: wrap; gap: 8px; }
 
-  /* Member cards: the name stays on one line (badges keep their place, a long name ends in …),
+  /* Member cards: a long name ends in …, and badges and role tags that don't fit beside it wrap
+     onto the next line instead of pushing the card wider than the screen. */
+  .app-shell table.stack-table > tbody > tr > .stack-title { min-width: 0; }
+  .app-shell table.stack-table .table-member > .rank-place { flex: none; }
+  /* Member cards (before badges and tags could wrap): the name stays on one line (badges keep their place, a long name ends in …),
      the Discord ID shows on one line once the card is open, and pills such as "Away until …" wrap
      inside their column instead of running into the next one. */
   .app-shell table.stack-table .table-member > div { min-width: 0; }
-  .app-shell table.stack-table .table-member strong { flex-wrap: nowrap; min-width: 0; }
-  .app-shell table.stack-table .table-member .member-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .app-shell table.stack-table .table-member strong { flex-wrap: wrap; min-width: 0; }
+  .app-shell table.stack-table .table-member .member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; }
   .app-shell table.stack-table .table-member .member-name > :not(.member-name-text) { flex-shrink: 0; }
   .app-shell table.stack-table .table-member .member-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .app-shell table.stack-table .member-discord { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }

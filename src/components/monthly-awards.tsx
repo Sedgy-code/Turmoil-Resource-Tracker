@@ -32,7 +32,7 @@ export function MonthlyAwardsPanel({ members }: { members: Member[] }) {
         <span className="monthly-award-emoji" aria-hidden="true">{award.emoji}</span>
         <div>
           <strong>{t(award.title)}</strong>
-          <span className="monthly-award-winners">{winners.length > 6 ? t("{count} members", { count: winners.length }) : winners.map((member, index) => <span key={member.id}>{index > 0 && ", "}<MemberName member={member} /></span>)}</span>
+          <span className="monthly-award-winners">{winners.length > 6 ? t("{count} members", { count: winners.length }) : winners.map((member, index) => <span key={member.id}>{index > 0 && ", "}<MemberName member={member} tags={false} /></span>)}</span>
           {item.award !== "saver" && <small>{numberFormat(item.value)} {t(award.unit)}</small>}
         </div>
       </li>;

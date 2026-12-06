@@ -38,7 +38,7 @@ function nextRewardReset(week: string): Date {
 function RewardPreview({ item, member }: { item: DewItem; member: Member }) {
   const preview = { ...member, badge: null, cosmetics: { badge: null, title: null, accent: null, frame: null, [item.category]: item.id } };
   if (item.category === "frame") return <div className="planning-reward-preview planning-frame-preview"><MemberAvatar member={preview} /></div>;
-  if (item.category === "accent") return <div className="planning-reward-preview planning-accent-preview"><MemberName member={preview} /></div>;
+  if (item.category === "accent") return <div className="planning-reward-preview planning-accent-preview"><MemberName member={preview} tags={false} /></div>;
   if (item.category === "title") return <div className="planning-reward-preview planning-title-preview"><Sparkles size={21} aria-hidden="true" /><MemberTitle member={preview} /></div>;
   return <div className="planning-reward-preview planning-badge-preview" aria-hidden="true">{item.symbol}</div>;
 }
