@@ -7,6 +7,7 @@ import { ApiError } from "./errors";
 import { recordMemberProfile } from "./auth";
 import { iso, memberFromRow } from "./mappers";
 import { TROUBLEMAKER_ROLE_NAME } from "../troublemakers";
+import { LEADERSHIP_ROLE_NAMES, LEADERSHIP_TITLES, type LeadershipTitle } from "../leadership-titles";
 
 /** Never remove more than this share of the roster in one go; something is probably wrong with Discord. */
 const MAX_REMOVAL_SHARE = 0.3;
@@ -58,6 +59,40 @@ async function saveTroublemakers(tx: SqlConnection, guildMembers: GuildMember[],
   for (const row of await tx.query("SELECT id, discord_id, troublemaker FROM app_members")) {
     const has = holders.has(String(row.discord_id));
     if (has !== (row.troublemaker === true)) await tx.query("UPDATE app_members SET troublemaker = $2 WHERE id = $1", [row.id, has]);
+  }
+}
+
+/** Each leadership title's Discord role id; titles whose role can't be found are left out. */
+async function leadershipRoleIds(token: string, fetcher: typeof fetch): Promise<Partial<Record<LeadershipTitle, string>> | null> {
+  try {
+    const response = await fetcher(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId())}/roles`, { headers: { Authorization: `Bot ${token}` } });
+    if (!response.ok) return null;
+    const roles = await response.json() as { id: string; name: string }[];
+    if (!Array.isArray(roles)) return null;
+    const ids: Partial<Record<LeadershipTitle, string>> = {};
+    for (const title of LEADERSHIP_TITLES) {
+      const wanted = LEADERSHIP_ROLE_NAMES[title].toLowerCase();
+      const id = roles.find((role) => String(role?.name ?? "").toLowerCase() === wanted)?.id;
+      if (id) ids[title] = id;
+    }
+    return ids;
+  } catch { return null; }
+}
+
+/**
+ * Gives each member the highest leadership title whose Discord role they hold; only changes are
+ * written. If Discord's role list couldn't be read, nothing changes.
+ */
+async function saveLeadershipTitles(tx: SqlConnection, guildMembers: GuildMember[], roleIds: Partial<Record<LeadershipTitle, string>> | null): Promise<void> {
+  if (!roleIds) return;
+  const titles = new Map<string, LeadershipTitle>();
+  for (const member of guildMembers) {
+    const title = LEADERSHIP_TITLES.find((item) => roleIds[item] && member.roles?.includes(roleIds[item]!));
+    if (title && member.user?.id) titles.set(member.user.id, title);
+  }
+  for (const row of await tx.query("SELECT id, discord_id, leadership_title FROM app_members")) {
+    const title = titles.get(String(row.discord_id)) ?? null;
+    if (title !== (row.leadership_title ?? null)) await tx.query("UPDATE app_members SET leadership_title = $2 WHERE id = $1", [row.id, title]);
   }
 }
 
@@ -144,11 +179,13 @@ export async function syncDiscordMembers(dependencies: { db?: Database; fetcher?
   const roleId = await clanRoleId(token, fetcher);
   const clanMembers = roleId ? guildMembers.filter((member) => member.roles?.includes(roleId)) : [];
   const troublemakersRole = await troublemakerRoleId(token, fetcher);
+  const leadershipRoles = await leadershipRoleIds(token, fetcher);
   const db = dependencies.db ?? await database();
   return db.transaction(async (tx) => {
     await lockAdministration(tx, db.dialect);
     await saveJoinDates(tx, guildMembers);
     await saveTroublemakers(tx, guildMembers, troublemakersRole);
+    await saveLeadershipTitles(tx, guildMembers, leadershipRoles);
     const members = await tx.query("SELECT id, discord_id, username, role, active, avatar_url FROM app_members");
     const autoRemoved = new Set((await tx.query("SELECT member_id FROM member_auto_removals")).map((row) => String(row.member_id)));
     const active = members.filter((row) => row.active === true);
