@@ -93,6 +93,10 @@ test("the Ranking page shows Leader, Officer and Advisor tags from Discord roles
   await expect(page.locator(".rank-lead", { hasText: "Clan Strategy and Policy Advisor" })).toBeVisible();
   await expect(page.locator(".rank-lead", { hasText: "Leader" })).toBeVisible();
   await expect(page.locator(".rank-lead", { hasText: "Officer" })).toBeVisible();
+  // The same icons as the Discord roles, not emoji.
+  await expect(page.locator(".rank-lead img")).toHaveCount(3);
+  await expect(page.locator(".rank-tm img").first()).toHaveAttribute("src", "/roles/troublemaker.svg");
+  expect(await page.locator(".rank-lead img, .rank-tm img").evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
   await noSidewaysScroll(page);
   await page.locator(".rank-table tbody tr").nth(2).screenshot({ path: "test-results/leadership-tags-ranking.png" });
   await page.locator(".rank-table tbody").screenshot({ path: "test-results/leadership-tags-ranking-list.png" });

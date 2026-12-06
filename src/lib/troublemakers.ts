@@ -16,6 +16,8 @@ export const TROUBLEMAKER_GUIDE = {
 
 /** The Discord role's name (the Clan Hub reads who has it in its Discord check). */
 export const TROUBLEMAKER_ROLE_NAME = "Turmoil Troublemakers";
+/** The Turmoil Troublemakers role's Discord icon, shown on their tag. */
+export const TROUBLEMAKER_ICON = "/roles/troublemaker.svg";
 
 export interface TroublemakerChecks {
   weeks: boolean;

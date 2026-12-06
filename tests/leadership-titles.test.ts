@@ -24,6 +24,16 @@ test("leadership tags come from the Clan Leader, Officers and Clan Strategy and 
   });
 });
 
+test("each tag shows the same icon as its Discord role", async () => {
+  const { existsSync } = await import("node:fs");
+  const { TROUBLEMAKER_ICON } = await import("../src/lib/troublemakers");
+  assert.deepEqual(Object.fromEntries(Object.entries(LEADERSHIP_TAGS).map(([key, tag]) => [key, tag.icon])), {
+    LEADER: "/roles/leader.svg", OFFICER: "/roles/officer.svg", ADVISOR: "/roles/advisor.svg",
+  });
+  assert.equal(TROUBLEMAKER_ICON, "/roles/troublemaker.svg");
+  for (const icon of [...Object.values(LEADERSHIP_TAGS).map((tag) => tag.icon), TROUBLEMAKER_ICON]) assert.ok(existsSync(`public${icon}`), icon);
+});
+
 test("the Discord check gives each leader their title, highest first, and takes it off when the role goes", async () => {
   const { syncDiscordMembers } = await import("../src/lib/server/discord-sync");
   await withDatabase(async (db) => {

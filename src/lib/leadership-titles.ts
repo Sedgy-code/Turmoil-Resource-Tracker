@@ -11,11 +11,11 @@ export const LEADERSHIP_ROLE_NAMES: Record<LeadershipTitle, string> = {
   ADVISOR: "Clan Strategy and Policy Advisor",
 };
 
-/** What the tag shows (the label goes through translations). */
-export const LEADERSHIP_TAGS: Record<LeadershipTitle, { emoji: string; label: string }> = {
-  LEADER: { emoji: "👑", label: "Leader" },
-  OFFICER: { emoji: "🪖", label: "Officer" },
-  ADVISOR: { emoji: "🧭", label: "Clan Strategy and Policy Advisor" },
+/** What the tag shows: the Discord role's own icon (public/roles), and a label that goes through translations. */
+export const LEADERSHIP_TAGS: Record<LeadershipTitle, { icon: string; label: string }> = {
+  LEADER: { icon: "/roles/leader.svg", label: "Leader" },
+  OFFICER: { icon: "/roles/officer.svg", label: "Officer" },
+  ADVISOR: { icon: "/roles/advisor.svg", label: "Clan Strategy and Policy Advisor" },
 };
 
 export const LEADERSHIP_TITLES = Object.keys(LEADERSHIP_ROLE_NAMES) as LeadershipTitle[];
