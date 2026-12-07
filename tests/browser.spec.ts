@@ -1011,3 +1011,45 @@ test("leaders set the whole war plan on a phone; members see the vials plan on W
   await expect(page.locator(".home-today")).toContainText("In clan missions, pick Clan Tech Vials first and donate 50 this week.");
   await noPageOverflow(page);
 });
+
+test("leaders mark a possible snipe day; members see it on War and Home", async ({ page, request }) => {
+  const session = await demoSession(request);
+  // Day 1 of a war no other test uses (it starts Tuesday 22 June 2027).
+  await page.clock.install({ time: new Date("2027-06-22T12:00:00Z") });
+  const current = await dashboard(request);
+  let role: Member["role"] = "ADMIN";
+  await page.route(/\/api\/bank(?:\?|$)/, (route) => route.fulfill({ json: {
+    ...current, week: new URL(route.request().url()).searchParams.get("week") ?? current.week, live: true, currentUser: { ...current.currentUser, role },
+  } }));
+  const start = await request.put("/api/war-days", { headers: { Origin: baseURL }, data: { week: "2027-06-21", days: [1], vials: "donate_all", vialsNote: "" } });
+  expect(start.ok(), await start.text()).toBeTruthy();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/war");
+  const card = page.locator(".war-clan-days");
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+  // Fight Days 2 and 3; Day 1 becomes a possible snipe day.
+  await card.getByRole("button", { name: "Day 1", exact: true }).click();
+  await card.getByRole("button", { name: "Day 2", exact: true }).click();
+  await card.getByRole("button", { name: "Day 3", exact: true }).click();
+  // A Fight Day isn't offered as a snipe day.
+  await expect(card.getByRole("button", { name: "Possible snipe on Day 2" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Possible snipe on Day 1" }).click();
+  await expect(card.getByRole("link", { name: /Create the snipe on the Snipes page/ })).toBeVisible();
+  await noPageOverflow(page);
+  await card.getByRole("button", { name: "Save and notify members" }).click();
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(card.getByRole("button", { name: "Possible snipe on Day 1" })).toHaveAttribute("aria-pressed", "true");
+
+  // Members: today (Day 1) is a possible snipe day, not a plain hold day.
+  role = "MEMBER";
+  await page.route(/\/api\/session$/, (route) => route.fulfill({ json: { ...session, user: { ...session.user!, role } } }));
+  await page.goto("/war");
+  await expect(page.locator(".war-week-now")).toContainText("Possible snipe day: hold your resources unless a snipe is called and you join it.");
+  await expect(page.locator(".war-day").first().locator(".war-day-badge")).toHaveText("🎯 Possible snipe");
+  await noPageOverflow(page);
+  await page.goto("/");
+  await expect(page.locator(".home-today")).toContainText("Possible snipe day");
+  await expect(page.locator(".home-today .home-badge")).toHaveText("Possible snipe");
+  await noPageOverflow(page);
+});

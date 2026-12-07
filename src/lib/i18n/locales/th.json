@@ -1623,5 +1623,12 @@
  "Hold all donations": "งดบริจาคทั้งหมด",
  "Leader": "หัวหน้า",
  "Officer": "เจ้าหน้าที่",
- "Clan Strategy and Policy Advisor": "ที่ปรึกษาด้านกลยุทธ์และนโยบายของแคลน"
+ "Clan Strategy and Policy Advisor": "ที่ปรึกษาด้านกลยุทธ์และนโยบายของแคลน",
+ "Possible snipe day (optional)": "วันสไนป์ที่เป็นไปได้ (ไม่บังคับ)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "สมาชิกเก็บทรัพยากรไว้ในวันนั้น เว้นแต่มีการเรียกสไนป์และพวกเขาเข้าร่วม คนที่เช็กอินสไนป์จะไม่ได้แต้มดำ",
+ "Create the snipe on the Snipes page": "สร้างสไนป์ในหน้าสไนป์",
+ "Possible snipe": "อาจมีสไนป์",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "วันสไนป์ที่เป็นไปได้: เก็บทรัพยากรไว้ เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม",
+ "Possible snipe on Day {day}": "อาจมีสไนป์ในวันที่ {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "เก็บทรัพยากรไว้ในวันนั้น เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม"
 }

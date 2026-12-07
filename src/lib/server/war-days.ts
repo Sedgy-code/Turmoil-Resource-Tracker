@@ -129,7 +129,8 @@ export async function saveClanDays(actor: Member, input: WarPlanInput, db?: Data
     const before = await warPlan(tx, input.week);
     const saveWeek = input.saveWeek === true;
     const days = saveWeek ? [] : parseDays(input.days.join(","));
-    const snipeDays = saveWeek ? [] : parseDays((input.snipeDays ?? []).join(",")).filter((day) => !days.includes(day));
+    // Snipe days go with Fight Days: none before the days are picked, or in a save week.
+    const snipeDays = saveWeek || !days.length ? [] : parseDays((input.snipeDays ?? []).join(",")).filter((day) => !days.includes(day));
     const vials = input.vials ?? before.vials;
     const fromLeaders = input.vials !== undefined;
     const amount = vials === "donate_amount" ? (fromLeaders ? input.vialsAmount ?? null : before.vialsAmount) : null;
@@ -179,11 +180,11 @@ export async function weekBreakdown(connection: SqlConnection, week: string) {
   const uploads = (await loadResults(connection, { kind: "warday", week }))
     .filter((upload) => upload.warDay !== null && upload.warDay >= 1 && upload.warDay <= 5)
     .sort((a, b) => (a.warDay ?? 0) - (b.warDay ?? 0));
-  const rows = new Map<string, { memberId: string | null; name: string; days: (number | null)[]; onClanDays: number; otherDays: number }>();
+  const rows = new Map<string, { memberId: string | null; name: string; days: (number | null)[]; snipedDays: number[]; onClanDays: number; otherDays: number }>();
   for (const upload of uploads) {
     for (const point of upload.points) {
       const key = point.memberId ?? `name:${point.gameName.toLowerCase()}`;
-      const row = rows.get(key) ?? { memberId: point.memberId, name: point.gameName, days: SPENDING_DAYS.map(() => null), onClanDays: 0, otherDays: 0 };
+      const row = rows.get(key) ?? { memberId: point.memberId, name: point.gameName, days: SPENDING_DAYS.map(() => null), snipedDays: [], onClanDays: 0, otherDays: 0 };
       const index = (upload.warDay ?? 1) - 1;
       row.days[index] = (row.days[index] ?? 0) + point.points;
       rows.set(key, row);
@@ -194,6 +195,7 @@ export async function weekBreakdown(connection: SqlConnection, week: string) {
       row.days.forEach((value, index) => {
         if (!value) return;
         const sniped = !!row.memberId && !!snipers.get(index + 1)?.has(row.memberId);
+        if (sniped && !row.snipedDays.includes(index + 1)) row.snipedDays.push(index + 1);
         if (days.includes(index + 1) || sniped) row.onClanDays += value; else row.otherDays += value;
       });
     }
@@ -215,6 +217,7 @@ export async function warDayReport(actor: Member, week?: string, db?: Database, 
       member: row.memberId ? byId.get(row.memberId) ?? null : null,
       name: row.name,
       days: row.days,
+      snipedDays: row.snipedDays,
       onClanDays: row.onClanDays,
       otherDays: row.otherDays,
       blackMark: hasBlackMark(row, breakdown.clanDays),
@@ -223,7 +226,7 @@ export async function warDayReport(actor: Member, week?: string, db?: Database, 
   if (breakdown.uploads.length) {
     const listed = new Set(rows.map((row) => row.member?.id).filter(Boolean));
     for (const member of members) {
-      if (!listed.has(member.id)) rows.push({ member, name: member.username, days: SPENDING_DAYS.map(() => null), onClanDays: 0, otherDays: 0, blackMark: false });
+      if (!listed.has(member.id)) rows.push({ member, name: member.username, days: SPENDING_DAYS.map(() => null), snipedDays: [], onClanDays: 0, otherDays: 0, blackMark: false });
     }
   }
   return { week: breakdown.week, weeks, clanDays: breakdown.clanDays, snipeDays: breakdown.snipeDays, saveWeek: breakdown.saveWeek, uploads: breakdown.uploads, rows, offDayLimit: OFF_DAY_LIMIT };

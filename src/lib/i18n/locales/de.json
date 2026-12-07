@@ -1623,5 +1623,12 @@
  "Hold all donations": "Alle Spenden zurückhalten",
  "Leader": "Anführer",
  "Officer": "Offizier",
- "Clan Strategy and Policy Advisor": "Berater für Clan-Strategie und -Richtlinien"
+ "Clan Strategy and Policy Advisor": "Berater für Clan-Strategie und -Richtlinien",
+ "Possible snipe day (optional)": "Möglicher Snipe-Tag (optional)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Mitglieder sparen an diesem Tag, außer ein Snipe wird ausgerufen und sie machen mit. Wer beim Snipe eincheckt, bekommt keinen Minuspunkt.",
+ "Create the snipe on the Snipes page": "Den Snipe auf der Snipes-Seite anlegen",
+ "Possible snipe": "Möglicher Snipe",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Möglicher Snipe-Tag: Spar deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit.",
+ "Possible snipe on Day {day}": "Möglicher Snipe an Tag {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "Spar an diesem Tag deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit."
 }

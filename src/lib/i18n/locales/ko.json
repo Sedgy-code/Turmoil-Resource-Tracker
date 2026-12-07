@@ -1623,5 +1623,12 @@
  "Hold all donations": "기부 모두 보류",
  "Leader": "리더",
  "Officer": "임원",
- "Clan Strategy and Policy Advisor": "클랜 전략 및 정책 고문"
+ "Clan Strategy and Policy Advisor": "클랜 전략 및 정책 고문",
+ "Possible snipe day (optional)": "스나이프 가능일 (선택)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "스나이프가 소집되어 참여하는 경우가 아니면 멤버들은 그날 자원을 아껴 둡니다. 스나이프에 체크인한 사람은 블랙 마크를 받지 않습니다.",
+ "Create the snipe on the Snipes page": "스나이프 페이지에서 스나이프 만들기",
+ "Possible snipe": "스나이프 가능",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "스나이프 가능일: 스나이프가 소집되어 참여하는 경우가 아니면 자원을 아껴 두세요.",
+ "Possible snipe on Day {day}": "{day}일차 스나이프 가능",
+ "Hold your resources that day unless a snipe is called and you join it.": "스나이프가 소집되어 참여하는 경우가 아니면 그날은 자원을 아껴 두세요."
 }

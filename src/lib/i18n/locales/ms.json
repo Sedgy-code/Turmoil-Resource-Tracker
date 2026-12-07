@@ -1623,5 +1623,12 @@
  "Hold all donations": "Tahan semua derma",
  "Leader": "Ketua",
  "Officer": "Pegawai",
- "Clan Strategy and Policy Advisor": "Penasihat Strategi dan Dasar Klan"
+ "Clan Strategy and Policy Advisor": "Penasihat Strategi dan Dasar Klan",
+ "Possible snipe day (optional)": "Kemungkinan hari snipe (pilihan)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Ahli menyimpan sumber hari itu kecuali snipe dipanggil dan mereka sertai. Sniper yang daftar masuk tidak dapat tanda hitam.",
+ "Create the snipe on the Snipes page": "Cipta snipe di halaman Snipe",
+ "Possible snipe": "Kemungkinan snipe",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Kemungkinan hari snipe: simpan sumber anda kecuali snipe dipanggil dan anda sertai.",
+ "Possible snipe on Day {day}": "Kemungkinan snipe pada Hari {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "Simpan sumber anda hari itu kecuali snipe dipanggil dan anda sertai."
 }

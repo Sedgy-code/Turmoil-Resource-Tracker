@@ -1623,5 +1623,12 @@
  "Hold all donations": "暫停所有捐獻",
  "Leader": "首領",
  "Officer": "官員",
- "Clan Strategy and Policy Advisor": "部落戰略與政策顧問"
+ "Clan Strategy and Policy Advisor": "部落戰略與政策顧問",
+ "Possible snipe day (optional)": "可能的狙擊日（選填）",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "除非發起狙擊且成員參加，否則成員當天保留資源。在狙擊中簽到的人不會得到黑點。",
+ "Create the snipe on the Snipes page": "在狙擊頁面建立狙擊",
+ "Possible snipe": "可能狙擊",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "可能的狙擊日：除非發起狙擊且你參加，否則請保留資源。",
+ "Possible snipe on Day {day}": "第 {day} 天可能狙擊",
+ "Hold your resources that day unless a snipe is called and you join it.": "除非發起狙擊且你參加，否則當天請保留資源。"
 }

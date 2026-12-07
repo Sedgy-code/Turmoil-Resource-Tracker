@@ -174,6 +174,7 @@ test("on a possible snipe day, members who checked in to that day's snipe get no
     const row = (name: string) => report.rows.find((item) => item.member?.username === name)!;
     assert.deepEqual([row("sniper").onClanDays, row("sniper").otherDays, row("sniper").blackMark], [100, 0, false]);
     assert.deepEqual([row("spender").onClanDays, row("spender").otherDays, row("spender").blackMark], [20, 80, true]);
+    assert.deepEqual([row("sniper").snipedDays, row("spender").snipedDays], [[1], []]);
   });
 });
 

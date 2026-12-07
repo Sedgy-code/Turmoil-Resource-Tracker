@@ -1623,5 +1623,12 @@
  "Hold all donations": "Segurar todas as doações",
  "Leader": "Líder",
  "Officer": "Oficial",
- "Clan Strategy and Policy Advisor": "Conselheiro de Estratégia e Política do Clã"
+ "Clan Strategy and Policy Advisor": "Conselheiro de Estratégia e Política do Clã",
+ "Possible snipe day (optional)": "Possível dia de snipe (opcional)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Os membros guardam os recursos nesse dia, a menos que um snipe seja convocado e eles participem. Quem fizer check-in no snipe não leva marca negra.",
+ "Create the snipe on the Snipes page": "Crie o snipe na página de Snipes",
+ "Possible snipe": "Possível snipe",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Possível dia de snipe: guarde seus recursos, a menos que um snipe seja convocado e você participe.",
+ "Possible snipe on Day {day}": "Possível snipe no dia {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "Guarde seus recursos nesse dia, a menos que um snipe seja convocado e você participe."
 }

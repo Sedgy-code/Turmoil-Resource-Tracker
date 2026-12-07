@@ -291,6 +291,8 @@ export interface WarDayRow {
   name: string;
   /** War points on Days 1–5 (index 0 = Day 1); null when that day has no upload or the player isn't on it. */
   days: (number | null)[];
+  /** Possible snipe days where they checked in to the snipe: their points there count like a Fight Day's. */
+  snipedDays: number[];
   onClanDays: number;
   otherDays: number;
   /** More than offDayLimit of their points came on days that weren't clan days. */

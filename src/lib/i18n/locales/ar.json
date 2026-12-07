@@ -1623,5 +1623,12 @@
  "Hold all donations": "أوقف كل التبرعات",
  "Leader": "القائد",
  "Officer": "ضابط",
- "Clan Strategy and Policy Advisor": "مستشار استراتيجية وسياسة العشيرة"
+ "Clan Strategy and Policy Advisor": "مستشار استراتيجية وسياسة العشيرة",
+ "Possible snipe day (optional)": "يوم قنص محتمل (اختياري)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "يحتفظ الأعضاء بمواردهم في ذلك اليوم ما لم يُعلَن عن قنص وينضموا إليه. من يسجّل حضوره في القنص لا يحصل على علامة سوداء.",
+ "Create the snipe on the Snipes page": "أنشئ القنص في صفحة القنص",
+ "Possible snipe": "قنص محتمل",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "يوم قنص محتمل: احتفظ بمواردك ما لم يُعلَن عن قنص وتنضم إليه.",
+ "Possible snipe on Day {day}": "قنص محتمل في اليوم {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "احتفظ بمواردك في ذلك اليوم ما لم يُعلَن عن قنص وتنضم إليه."
 }

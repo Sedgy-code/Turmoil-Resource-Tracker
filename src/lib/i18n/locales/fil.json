@@ -1623,5 +1623,12 @@
  "Hold all donations": "Itabi lahat ng donasyon",
  "Leader": "Leader",
  "Officer": "Officer",
- "Clan Strategy and Policy Advisor": "Tagapayo sa Estratehiya at Patakaran ng Clan"
+ "Clan Strategy and Policy Advisor": "Tagapayo sa Estratehiya at Patakaran ng Clan",
+ "Possible snipe day (optional)": "Posibleng snipe day (opsyonal)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Mag-hold ang members sa araw na iyon maliban kung may snipe na tinawag at sasali sila. Walang black mark ang mga snipers na nag-check in.",
+ "Create the snipe on the Snipes page": "Gumawa ng snipe sa Snipes page",
+ "Possible snipe": "Posibleng snipe",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Posibleng snipe day: i-hold ang resources mo maliban kung may snipe na tinawag at sasali ka.",
+ "Possible snipe on Day {day}": "Posibleng snipe sa Day {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "I-hold ang resources mo sa araw na iyon maliban kung may snipe na tinawag at sasali ka."
 }

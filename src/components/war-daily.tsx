@@ -87,6 +87,8 @@ export function WarDaily({ members, meId, admin, notify }: { members: Member[]; 
 function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: string; admin: boolean }) {
   const t = useT();
   const clanDays = report.clanDays;
+  // A report saved offline before snipe days existed has none.
+  const snipeDays = report.snipeDays ?? [];
   const picked = clanDays.length > 0;
   const { sorted, header } = useSortable<WarDayRow, "member" | "on" | "other">(report.rows, {
     member: (row) => row.member?.username ?? row.name,
@@ -104,7 +106,7 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
       <thead><tr>
         {header("member", t("Member"))}
         {DAYS.map((day) => <th key={day} className={clanDays.includes(day) ? "war-daily-clan" : undefined}>
-          {t("Day {day}", { day })}{clanDays.includes(day) && <small>★ {t("Fight Day")}</small>}
+          {t("Day {day}", { day })}{clanDays.includes(day) && <small>★ {t("Fight Day")}</small>}{snipeDays.includes(day) && <small>🎯 {t("Possible snipe")}</small>}
         </th>)}
         {header("on", t("On Fight Days"))}
         {header("other", t("Other days"))}
@@ -115,7 +117,7 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
           ? <div className="table-member"><MemberAvatar member={row.member} small /><strong><MemberName member={row.member} /></strong>{mine(row) && <span className="you-badge">{t("you")}</span>}</div>
           : <span className="war-guest">{row.name}</span>}
           {picked && row.otherDays > 0 && <small className="stack-folded-only war-offday-note">{t("Other days")}: {numberFormat(row.otherDays)}</small>}</td>
-        {row.days.map((value, index) => <td key={index} data-label={`${t("Day {day}", { day: index + 1 })}${clanDays.includes(index + 1) ? " ★" : ""}`} className={value && picked && !clanDays.includes(index + 1) ? "war-offday" : undefined}>
+        {row.days.map((value, index) => <td key={index} data-label={`${t("Day {day}", { day: index + 1 })}${clanDays.includes(index + 1) ? " ★" : snipeDays.includes(index + 1) ? " 🎯" : ""}`} className={value && picked && !clanDays.includes(index + 1) && !(row.snipedDays ?? []).includes(index + 1) ? "war-offday" : undefined}>
           {value === null ? "—" : numberFormat(value)}
         </td>)}
         <td className="war-points stack-key" data-label={t("On Fight Days")}>{picked ? numberFormat(row.onClanDays) : "—"}</td>
