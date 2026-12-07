@@ -43,7 +43,7 @@ function fakeDiscord() {
 
 const DAYS_2_3 = { week: WEEK, days: [2, 3], vials: "donate_all" as const };
 
-test("the first complete plan before Day 1 posts once in #war-plan and pings nobody", async () => {
+test("the first complete plan before Day 1 posts once in #war-plan and pings @everyone with it", async () => {
   await withDatabase(async (db) => {
     const admin = await addMember(db, "leader", "ADMIN");
     const discord = fakeDiscord();
@@ -51,16 +51,20 @@ test("the first complete plan before Day 1 posts once in #war-plan and pings nob
     assert.deepEqual(saved.post, { updated: true, pingOwed: false });
     assert.equal(discord.posts().length, 1);
     assert.match(discord.posts()[0].url, /channels\/100000000000000001\/messages$/);
-    assert.deepEqual(discord.posts()[0].body.allowed_mentions, { parse: [] });
-    // A change before Day 1 edits the same post, still without a ping.
+    // Ryan (2026-12-07): each new war plan pings @everyone.
+    assert.equal(discord.posts()[0].body.content, "@everyone");
+    assert.deepEqual(discord.posts()[0].body.allowed_mentions, { parse: ["everyone"] });
+    // A change before Day 1 edits the same post, still without a ping, and keeps its @everyone line.
     await saveWarPlan(admin, { ...DAYS_2_3, days: [2, 4] }, { db, fetcher: discord.fetcher, now: BEFORE_WAR });
     assert.equal(discord.edits().length, 1);
     assert.match(discord.edits()[0].url, /messages\/m1$/);
+    assert.equal("content" in discord.edits()[0].body, false);
+    assert.equal(discord.posts().length, 1);
     assert.equal(discord.pings().length, 0);
   });
 });
 
-test("a change during Days 1–5 edits the post and pings the Turmoil role once", async () => {
+test("a change during Days 1–5 edits the post and pings @everyone once", async () => {
   await withDatabase(async (db) => {
     const admin = await addMember(db, "leader", "ADMIN");
     const discord = fakeDiscord();
@@ -69,8 +73,8 @@ test("a change during Days 1–5 edits the post and pings the Turmoil role once"
     assert.deepEqual(changed.post, { updated: true, pingOwed: false });
     assert.equal(discord.pings().length, 1);
     const ping = discord.pings()[0].body;
-    assert.equal(ping.content, "🔔 <@&777> The war plan changed. Fight Days: Day 2 and Day 4. Vials: Donate all. See the plan above.");
-    assert.deepEqual(ping.allowed_mentions, { parse: [], roles: ["777"] });
+    assert.equal(ping.content, "🔔 @everyone The war plan changed. Fight Days: Day 2 and Day 4. Vials: Donate all. See the plan above.");
+    assert.deepEqual(ping.allowed_mentions, { parse: ["everyone"] });
     assert.deepEqual(ping.message_reference, { message_id: "m1", fail_if_not_exists: false });
     // The same save again (a double tap, or a second leader) changes nothing: no edit, no ping.
     await saveWarPlan(admin, { ...DAYS_2_3, days: [2, 4] }, { db, fetcher: discord.fetcher, now: DAY_2 });
@@ -93,6 +97,8 @@ test("a post deleted by hand is posted again and its new id kept", async () => {
     discord.state.deleted = true;
     await saveWarPlan(admin, { ...DAYS_2_3, days: [3] }, { db, fetcher: discord.fetcher, now: BEFORE_WAR });
     assert.equal(discord.posts().length, 2);
+    // Posting it again isn't a new plan: no second @everyone.
+    assert.deepEqual([discord.posts()[1].body.content, discord.posts()[1].body.allowed_mentions], ["", { parse: [] }]);
     discord.state.deleted = false;
     await saveWarPlan(admin, { ...DAYS_2_3, days: [3, 5] }, { db, fetcher: discord.fetcher, now: BEFORE_WAR });
     assert.match(discord.edits().at(-1)!.url, /messages\/m2$/);
@@ -134,12 +140,12 @@ test("the edit works but the ping fails: the ping is still owed, and members nev
   });
 });
 
-test("no ping for the next war's plan, on Day 6, or for wars before #war-plan started", async () => {
+test("no change ping for the next war's plan on Day 6 (its new post pings once), or for wars before #war-plan started", async () => {
   await withDatabase(async (db) => {
     const admin = await addMember(db, "leader", "ADMIN");
     const member = await addMember(db, "member");
     const discord = fakeDiscord();
-    // Day 6: this war is locked on the page; a save for the next war posts its own post silently.
+    // Day 6: this war is locked on the page; a save for the next war posts its own post (with @everyone) and changes edit it silently.
     await saveWarPlan(admin, { ...DAYS_2_3, week: "2026-12-14" }, { db, fetcher: discord.fetcher, now: DAY_6 });
     await saveWarPlan(admin, { ...DAYS_2_3, week: "2026-12-14", days: [1] }, { db, fetcher: discord.fetcher, now: DAY_6 });
     assert.equal(discord.pings().length, 0);
@@ -151,5 +157,16 @@ test("no ping for the next war's plan, on Day 6, or for wars before #war-plan st
     // Only leaders can save or retry.
     await assert.rejects(saveWarPlan(member, DAYS_2_3, { db, fetcher: discord.fetcher, now: BEFORE_WAR }));
     await assert.rejects(retryWarPlanPost(member, WEEK, { db, fetcher: discord.fetcher, now: BEFORE_WAR }));
+  });
+});
+
+test("a plan first posted during the war pings @everyone once, not twice", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "leader", "ADMIN");
+    const discord = fakeDiscord();
+    await saveWarPlan(admin, DAYS_2_3, { db, fetcher: discord.fetcher, now: DAY_2 });
+    assert.equal(discord.posts().length, 1);
+    assert.equal(discord.posts()[0].body.content, "@everyone");
+    assert.equal(discord.pings().length, 0);
   });
 });

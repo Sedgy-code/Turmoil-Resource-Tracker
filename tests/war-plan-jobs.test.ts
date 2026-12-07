@@ -73,7 +73,7 @@ test("an owed ping goes out at the job's next run on Days 1–5, never from Day 
     await warPlanJob({ db, fetcher: discord.fetcher, now: DAY_1 });
     await db.query("UPDATE war_plan_posts SET ping_owed = TRUE");
     assert.equal((await warPlanJob({ db, fetcher: discord.fetcher, now: DAY_3 })).pinged, true);
-    assert.match(String(discord.calls.at(-1)!.body.content), /^🔔 <@&777> The war plan changed\./);
+    assert.match(String(discord.calls.at(-1)!.body.content), /^🔔 @everyone The war plan changed\./);
     await db.query("UPDATE war_plan_posts SET ping_owed = TRUE");
     const before = discord.calls.length;
     assert.equal((await warPlanJob({ db, fetcher: discord.fetcher, now: DAY_6 })).pinged, false);
