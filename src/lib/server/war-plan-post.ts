@@ -6,7 +6,6 @@ import { appUrl } from "./config";
 import { database, type Database, type SqlConnection } from "./db";
 import { sendPrivateMessage } from "./auto-strikes";
 import { botEdit, botSend, warPlanChannel } from "./discord-channels";
-import { clanRoleId } from "./discord-sync";
 import { requireAdmin } from "./leadership";
 import { botToken, dayStart, SPENDING_CHANNEL_ID } from "./spending-order";
 import { complete, getClanDays, saveClanDays, warPlan, type WarPlan, type WarPlanInput } from "./war-days";
@@ -75,7 +74,7 @@ export interface WarPlanMessage {
   allowed_mentions: { parse: never[] };
 }
 
-/** The post as Discord's API takes it. It never pings anyone. */
+/** The post as Discord's API takes it. It pings nobody by itself: a war's first post adds the @everyone line (newPlanPing). */
 export function warPlanPost(week: string, plan: WarPlan, hub: string): WarPlanMessage {
   const blocks: string[][] = [];
   if (plan.saveWeek) {
@@ -112,11 +111,22 @@ export function planHash(message: unknown): string {
   return createHash("sha256").update(JSON.stringify(message)).digest("hex");
 }
 
-/** The one ping for a change members must act on: a reply to the post, mentioning only the Turmoil role. */
-export function changePingText(plan: WarPlan, roleId: string): string {
+/** Ryan (2026-12-07): each new war plan pings @everyone. Added to a war's first post only, so a re-post or an edit never pings again. */
+export function newPlanPing(body: WarPlanMessage) {
+  return { ...body, content: "@everyone", allowed_mentions: { parse: ["everyone" as const] } };
+}
+
+/** The post as an edit: without its content, so the first post's @everyone line stays as it was. */
+function asEdit(body: WarPlanMessage) {
+  const { content: _content, ...rest } = body;
+  return rest;
+}
+
+/** The one ping for a change members must act on: a reply to the post, mentioning @everyone. */
+export function changePingText(plan: WarPlan): string {
   const days = plan.saveWeek ? "This war is now a save week." : plan.days.length ? `Fight Days: ${dayList(plan.days)}.` : "Fight Days: not picked yet.";
   const snipe = !plan.saveWeek && plan.snipeDays.length ? ` Possible snipe: ${dayList(plan.snipeDays)}.` : "";
-  return `🔔 <@&${roleId}> The war plan changed. ${days}${snipe} Vials: ${vialsName(plan)}. See the plan above.`;
+  return `🔔 @everyone The war plan changed. ${days}${snipe} Vials: ${vialsName(plan)}. See the plan above.`;
 }
 
 /** Monday 12:00 UTC, to each leader, when the next war's plan isn't complete. */
@@ -162,12 +172,15 @@ function postChannel(week: string, now: Date): string | null {
 }
 
 async function postRow(connection: SqlConnection, week: string) {
-  const rows = await connection.query("SELECT message_id, content_hash, ping_owed FROM war_plan_posts WHERE war_week = $1", [week]);
-  return rows[0] ? { messageId: String(rows[0].message_id ?? ""), hash: String(rows[0].content_hash ?? ""), pingOwed: rows[0].ping_owed === true } : null;
+  const rows = await connection.query("SELECT message_id, content_hash, ping_owed, posted_at FROM war_plan_posts WHERE war_week = $1", [week]);
+  return rows[0] ? { messageId: String(rows[0].message_id ?? ""), hash: String(rows[0].content_hash ?? ""), pingOwed: rows[0].ping_owed === true, posted: rows[0].posted_at != null } : null;
 }
 
-/** Posts the war's message, unless another run is posting it right now. Returns its id, or null. */
-async function postNew(connection: SqlConnection, week: string, channel: string, body: unknown, hash: string, options: SyncOptions): Promise<string | null> {
+/**
+ * Posts the war's message, unless another run is posting it right now. Returns its id, or null.
+ * The war's first post pings @everyone, which also covers any change ping owed so far.
+ */
+async function postNew(connection: SqlConnection, week: string, channel: string, body: WarPlanMessage, hash: string, options: SyncOptions, first: boolean): Promise<string | null> {
   const now = options.now.toISOString();
   const claimed = await connection.query(`INSERT INTO war_plan_posts (war_week, channel_id, claimed_at) VALUES ($1, $2, $3)
     ON CONFLICT (war_week) DO UPDATE SET claimed_at = EXCLUDED.claimed_at, channel_id = EXCLUDED.channel_id
@@ -175,8 +188,8 @@ async function postNew(connection: SqlConnection, week: string, channel: string,
     RETURNING war_week`, [week, channel, now, new Date(options.now.getTime() - CLAIM_MS).toISOString()]);
   if (!claimed.length) return null;
   try {
-    const { id } = await botSend(channel, body, options.token, options.fetcher);
-    await connection.query("UPDATE war_plan_posts SET message_id = $2, content_hash = $3, posted_at = $4, updated_at = $4, claimed_at = NULL WHERE war_week = $1", [week, id, hash, now]);
+    const { id } = await botSend(channel, first ? newPlanPing(body) : body, options.token, options.fetcher);
+    await connection.query(`UPDATE war_plan_posts SET message_id = $2, content_hash = $3, posted_at = $4, updated_at = $4, claimed_at = NULL${first ? ", ping_owed = FALSE" : ""} WHERE war_week = $1`, [week, id, hash, now]);
     return id;
   } catch (error) {
     await connection.query("UPDATE war_plan_posts SET claimed_at = NULL WHERE war_week = $1", [week]);
@@ -206,17 +219,18 @@ export async function syncWarPlanPost(connection: SqlConnection, week: string, o
   try {
     if (messageId) {
       if (row!.hash !== hash) {
-        if (await botEdit(channel, messageId, body, options.token, options.fetcher) === "gone") {
+        if (await botEdit(channel, messageId, asEdit(body), options.token, options.fetcher) === "gone") {
           // Deleted by hand: post it again.
           await connection.query("UPDATE war_plan_posts SET message_id = '', content_hash = '' WHERE war_week = $1 AND message_id = $2", [week, messageId]);
-          messageId = await postNew(connection, week, channel, body, hash, options) ?? "";
+          messageId = await postNew(connection, week, channel, body, hash, options, false) ?? "";
         } else {
           await connection.query("UPDATE war_plan_posts SET content_hash = $2, updated_at = $3 WHERE war_week = $1", [week, hash, options.now.toISOString()]);
         }
       }
       updated = !!messageId;
     } else if (options.create || complete(plan)) {
-      messageId = await postNew(connection, week, channel, body, hash, options) ?? "";
+      // Never posted before: a new plan, so it pings @everyone.
+      messageId = await postNew(connection, week, channel, body, hash, options, !row?.posted) ?? "";
       updated = !!messageId;
     } else {
       return row?.pingOwed ? { updated: false, pingOwed: true } : null;
@@ -240,13 +254,11 @@ async function sendPing(connection: SqlConnection, week: string, channel: string
   const taken = await connection.query("UPDATE war_plan_posts SET ping_owed = FALSE WHERE war_week = $1 AND ping_owed = TRUE RETURNING war_week", [week]);
   if (!taken.length) return true;
   try {
-    const role = await clanRoleId(options.token, options.fetcher).catch(() => null);
-    if (!role) throw new Error("The Turmoil role wasn't found: set DISCORD_ROLE_ID.");
     await botSend(channel, {
-      content: changePingText(plan, role),
+      content: changePingText(plan),
       message_reference: { message_id: messageId, fail_if_not_exists: false },
-      // Only the Turmoil role: never @everyone, @here or anyone else.
-      allowed_mentions: { parse: [], roles: [role] },
+      // @everyone (Ryan, 2026-12-07), never @here or anyone else.
+      allowed_mentions: { parse: ["everyone"] },
     }, options.token, options.fetcher);
     return true;
   } catch (error) {

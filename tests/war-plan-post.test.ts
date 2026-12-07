@@ -80,10 +80,10 @@ test("a leaders' note can't ping anyone or break the layout", () => {
   assert.match(text, /📝 @​everyone go/);
 });
 
-test("the change ping mentions only the Turmoil role and sums up the plan", () => {
-  assert.equal(changePingText(plan({ days: [2, 4] }), "42"), "🔔 <@&42> The war plan changed. Fight Days: Day 2 and Day 4. Vials: Donate all. See the plan above.");
-  assert.equal(changePingText(plan({ days: [], saveWeek: true, vials: "hold" }), "42"), "🔔 <@&42> The war plan changed. This war is now a save week. Vials: Hold all donations. See the plan above.");
-  assert.equal(changePingText(plan({ days: [], vials: "donate_amount", vialsAmount: 50 }), "42"), "🔔 <@&42> The war plan changed. Fight Days: not picked yet. Vials: Donate 50 each. See the plan above.");
+test("the change ping mentions @everyone and sums up the plan", () => {
+  assert.equal(changePingText(plan({ days: [2, 4] })), "🔔 @everyone The war plan changed. Fight Days: Day 2 and Day 4. Vials: Donate all. See the plan above.");
+  assert.equal(changePingText(plan({ days: [], saveWeek: true, vials: "hold" })), "🔔 @everyone The war plan changed. This war is now a save week. Vials: Hold all donations. See the plan above.");
+  assert.equal(changePingText(plan({ days: [], vials: "donate_amount", vialsAmount: 50 })), "🔔 @everyone The war plan changed. Fight Days: not picked yet. Vials: Donate 50 each. See the plan above.");
 });
 
 test("the Monday DM to leaders, with Discord's own countdown to Day 1", () => {
@@ -126,8 +126,8 @@ test("a possible snipe day gets its own block, in the change ping too, and chang
   ].join("\n"));
   assert.match(embed(WEEK, plan({ snipeDays: [1, 4] })).description, /^🎯 \*\*Possible snipe: Day 1 and Day 4\*\*$/m);
   assert.doesNotMatch(embed(WEEK, plan()).description, /snipe/);
-  assert.equal(changePingText(plan({ snipeDays: [1] }), "42"),
-    "🔔 <@&42> The war plan changed. Fight Days: Day 2 and Day 3. Possible snipe: Day 1. Vials: Donate all. See the plan above.");
+  assert.equal(changePingText(plan({ snipeDays: [1] })),
+    "🔔 @everyone The war plan changed. Fight Days: Day 2 and Day 3. Possible snipe: Day 1. Vials: Donate all. See the plan above.");
   assert.equal(pingWorthy(plan(), plan({ snipeDays: [1] })), true);
   assert.equal(pingWorthy(plan({ snipeDays: [1] }), plan({ snipeDays: [1] })), false);
 });
