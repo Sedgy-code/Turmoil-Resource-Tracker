@@ -1623,5 +1623,12 @@
  "Hold all donations": "Giữ lại mọi khoản quyên góp",
  "Leader": "Thủ lĩnh",
  "Officer": "Sĩ quan",
- "Clan Strategy and Policy Advisor": "Cố vấn Chiến lược và Chính sách Bang"
+ "Clan Strategy and Policy Advisor": "Cố vấn Chiến lược và Chính sách Bang",
+ "Possible snipe day (optional)": "Ngày snipe có thể (không bắt buộc)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Thành viên giữ tài nguyên ngày đó, trừ khi có lệnh snipe và họ tham gia. Ai điểm danh snipe sẽ không bị vết đen.",
+ "Create the snipe on the Snipes page": "Tạo snipe ở trang Snipe",
+ "Possible snipe": "Có thể snipe",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Ngày snipe có thể: giữ tài nguyên, trừ khi có lệnh snipe và bạn tham gia.",
+ "Possible snipe on Day {day}": "Có thể snipe vào Ngày {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "Giữ tài nguyên ngày đó, trừ khi có lệnh snipe và bạn tham gia."
 }

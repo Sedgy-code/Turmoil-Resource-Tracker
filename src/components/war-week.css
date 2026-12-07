@@ -64,11 +64,13 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 /* Save week sits after the days, set apart, in light grey rather than gold. */
 .war-clan-day.save { margin-inline-start: 6px; }
 .war-clan-day.save.on, button.war-clan-day.save.on:hover { border-color: var(--muted); background: var(--muted); color: var(--bg); }
+.war-clan-day.snipe.on, button.war-clan-day.snipe.on:hover { border-color: var(--emerald); background: transparent; color: var(--emerald); }
 .war-planner-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; }
 .war-planner-save p { margin: 0; flex: 1 1 220px; }
 .war-day-badge { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
 .war-day-badge.clan { color: var(--on-gold); background: var(--gold); }
 .war-day-badge.hold { color: var(--muted); border: 1px solid var(--border); }
+.war-day-badge.snipe { color: var(--emerald); border: 1px solid var(--emerald); }
 
 /* Members' votes for the next war's clan days */
 .war-clan-day-votes { margin-inline-start: 6px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 15%, var(--bg)); color: var(--gold); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
@@ -105,8 +107,8 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 
 /* Leaders' war plan form: Fight Days, vials plan, note and one Save button. One phone screen tall. */
 .war-plan-form { display: flex; flex-direction: column; gap: 12px; }
-.war-plan-vials { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.war-plan-vials legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+.war-plan-snipe, .war-plan-vials { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.war-plan-snipe legend, .war-plan-vials legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text); }
 .war-plan-amount { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .war-plan-amount input { width: 110px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; }
 .war-plan-amount input[aria-invalid="true"] { border-color: var(--danger); }
@@ -122,3 +124,4 @@ button.war-clan-day:hover, button.war-clan-day:focus-visible { border-color: var
 .war-plan-vials-line { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text) !important; }
 .war-plan-note-text { color: var(--muted); }
 .war-planner .war-plan-form { padding-top: 10px; border-top: 1px solid var(--border); }
+.war-plan-snipe small { color: var(--muted); font-size: 13px; }

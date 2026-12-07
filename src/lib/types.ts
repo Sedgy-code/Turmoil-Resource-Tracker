@@ -269,6 +269,8 @@ export interface AscensionsResponse {
 export interface ClanDaysResponse {
   week: string;
   days: number[];
+  /** Possible snipe days: not Fight Days; members hold unless a snipe is called and they join it. */
+  snipeDays: number[];
   /** A save week: leadership expects to lose this war, so nobody spends (there are no Fight Days). */
   saveWeek: boolean;
   /** The vials plan for that week's Clan Tech Race: null until someone sets it. */
@@ -289,6 +291,8 @@ export interface WarDayRow {
   name: string;
   /** War points on Days 1–5 (index 0 = Day 1); null when that day has no upload or the player isn't on it. */
   days: (number | null)[];
+  /** Possible snipe days where they checked in to the snipe: their points there count like a Fight Day's. */
+  snipedDays: number[];
   onClanDays: number;
   otherDays: number;
   /** More than offDayLimit of their points came on days that weren't clan days. */
@@ -300,6 +304,8 @@ export interface WarDayReport {
   /** Wars with daily uploads, newest first. */
   weeks: string[];
   clanDays: number[];
+  /** Possible snipe days: points there count for members who checked in to that day's snipe. */
+  snipeDays: number[];
   /** That war is a save week: nobody spends. */
   saveWeek: boolean;
   uploads: WarResult[];

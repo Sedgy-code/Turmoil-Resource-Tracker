@@ -1623,5 +1623,12 @@
  "Hold all donations": "暂停所有捐献",
  "Leader": "首领",
  "Officer": "官员",
- "Clan Strategy and Policy Advisor": "部落战略与政策顾问"
+ "Clan Strategy and Policy Advisor": "部落战略与政策顾问",
+ "Possible snipe day (optional)": "可能的狙击日（可选）",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "除非发起狙击且成员参加，否则成员当天保留资源。在狙击中签到的人不会得到黑点。",
+ "Create the snipe on the Snipes page": "在狙击页面创建狙击",
+ "Possible snipe": "可能狙击",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "可能的狙击日：除非发起狙击且你参加，否则请保留资源。",
+ "Possible snipe on Day {day}": "第 {day} 天可能狙击",
+ "Hold your resources that day unless a snipe is called and you join it.": "除非发起狙击且你参加，否则当天请保留资源。"
 }

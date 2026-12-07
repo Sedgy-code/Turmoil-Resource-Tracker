@@ -1623,5 +1623,12 @@
  "Hold all donations": "Придержать все пожертвования",
  "Leader": "Лидер",
  "Officer": "Офицер",
- "Clan Strategy and Policy Advisor": "Советник по стратегии и политике клана"
+ "Clan Strategy and Policy Advisor": "Советник по стратегии и политике клана",
+ "Possible snipe day (optional)": "Возможный день снайпа (необязательно)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "В этот день участники копят ресурсы, если только не объявят снайп и они в нём не участвуют. Кто отметился на снайпе, не получает чёрную метку.",
+ "Create the snipe on the Snipes page": "Создать снайп на странице «Снайпы»",
+ "Possible snipe": "Возможный снайп",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Возможный день снайпа: копи ресурсы, если только не объявят снайп и ты в нём не участвуешь.",
+ "Possible snipe on Day {day}": "Возможный снайп в день {day}",
+ "Hold your resources that day unless a snipe is called and you join it.": "В этот день копи ресурсы, если только не объявят снайп и ты в нём не участвуешь."
 }

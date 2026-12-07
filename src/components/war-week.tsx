@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, Clock, Shield } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Clock, Crosshair, Shield } from "lucide-react";
 import { numberFormat } from "@/lib/resources";
 import { WAR_DAYS, countdown, nextWarWeek, utcDateTime, warDay, warStart, warWeekOf } from "@/lib/war-calendar";
 import { activityPoints, dayPoints, pillarCounts, rankPairs, twinDays, type DayPair } from "@/lib/clan-day-planner";
@@ -70,7 +70,7 @@ export function useClanDays(week: string) {
   /** Saves the whole plan (the vials plan is required). */
   function savePlan(draft: WarPlanDraft): Promise<ClanDaysResponse | null> {
     return send("/api/war-days", "PUT", {
-      week, days: draft.saveWeek ? [] : draft.days, saveWeek: draft.saveWeek, vials: draft.vials,
+      week, days: draft.saveWeek ? [] : draft.days, snipeDays: draft.saveWeek ? [] : draft.snipeDays, saveWeek: draft.saveWeek, vials: draft.vials,
       ...(draft.vials === "donate_amount" ? { vialsAmount: vialsAmount(draft.amount) } : {}), vialsNote: draft.note.trim(),
     });
   }
@@ -80,7 +80,7 @@ export function useClanDays(week: string) {
   }
   return {
     week, plan, loaded, saving, savePlan, retry,
-    days: plan?.days ?? [], saveWeek: !!plan?.saveWeek, failed: loaded && !!state!.failed,
+    days: plan?.days ?? [], snipeDays: plan?.snipeDays ?? [], saveWeek: !!plan?.saveWeek, failed: loaded && !!state!.failed,
   };
 }
 
@@ -92,7 +92,7 @@ export type TodayTone = "on" | "hold" | "battle" | "claim";
  * this war's clan days (on Day 7, the next war's). A hold day never shows the day's spending tip.
  * `term` is the clan word a "?" next to the badge explains.
  */
-export function todayAdvice(day: number, clan: { days: number[]; saveWeek?: boolean; loaded: boolean; failed: boolean }, t: Translate): { tone: TodayTone | null; badge: string; main: string; sub: string; term: Term | null } {
+export function todayAdvice(day: number, clan: { days: number[]; snipeDays?: number[]; saveWeek?: boolean; loaded: boolean; failed: boolean }, t: Translate): { tone: TodayTone | null; badge: string; main: string; sub: string; term: Term | null } {
   if (day === 6) return { tone: "battle", badge: t("Battle"), main: t("Fight the other clans. Spending doesn't score today."), sub: "", term: null };
   if (day === 7) {
     const sub = clan.saveWeek ? t("The next war is a save week: nobody spends.")
@@ -106,6 +106,7 @@ export function todayAdvice(day: number, clan: { days: number[]; saveWeek?: bool
   if (clan.days.includes(day)) return { tone: "on", badge: t("Fight Day"), main: t("Today is a Fight Day: spend your resources."), sub: t(WAR_DAYS[day - 1].tip), term: "clanDay" };
   const next = clan.days.find((item) => item > day);
   const sub = next ? t("Next Fight Day: Day {day}.", { day: next }) : t("No more Fight Days this war.");
+  if (clan.snipeDays?.includes(day)) return { tone: "hold", badge: t("Possible snipe"), main: t("Possible snipe day: hold your resources unless a snipe is called and you join it."), sub, term: "hold" };
   return { tone: "hold", badge: t("Hold"), main: t("Today is not a Fight Day: hold your resources."), sub, term: "hold" };
 }
 
@@ -182,10 +183,13 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
         <div className="war-clan-day-list">
           {SPENDING_DAYS.map((day) => {
             const chosen = clan.days.includes(day);
-            return <span key={day} className={`war-clan-day${chosen ? " on" : ""}`}>{chosen && <Check size={14} />}{t("Day {day}", { day })}</span>;
+            const snipe = !chosen && clan.snipeDays.includes(day);
+            return <span key={day} className={`war-clan-day${chosen ? " on" : ""}${snipe ? " snipe on" : ""}`}>{chosen && <Check size={14} />}{snipe && <Crosshair size={14} aria-label={t("Possible snipe")} />}{t("Day {day}", { day })}</span>;
           })}
           {clan.saveWeek && <span className="war-clan-day save on"><Shield size={14} />{t("Save week")}</span>}
         </div>
+        {clan.snipeDays.length > 0 && !clan.saveWeek && <p className="war-plan-vials-line">🎯 <strong>{t("Possible snipe")}: {clan.snipeDays.map((day) => t("Day {day}", { day })).join(", ")}</strong>
+          <span>{t("Hold your resources that day unless a snipe is called and you join it.")}</span></p>}
         {clan.loaded && !clan.failed && <p className="war-plan-vials-line">🧪 <strong>{vialsLine(clan.plan, t)}</strong>
           {clan.plan?.vialsNote && <span className="war-plan-note-text">📝 {clan.plan.vialsNote}</span>}</p>}
       </>}
@@ -212,7 +216,8 @@ export function WarWeek({ data, rates, tech, admin = false, notify }: { data: Da
           {/* In a save week every spending day is a hold day. */}
           {!planningNext && (clan.days.length > 0 || clan.saveWeek) && entry.day <= 5 && (clan.days.includes(entry.day)
             ? <span className="war-day-badge clan">{t("Fight Day")}</span>
-            : <span className="war-day-badge hold">{t("Hold")}</span>)}
+            : clan.snipeDays.includes(entry.day) ? <span className="war-day-badge snipe">🎯 {t("Possible snipe")}</span>
+              : <span className="war-day-badge hold">{t("Hold")}</span>)}
           <ul className="war-day-activities">{entry.activities.map((activity) => <li key={activity}>{t(activity)}</li>)}</ul>
           {entry.resources.length > 0 && <dl className="war-day-clan">
             <dt>{t("Clan has")}</dt>
@@ -268,8 +273,8 @@ function ClanDayPlanner({ data, rates, tech, votes, draft, change, week, starts,
   // Bars are measured against the strongest single day, so both days of every pair compare.
   const strongest = Math.max(1, ...shown.flatMap((pair) => pair.perDay));
   const day = (value: number) => t("Day {day}", { day: value });
-  const pick = (pair: DayPair) => change((current) => ({ ...current, days: pair.days, saveWeek: false }));
-  const pickSaveWeek = () => change((current) => ({ ...current, days: [], saveWeek: true }));
+  const pick = (pair: DayPair) => change((current) => ({ ...current, days: pair.days, snipeDays: current.snipeDays.filter((item) => !pair.days.includes(item)), saveWeek: false }));
+  const pickSaveWeek = () => change((current) => ({ ...current, days: [], snipeDays: [], saveWeek: true }));
   return <section className="panel war-planner" aria-labelledby="war-planner-title">
     <h2 id="war-planner-title">🧮 {t("Pick the next war’s Fight Days")}</h2>
     <p className="war-planner-starts">{t("Next war starts {date}, in {time}.", { date: utcDateTime(starts.toISOString(), language), time: countdown(starts, t, now) })}</p>

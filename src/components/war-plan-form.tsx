@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, Plus, RefreshCw, Shield } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Crosshair, Plus, RefreshCw, Shield } from "lucide-react";
 import { useT, type Translate } from "@/lib/i18n";
 import { inPingWindow, NOTE_MAX, VIALS_MAX, type Vials } from "@/lib/war-plan";
 import type { ClanDaysResponse } from "@/lib/types";
@@ -9,7 +10,7 @@ import type { ClanDaysResponse } from "@/lib/types";
 const SPENDING_DAYS = [1, 2, 3, 4, 5];
 
 /** What a leader has picked on the form, before saving. The amount stays text while it's typed. */
-export interface WarPlanDraft { days: number[]; saveWeek: boolean; vials: Vials | null; amount: string; note: string }
+export interface WarPlanDraft { days: number[]; snipeDays: number[]; saveWeek: boolean; vials: Vials | null; amount: string; note: string }
 
 /** One war's plan as the form needs it: the saved plan, and how to save it. */
 export interface WarPlanTarget {
@@ -24,6 +25,7 @@ export interface WarPlanTarget {
 function fromPlan(plan: ClanDaysResponse | null): WarPlanDraft {
   return {
     days: plan?.days ?? [],
+    snipeDays: plan?.snipeDays ?? [],
     saveWeek: !!plan?.saveWeek,
     vials: plan?.vials ?? null,
     amount: plan?.vialsAmount ? String(plan.vialsAmount) : "",
@@ -45,7 +47,7 @@ export function draftComplete(draft: WarPlanDraft): boolean {
 
 function sameAsSaved(draft: WarPlanDraft, plan: ClanDaysResponse | null): boolean {
   const saved = fromPlan(plan);
-  return !!plan && plan.vials !== null && plan.vialsSource === "leaders" && draftComplete(draft) && saved.days.join(",") === draft.days.join(",") && saved.saveWeek === draft.saveWeek && saved.vials === draft.vials
+  return !!plan && plan.vials !== null && plan.vialsSource === "leaders" && draftComplete(draft) && saved.days.join(",") === draft.days.join(",") && saved.snipeDays.join(",") === draft.snipeDays.join(",") && saved.saveWeek === draft.saveWeek && saved.vials === draft.vials
     && (draft.vials !== "donate_amount" || vialsAmount(draft.amount) === plan?.vialsAmount) && saved.note === draft.note.trim();
 }
 
@@ -99,8 +101,13 @@ export function WarPlanForm({ target, draft, change, reset, now, votes, notify }
   const post = target.plan?.post;
   const amountWrong = draft.vials === "donate_amount" && draft.amount.trim() !== "" && vialsAmount(draft.amount) === null;
   function toggleDay(day: number) {
-    change((current) => ({ ...current, saveWeek: false, days: current.days.includes(day) ? current.days.filter((item) => item !== day) : [...current.days, day].sort((a, b) => a - b) }));
+    // A Fight Day can't also be a possible snipe day.
+    change((current) => ({ ...current, saveWeek: false, snipeDays: current.snipeDays.filter((item) => item !== day), days: current.days.includes(day) ? current.days.filter((item) => item !== day) : [...current.days, day].sort((a, b) => a - b) }));
   }
+  function toggleSnipeDay(day: number) {
+    change((current) => ({ ...current, snipeDays: current.snipeDays.includes(day) ? current.snipeDays.filter((item) => item !== day) : [...current.snipeDays, day].sort((a, b) => a - b) }));
+  }
+  const snipeChoices = SPENDING_DAYS.filter((day) => !draft.days.includes(day));
   async function save() {
     const result = await target.savePlan(draft);
     if (!result) { notify?.(t("Please try again."), true); return; }
@@ -112,8 +119,8 @@ export function WarPlanForm({ target, draft, change, reset, now, votes, notify }
     if (!result || result.post?.pingOwed || result.post?.updated === false) notify?.(t("Discord didn’t take it yet. Try again in a few minutes."), true);
     else notify?.(t("#war-plan is up to date."));
   }
-  const chip = (key: string, on: boolean, onClick: () => void, children: ReactNode, extra = "") =>
-    <button key={key} type="button" className={`war-clan-day${extra}${on ? " on" : ""}`} aria-pressed={on} disabled={busy} onClick={onClick}>{children}</button>;
+  const chip = (key: string, on: boolean, onClick: () => void, children: ReactNode, extra = "", label?: string) =>
+    <button key={key} type="button" className={`war-clan-day${extra}${on ? " on" : ""}`} aria-pressed={on} aria-label={label} disabled={busy} onClick={onClick}>{children}</button>;
   return <div className="war-plan-form">
     <div className="war-clan-day-list" role="group" aria-label={t("Fight Days")}>
       {SPENDING_DAYS.map((day) => chip(String(day), draft.days.includes(day), () => toggleDay(day), <>
@@ -121,8 +128,18 @@ export function WarPlanForm({ target, draft, change, reset, now, votes, notify }
         {!!votes?.[day - 1] && <span className="war-clan-day-votes">{votes[day - 1]}</span>}
       </>))}
       {/* A save week: leadership expects to lose this war, so there are no Fight Days and nobody spends. */}
-      {chip("save", draft.saveWeek, () => change((current) => ({ ...current, saveWeek: !current.saveWeek, days: [] })), <><Shield size={14} />{t("Save week")}</>, " save")}
+      {chip("save", draft.saveWeek, () => change((current) => ({ ...current, saveWeek: !current.saveWeek, days: [], snipeDays: [] })), <><Shield size={14} />{t("Save week")}</>, " save")}
     </div>
+    {/* Optional: a day that isn't a Fight Day where leadership may snipe, so members hold for it. */}
+    {!draft.saveWeek && draft.days.length > 0 && snipeChoices.length > 0 && <fieldset className="war-plan-snipe">
+      <legend>🎯 {t("Possible snipe day (optional)")}</legend>
+      <div className="war-clan-day-list">
+        {snipeChoices.map((day) => chip(`snipe-${day}`, draft.snipeDays.includes(day), () => toggleSnipeDay(day),
+          <>{draft.snipeDays.includes(day) ? <Crosshair size={14} /> : <Plus size={14} />}{t("Day {day}", { day })}</>, " snipe", t("Possible snipe on Day {day}", { day })))}
+      </div>
+      <small>{t("Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.")}</small>
+      {draft.snipeDays.length > 0 && <Link className="war-week-link" href="/snipes">{t("Create the snipe on the Snipes page")} <ArrowRight size={14} /></Link>}
+    </fieldset>}
     <fieldset className="war-plan-vials">
       <legend>🧪 {t("Vials")}</legend>
       <div className="war-clan-day-list">

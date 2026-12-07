@@ -1623,5 +1623,12 @@
  "Hold all donations": "寄付はすべて保留",
  "Leader": "リーダー",
  "Officer": "オフィサー",
- "Clan Strategy and Policy Advisor": "クラン戦略・方針アドバイザー"
+ "Clan Strategy and Policy Advisor": "クラン戦略・方針アドバイザー",
+ "Possible snipe day (optional)": "スナイプ候補日（任意）",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "スナイプの呼びかけがあって参加する場合を除き、メンバーはその日は温存します。スナイプにチェックインした人にはブラックマークが付きません。",
+ "Create the snipe on the Snipes page": "スナイプページでスナイプを作成",
+ "Possible snipe": "スナイプ候補",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "スナイプ候補日：スナイプの呼びかけがあって参加する場合を除き、資源は温存しましょう。",
+ "Possible snipe on Day {day}": "{day}日目にスナイプ候補",
+ "Hold your resources that day unless a snipe is called and you join it.": "スナイプの呼びかけがあって参加する場合を除き、その日は資源を温存しましょう。"
 }

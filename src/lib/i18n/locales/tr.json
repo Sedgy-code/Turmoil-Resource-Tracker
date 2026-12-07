@@ -1623,5 +1623,12 @@
  "Hold all donations": "Tüm bağışları beklet",
  "Leader": "Lider",
  "Officer": "Subay",
- "Clan Strategy and Policy Advisor": "Klan Strateji ve Politika Danışmanı"
+ "Clan Strategy and Policy Advisor": "Klan Strateji ve Politika Danışmanı",
+ "Possible snipe day (optional)": "Olası baskın günü (isteğe bağlı)",
+ "Members hold that day unless a snipe is called and they join it. Snipers who check in don’t get a black mark.": "Bir baskın çağrılıp katılmadıkça üyeler o gün kaynaklarını saklar. Baskına giriş yapanlar kara leke almaz.",
+ "Create the snipe on the Snipes page": "Baskını Baskınlar sayfasında oluştur",
+ "Possible snipe": "Olası baskın",
+ "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Olası baskın günü: bir baskın çağrılıp katılmadıkça kaynaklarını sakla.",
+ "Possible snipe on Day {day}": "{day}. gün olası baskın",
+ "Hold your resources that day unless a snipe is called and you join it.": "Bir baskın çağrılıp katılmadıkça o gün kaynaklarını sakla."
 }

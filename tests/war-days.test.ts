@@ -142,3 +142,52 @@ test("strikes dock the ranking; spending on clan days isn't scored, as the daily
     assert.equal(row(offday.id).penalty, STRIKE_CAP);
   });
 });
+
+test("possible snipe days: only days that aren't Fight Days, none in a save week", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "leader", "ADMIN");
+    const member = await addMember(db, "member");
+    assert.deepEqual((await getClanDays(member, WEEK, db)).snipeDays, []);
+    const saved = await setClanDays(admin, { week: WEEK, days: [2, 3], snipeDays: [3, 1, 1] }, db);
+    assert.deepEqual([saved.days, saved.snipeDays], [[2, 3], [1]], "a Fight Day can't also be a snipe day");
+    assert.deepEqual((await getClanDays(member, WEEK, db)).snipeDays, [1]);
+    // Saving without snipe days clears them, as the form always sends the whole plan.
+    assert.deepEqual((await setClanDays(admin, { week: WEEK, days: [2, 3] }, db)).snipeDays, []);
+    assert.deepEqual((await setClanDays(admin, { week: WEEK, days: [], saveWeek: true, snipeDays: [1] }, db)).snipeDays, []);
+  });
+});
+
+test("on a possible snipe day, members who checked in to that day's snipe get no black mark", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "leader", "ADMIN");
+    const sniper = await addMember(db, "sniper");
+    const spender = await addMember(db, "spender");
+    await setClanDays(admin, { week: WEEK, days: [2, 3], snipeDays: [1] }, db);
+    // Day 1 is Tue 13 Oct; the snipe starts 30 minutes before its reset.
+    const snipe = randomUUID();
+    await db.query("INSERT INTO snipe_plans (id,title,starts_at,activities,created_by) VALUES ($1,'Day 1 – Hammers','2026-10-13T23:30:00Z','[\"hammers\"]'::jsonb,$2)", [snipe, admin.id]);
+    await db.query("INSERT INTO snipe_attendance (snipe_id,member_id,confirmed_by) VALUES ($1,$2,$2)", [snipe, sniper.id]);
+    await day(admin, 1, [{ member: sniper, points: 80 }, { member: spender, points: 80 }], db);
+    await day(admin, 2, [{ member: sniper, points: 20 }, { member: spender, points: 20 }], db);
+    const report = await warDayReport(admin, WEEK, db, DURING_WAR);
+    assert.deepEqual(report.snipeDays, [1]);
+    const row = (name: string) => report.rows.find((item) => item.member?.username === name)!;
+    assert.deepEqual([row("sniper").onClanDays, row("sniper").otherDays, row("sniper").blackMark], [100, 0, false]);
+    assert.deepEqual([row("spender").onClanDays, row("spender").otherDays, row("spender").blackMark], [20, 80, true]);
+    assert.deepEqual([row("sniper").snipedDays, row("spender").snipedDays], [[1], []]);
+  });
+});
+
+test("a checked-in snipe on a day that isn't a possible snipe day still counts as an other day", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "leader", "ADMIN");
+    const sniper = await addMember(db, "sniper");
+    await setClanDays(admin, { week: WEEK, days: [2, 3] }, db);
+    const snipe = randomUUID();
+    await db.query("INSERT INTO snipe_plans (id,title,starts_at,activities,created_by) VALUES ($1,'Day 1 – Hammers','2026-10-13T23:30:00Z','[\"hammers\"]'::jsonb,$2)", [snipe, admin.id]);
+    await db.query("INSERT INTO snipe_attendance (snipe_id,member_id,confirmed_by) VALUES ($1,$2,$2)", [snipe, sniper.id]);
+    await day(admin, 1, [{ member: sniper, points: 80 }], db);
+    const report = await warDayReport(admin, WEEK, db, DURING_WAR);
+    assert.deepEqual(report.rows.find((item) => item.member?.username === "sniper")!.otherDays, 80);
+  });
+});
