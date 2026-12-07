@@ -3,11 +3,11 @@ import { test } from "node:test";
 import type { WarPlan } from "../src/lib/server/war-days";
 import { remindersChannel, warPlanChannel } from "../src/lib/server/discord-channels";
 import { SPENDING_CHANNEL_ID } from "../src/lib/server/spending-order";
-import { changePingText, leaderDmText, vialsMentionText, warPlanPost } from "../src/lib/server/war-plan-post";
+import { changePingText, leaderDmText, pingWorthy, vialsMentionText, warPlanPost } from "../src/lib/server/war-plan-post";
 
 const HUB = "https://hub.example";
 const WEEK = "2026-12-07";
-const plan = (over: Partial<WarPlan> = {}): WarPlan => ({ days: [2, 3], saveWeek: false, vials: "donate_all", vialsAmount: null, vialsNote: "", vialsSource: "leaders", ...over });
+const plan = (over: Partial<WarPlan> = {}): WarPlan => ({ days: [2, 3], snipeDays: [], saveWeek: false, vials: "donate_all", vialsAmount: null, vialsNote: "", vialsSource: "leaders", ...over });
 const embed = (week: string, value: WarPlan) => warPlanPost(week, value, HUB).embeds[0];
 
 test("#war-plan post for a normal war, as Ryan approved it", () => {
@@ -116,4 +116,18 @@ test("the two new channels, which the environment can override; a placeholder se
     if (before.warPlan === undefined) delete process.env.DISCORD_WAR_PLAN_CHANNEL_ID; else process.env.DISCORD_WAR_PLAN_CHANNEL_ID = before.warPlan;
     if (before.reminders === undefined) delete process.env.DISCORD_REMINDERS_CHANNEL_ID; else process.env.DISCORD_REMINDERS_CHANNEL_ID = before.reminders;
   }
+});
+
+test("a possible snipe day gets its own block, in the change ping too, and changing it pings", () => {
+  const text = embed(WEEK, plan({ snipeDays: [1] })).description;
+  assert.equal(text.split("\n\n")[1], [
+    "🎯 **Possible snipe: Day 1**",
+    "Hold your resources that day unless a snipe is called and you join it.",
+  ].join("\n"));
+  assert.match(embed(WEEK, plan({ snipeDays: [1, 4] })).description, /^🎯 \*\*Possible snipe: Day 1 and Day 4\*\*$/m);
+  assert.doesNotMatch(embed(WEEK, plan()).description, /snipe/);
+  assert.equal(changePingText(plan({ snipeDays: [1] }), "42"),
+    "🔔 <@&42> The war plan changed. Fight Days: Day 2 and Day 3. Possible snipe: Day 1. Vials: Donate all. See the plan above.");
+  assert.equal(pingWorthy(plan(), plan({ snipeDays: [1] })), true);
+  assert.equal(pingWorthy(plan({ snipeDays: [1] }), plan({ snipeDays: [1] })), false);
 });

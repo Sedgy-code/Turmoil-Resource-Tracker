@@ -196,6 +196,8 @@ export const clanDayVoteSchema = z.object({ days: z.array(z.number().int().min(1
 export const warPlanSchema = z.object({
   week: weekSchema,
   days: z.array(z.number().int().min(1).max(5)).max(5),
+  /** Possible snipe days (optional): days that aren't Fight Days, where a snipe may be called. */
+  snipeDays: z.array(z.number().int().min(1).max(5)).max(5).optional(),
   saveWeek: z.boolean().optional(),
   vials: z.enum(["donate_all", "donate_amount", "hold"]),
   vialsAmount: z.number().int().min(1).max(100_000).nullable().optional(),

@@ -10,6 +10,7 @@ import { loadResults } from "./war-results";
 export const SPENDING_DAYS = [1, 2, 3, 4, 5] as const;
 /** More than this share of a member's war points on days that weren't clan days earns a black mark. */
 export const OFF_DAY_LIMIT = 0.1;
+const DAY_MS = 86_400_000;
 
 async function activeMember(connection: SqlConnection, actorId: string): Promise<Member> {
   const rows = await connection.query("SELECT * FROM app_members WHERE id = $1 AND active = TRUE", [actorId]);
@@ -27,6 +28,8 @@ export function parseDays(text: string): number[] {
  */
 export interface WarPlan {
   days: number[];
+  /** Possible snipe days: never Fight Days, and none in a save week. */
+  snipeDays: number[];
   saveWeek: boolean;
   vials: Vials | null;
   /** Donate X: the vials each member donates this race. */
@@ -39,11 +42,13 @@ const VIALS = new Set<string>(["donate_all", "donate_amount", "hold"]);
 const SOURCES = new Set<string>(["leaders", "last_week", "default"]);
 
 export function planFromRow(row: Record<string, unknown> | undefined): WarPlan {
-  if (!row) return { days: [], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" };
+  if (!row) return { days: [], snipeDays: [], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" };
   const saveWeek = row.save_week === true;
   const vials = VIALS.has(String(row.vials)) ? row.vials as Vials : null;
+  const days = saveWeek ? [] : parseDays(String(row.days ?? ""));
   return {
-    days: saveWeek ? [] : parseDays(String(row.days ?? "")),
+    days,
+    snipeDays: saveWeek ? [] : parseDays(String(row.snipe_days ?? "")).filter((day) => !days.includes(day)),
     saveWeek,
     vials,
     vialsAmount: vials === "donate_amount" && row.vials_amount !== null && row.vials_amount !== undefined ? Number(row.vials_amount) : null,
@@ -53,7 +58,7 @@ export function planFromRow(row: Record<string, unknown> | undefined): WarPlan {
 }
 
 export async function warPlan(connection: SqlConnection, week: string): Promise<WarPlan> {
-  const rows = await connection.query("SELECT days, save_week, vials, vials_amount, vials_note, vials_source FROM clan_war_days WHERE war_week = $1", [week]);
+  const rows = await connection.query("SELECT days, snipe_days, save_week, vials, vials_amount, vials_note, vials_source FROM clan_war_days WHERE war_week = $1", [week]);
   return planFromRow(rows[0]);
 }
 
@@ -102,6 +107,8 @@ export async function getClanDays(actor: Member, week = warWeekOf(new Date()), d
 export interface WarPlanInput {
   week: string;
   days: number[];
+  /** Possible snipe days. Left out: none (the form always sends the whole plan). */
+  snipeDays?: number[];
   saveWeek?: boolean;
   /** Left out: the stored vials plan stays as it is. */
   vials?: Vials;
@@ -122,15 +129,16 @@ export async function saveClanDays(actor: Member, input: WarPlanInput, db?: Data
     const before = await warPlan(tx, input.week);
     const saveWeek = input.saveWeek === true;
     const days = saveWeek ? [] : parseDays(input.days.join(","));
+    const snipeDays = saveWeek ? [] : parseDays((input.snipeDays ?? []).join(",")).filter((day) => !days.includes(day));
     const vials = input.vials ?? before.vials;
     const fromLeaders = input.vials !== undefined;
     const amount = vials === "donate_amount" ? (fromLeaders ? input.vialsAmount ?? null : before.vialsAmount) : null;
     const note = fromLeaders ? (input.vialsNote ?? "").trim() : before.vialsNote;
     const source = fromLeaders ? "leaders" : before.vialsSource;
-    await tx.query(`INSERT INTO clan_war_days (war_week, days, save_week, vials, vials_amount, vials_note, vials_source, updated_by, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-      ON CONFLICT (war_week) DO UPDATE SET days = EXCLUDED.days, save_week = EXCLUDED.save_week, vials = EXCLUDED.vials, vials_amount = EXCLUDED.vials_amount,
+    await tx.query(`INSERT INTO clan_war_days (war_week, days, save_week, vials, vials_amount, vials_note, vials_source, updated_by, snipe_days, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+      ON CONFLICT (war_week) DO UPDATE SET days = EXCLUDED.days, snipe_days = EXCLUDED.snipe_days, save_week = EXCLUDED.save_week, vials = EXCLUDED.vials, vials_amount = EXCLUDED.vials_amount,
         vials_note = EXCLUDED.vials_note, vials_source = EXCLUDED.vials_source, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
-    [input.week, days.join(","), saveWeek, vials, amount, note, source, admin.id]);
+    [input.week, days.join(","), saveWeek, vials, amount, note, source, admin.id, snipeDays.join(",")]);
     return { before, after: { week: input.week, ...await warPlan(tx, input.week) } };
   });
 }
@@ -141,11 +149,33 @@ export function hasBlackMark(row: Pick<WarDayRow, "onClanDays" | "otherDays">, d
 }
 
 /**
- * Who scored on which day of one war, from the daily uploads. Points on clan days count;
- * points on other spending days are "other days". Unmatched in-game names get their own rows.
+ * Who checked in to a snipe on each possible snipe day of one war: snipe day → member ids. Cancelled
+ * snipes don't count.
+ */
+async function snipersByDay(connection: SqlConnection, week: string, snipeDays: number[]): Promise<Map<number, Set<string>>> {
+  const byDay = new Map<number, Set<string>>();
+  if (!snipeDays.length) return byDay;
+  const from = Date.parse(`${week}T00:00:00Z`) + DAY_MS;
+  const rows = await connection.query(`SELECT attendance.member_id, plan.starts_at FROM snipe_attendance attendance
+    JOIN snipe_plans plan ON plan.id = attendance.snipe_id
+    WHERE plan.cancelled_at IS NULL AND plan.starts_at >= $1 AND plan.starts_at < $2`,
+  [new Date(from).toISOString(), new Date(from + 5 * DAY_MS).toISOString()]);
+  for (const row of rows) {
+    const day = Math.floor((new Date(row.starts_at as string | Date).getTime() - from) / DAY_MS) + 1;
+    if (!snipeDays.includes(day)) continue;
+    byDay.set(day, (byDay.get(day) ?? new Set()).add(String(row.member_id)));
+  }
+  return byDay;
+}
+
+/**
+ * Who scored on which day of one war, from the daily uploads. Points on clan days count, and so do
+ * points on a possible snipe day for members who checked in to a snipe that day; points on other
+ * spending days are "other days". Unmatched in-game names get their own rows.
  */
 export async function weekBreakdown(connection: SqlConnection, week: string) {
-  const { days, saveWeek } = await warPlan(connection, week);
+  const { days, snipeDays, saveWeek } = await warPlan(connection, week);
+  const snipers = await snipersByDay(connection, week, snipeDays);
   const uploads = (await loadResults(connection, { kind: "warday", week }))
     .filter((upload) => upload.warDay !== null && upload.warDay >= 1 && upload.warDay <= 5)
     .sort((a, b) => (a.warDay ?? 0) - (b.warDay ?? 0));
@@ -163,11 +193,12 @@ export async function weekBreakdown(connection: SqlConnection, week: string) {
     for (const row of rows.values()) {
       row.days.forEach((value, index) => {
         if (!value) return;
-        if (days.includes(index + 1)) row.onClanDays += value; else row.otherDays += value;
+        const sniped = !!row.memberId && !!snipers.get(index + 1)?.has(row.memberId);
+        if (days.includes(index + 1) || sniped) row.onClanDays += value; else row.otherDays += value;
       });
     }
   }
-  return { week, clanDays: days, saveWeek, uploads, rows: [...rows.values()] };
+  return { week, clanDays: days, snipeDays, saveWeek, uploads, rows: [...rows.values()] };
 }
 
 export async function warDayReport(actor: Member, week?: string, db?: Database, now = new Date()): Promise<WarDayReport> {
@@ -195,5 +226,5 @@ export async function warDayReport(actor: Member, week?: string, db?: Database, 
       if (!listed.has(member.id)) rows.push({ member, name: member.username, days: SPENDING_DAYS.map(() => null), onClanDays: 0, otherDays: 0, blackMark: false });
     }
   }
-  return { week: breakdown.week, weeks, clanDays: breakdown.clanDays, saveWeek: breakdown.saveWeek, uploads: breakdown.uploads, rows, offDayLimit: OFF_DAY_LIMIT };
+  return { week: breakdown.week, weeks, clanDays: breakdown.clanDays, snipeDays: breakdown.snipeDays, saveWeek: breakdown.saveWeek, uploads: breakdown.uploads, rows, offDayLimit: OFF_DAY_LIMIT };
 }

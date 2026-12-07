@@ -35,10 +35,10 @@ test("a war plan keeps the vials plan, its amount and the leaders' note", async 
     const admin = await addMember(db, "leader", "ADMIN");
     const member = await addMember(db, "member");
     const empty = await warPlan(db, WEEK);
-    assert.deepEqual(empty, { days: [], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" });
+    assert.deepEqual(empty, { days: [], snipeDays: [], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" });
     assert.equal(complete(empty), false);
     const saved = await setClanDays(admin, { week: WEEK, days: [3, 2], vials: "donate_amount", vialsAmount: 50, vialsNote: "Aim high" }, db);
-    assert.deepEqual(saved, { week: WEEK, days: [2, 3], saveWeek: false, vials: "donate_amount", vialsAmount: 50, vialsNote: "Aim high", vialsSource: "leaders" });
+    assert.deepEqual(saved, { week: WEEK, days: [2, 3], snipeDays: [], saveWeek: false, vials: "donate_amount", vialsAmount: 50, vialsNote: "Aim high", vialsSource: "leaders" });
     assert.deepEqual(await getClanDays(member, WEEK, db), saved);
     assert.equal(complete(saved), true);
     // Days only (the old way of saving) keep the stored vials plan.
@@ -49,8 +49,8 @@ test("a war plan keeps the vials plan, its amount and the leaders' note", async 
     const all = await setClanDays(admin, { week: WEEK, days: [1], vials: "donate_all", vialsAmount: 50 }, db);
     assert.equal(all.vialsAmount, null);
     // Days without vials aren't a complete plan.
-    assert.equal(complete({ days: [1], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" }), false);
-    assert.equal(complete({ days: [], saveWeek: true, vials: "hold", vialsAmount: null, vialsNote: "", vialsSource: "leaders" }), true);
+    assert.equal(complete({ days: [1], snipeDays: [], saveWeek: false, vials: null, vialsAmount: null, vialsNote: "", vialsSource: "leaders" }), false);
+    assert.equal(complete({ days: [], snipeDays: [], saveWeek: true, vials: "hold", vialsAmount: null, vialsNote: "", vialsSource: "leaders" }), true);
   });
 });
 
@@ -59,6 +59,8 @@ test("saving a war plan needs the days (or save week) and a vials plan", () => {
   assert.equal(warPlanSchema.safeParse(ok).success, true);
   assert.equal(warPlanSchema.safeParse({ week: WEEK, days: [], saveWeek: true, vials: "hold", vialsNote: "" }).success, true);
   assert.equal(warPlanSchema.safeParse({ week: WEEK, days: [2, 3], vials: "donate_amount", vialsAmount: 100000 }).success, true);
+  assert.equal(warPlanSchema.safeParse({ ...ok, snipeDays: [1] }).success, true, "a possible snipe day is optional");
+  assert.equal(warPlanSchema.safeParse({ ...ok, snipeDays: [6] }).success, false, "snipe days are spending days (1–5)");
   for (const bad of [
     { week: WEEK, days: [2, 3] },
     { week: WEEK, days: [], vials: "donate_all" },

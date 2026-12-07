@@ -218,6 +218,8 @@ ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_amount INTEGER CHECK (v
 ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_note TEXT NOT NULL DEFAULT '' CHECK (LENGTH(vials_note) <= 200);
 -- 'leaders' (a leader saved it), 'last_week' (carried over by the job) or 'default' (nothing to carry: Donate all).
 ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS vials_source TEXT NOT NULL DEFAULT 'leaders' CHECK (vials_source IN ('leaders', 'last_week', 'default'));
+-- Possible snipe days: days that aren't Fight Days where leadership may call a snipe (members hold unless they join it).
+ALTER TABLE clan_war_days ADD COLUMN IF NOT EXISTS snipe_days TEXT NOT NULL DEFAULT '' CHECK (snipe_days ~ '^([1-5](,[1-5])*)?$');
 -- The one #war-plan post per war, edited in place. content_hash: what was last sent, so an unchanged plan never edits or pings.
 -- ping_owed: a change members must hear about whose ping didn't go out yet. claimed_at: a run is posting it right now.
 CREATE TABLE IF NOT EXISTS war_plan_posts (

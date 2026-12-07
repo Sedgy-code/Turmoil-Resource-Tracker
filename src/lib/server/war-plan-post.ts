@@ -89,6 +89,9 @@ export function warPlanPost(week: string, plan: WarPlan, hub: string): WarPlanMe
       "Spend only on Fight Days. Hold everything on other days.",
     ]);
   }
+  if (!plan.saveWeek && plan.snipeDays.length) {
+    blocks.push([`🎯 **Possible snipe: ${dayList(plan.snipeDays)}**`, "Hold your resources that day unless a snipe is called and you join it."]);
+  }
   blocks.push(vialsBlock(plan));
   if (!plan.saveWeek && plan.days.length) blocks.push([`📋 Each Fight Day's spending order goes up in <#${SPENDING_CHANNEL_ID}> the day before.`]);
   return {
@@ -112,7 +115,8 @@ export function planHash(message: unknown): string {
 /** The one ping for a change members must act on: a reply to the post, mentioning only the Turmoil role. */
 export function changePingText(plan: WarPlan, roleId: string): string {
   const days = plan.saveWeek ? "This war is now a save week." : plan.days.length ? `Fight Days: ${dayList(plan.days)}.` : "Fight Days: not picked yet.";
-  return `🔔 <@&${roleId}> The war plan changed. ${days} Vials: ${vialsName(plan)}. See the plan above.`;
+  const snipe = !plan.saveWeek && plan.snipeDays.length ? ` Possible snipe: ${dayList(plan.snipeDays)}.` : "";
+  return `🔔 <@&${roleId}> The war plan changed. ${days}${snipe} Vials: ${vialsName(plan)}. See the plan above.`;
 }
 
 /** Monday 12:00 UTC, to each leader, when the next war's plan isn't complete. */
@@ -145,9 +149,9 @@ const CLAIM_MS = 60_000;
 export interface PostState { updated: boolean; pingOwed: boolean }
 interface SyncOptions { token: string; fetcher: typeof fetch; now: Date; ping?: boolean; create?: boolean }
 
-/** A change members must act on: the Fight Days (or save week) or the vials plan. A note alone isn't one. */
+/** A change members must act on: the Fight Days (or save week), the possible snipe days or the vials plan. A note alone isn't one. */
 export function pingWorthy(before: WarPlan, after: WarPlan): boolean {
-  return before.days.join(",") !== after.days.join(",") || before.saveWeek !== after.saveWeek
+  return before.days.join(",") !== after.days.join(",") || before.snipeDays.join(",") !== after.snipeDays.join(",") || before.saveWeek !== after.saveWeek
     || before.vials !== after.vials || before.vialsAmount !== after.vialsAmount;
 }
 
