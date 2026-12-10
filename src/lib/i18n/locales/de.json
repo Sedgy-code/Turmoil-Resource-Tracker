@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Möglicher Snipe an Tag {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "Spar an diesem Tag deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Fügt dem Beitrag jedes Tages einen grünen Button „Früher ausgeben anfragen“ hinzu. Jede Anfrage öffnet einen privaten Chat in #⏰-early-spend-tickets mit dem Mitglied und der Führung, damit ihr vor dem Annehmen oder Ablehnen Fragen stellen könnt.",
- "Open the chat in Discord": "Chat in Discord öffnen"
+ "Open the chat in Discord": "Chat in Discord öffnen",
+ "All wars": "Alle Kriege",
+ "Bottom quarter": "Unterstes Viertel",
+ "Getting better": "Wird besser",
+ "Last {wars} wars": "Letzte {wars} Kriege",
+ "Low Contributions": "Geringe Beiträge",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Spart, setzt {used}% davon in Kriegen ein und erreicht {score}% vom Typischen",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Sparen ist okay. Als Horten zählt es nur, wenn alles drei zutrifft: Jemand hat viel, der Vorrat wächst weiter, und er setzt ihn in Kriegen kaum ein. Ein guter Sparer hat mindestens so viel wie ein typisches Mitglied, setzt es in Kriegen ein und holt mindestens so viele Punkte wie ein typisches Mitglied.",
+ "Used less than {percent}% of their pile in wars since joining": "Weniger als {percent}% des Vorrats in Kriegen seit dem Beitritt eingesetzt",
+ "War score": "Kriegsergebnis",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Kriegsergebnis im Vergleich zum mittleren Ergebnis des Clans in jedem Krieg, über alle Kriege seit dem Beitritt (ohne Sparwochen; ein verpasster Krieg zählt als 0). Gelistet: im Schnitt unter der Hälfte des Typischen oder in den meisten Kriegen im untersten Viertel des Clans. Mitglieder mit weniger als {wars} Kriegen werden noch nicht gelistet.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "„In Kriegen eingesetzt“ vergleicht die erzielten Kriegspunkte mit dem Wert des Vorrats zu Beginn jedes Kriegs, über alle Kriege seit dem Beitritt."
 }

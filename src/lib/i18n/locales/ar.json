@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "قنص محتمل في اليوم {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "احتفظ بمواردك في ذلك اليوم ما لم يُعلَن عن قنص وتنضم إليه.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "يضيف زر «اطلب الإنفاق مبكرًا» الأخضر إلى منشور كل يوم. كل طلب يفتح محادثة خاصة في #⏰-early-spend-tickets مع العضو والقادة، لتتمكن من طرح الأسئلة قبل الموافقة أو الرفض.",
- "Open the chat in Discord": "افتح المحادثة في Discord"
+ "Open the chat in Discord": "افتح المحادثة في Discord",
+ "All wars": "كل الحروب",
+ "Bottom quarter": "الربع الأدنى",
+ "Getting better": "يتحسن",
+ "Last {wars} wars": "آخر {wars} حروب",
+ "Low Contributions": "مساهمات منخفضة",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "يدّخر، ويستخدم {used}% منه في الحروب ويحقق {score}% من المعتاد",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "الادخار أمر جيد. لا يُعدّ الشخص مكتنزًا إلا إذا تحققت الشروط الثلاثة معًا: يملك الكثير، ومخزونه يستمر في النمو، وبالكاد يستخدمه في الحروب. المدّخر الجيد يحتفظ بمخزون لا يقل عن مخزون العضو العادي، ويستخدمه في الحروب، ويحقق على الأقل ما يحققه العضو العادي.",
+ "Used less than {percent}% of their pile in wars since joining": "استخدم أقل من {percent}% من مخزونه في الحروب منذ انضمامه",
+ "War score": "نتيجة الحرب",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "نتيجة الحرب مقارنةً بالنتيجة الوسطى للعشيرة في كل حرب، عبر كل الحروب منذ انضمام كل عضو (دون أسابيع الادخار، والحرب الفائتة تُحسب 0). يظهر هنا: من هو أقل من نصف المعتاد في المتوسط، أو في الربع الأدنى من العشيرة في معظم حروبه. الأعضاء الذين لديهم أقل من {wars} حروب لا يظهرون بعد.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "«المستخدم في الحروب» يقارن نقاط الحرب التي حققها بقيمة مخزونه عند بداية كل حرب، عبر كل الحروب منذ انضمامه."
 }

@@ -1,26 +1,51 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lowContributors } from "../src/lib/low-contributors";
-import type { ContributionRankingResponse, ContributionRow } from "../src/lib/types";
+import { lowContribution, warRecord, warStanding, type WarRecord } from "../src/lib/low-contributors";
 
-const row = (username: string, warPoints: number | null, warsPlayed: number) =>
-  ({ member: { id: username, username }, warPoints, warsPlayed } as unknown as ContributionRow);
+/** A war (newest first in lists) where the rest of the clan scored 800, 1000 and 1200 (typical 1000). */
+const war = (starts: number, mine: Record<string, number>): WarRecord =>
+  warRecord(starts, [["x", 800], ["y", 1000], ["z", 1200], ...Object.entries(mine)]);
 
-test("low contributors: under half of a typical member's war points, lowest first", () => {
-  const ranking = {
-    rows: [row("Ana", 1000, 4), row("Bo", 900, 4), row("Cy", 800, 4), row("Di", 300, 3), row("Ed", 0, 0), row("Fay", 450, 2)],
-    weights: {}, records: { wars: 4, vials: 0 }, generatedAt: "",
-  } as ContributionRankingResponse;
-  const { rows, typical } = lowContributors(ranking);
-  // Typical: the middle of those who played (Ana, Bo, Cy, Di, Fay) = 800. Half is 400.
-  assert.equal(typical, 800);
-  assert.deepEqual(rows.map((item) => item.member.username), ["Ed", "Di"]);
-  // Members settling in aren't listed, and don't move the typical amount.
-  const settling = { ...row("Gus", 0, 0), settling: true } as ContributionRow;
-  const withSettler = lowContributors({ ...ranking, rows: [...ranking.rows, settling] });
-  assert.deepEqual(withSettler.rows.map((item) => item.member.username), ["Ed", "Di"]);
-  assert.equal(withSettler.typical, 800);
-  // No war records yet: nobody listed.
-  assert.deepEqual(lowContributors({ ...ranking, records: { wars: 0, vials: 0 } }).rows, []);
-  assert.deepEqual(lowContributors(null).rows, []);
+test("war score: every war since joining, compared with the clan's middle score in that war", () => {
+  const typicalPlus = (points: number) => warRecord(0, [["x", 800], ["y", 1000], ["z", 1200], ["me", points]]);
+  // With "me" in it the middle score is the average of the two middle ones.
+  assert.equal(typicalPlus(1000).typical, 1000);
+  // Eight wars, newest first; "me" scored 300 in six and missed two.
+  const wars = [300, 300, 0, 300, 300, 0, 300, 300].map((points, index) => war(100 - index, points ? { me: points } : {}));
+  const standing = warStanding(wars, "me", -Infinity);
+  assert.equal(standing.counted, 8);
+  assert.equal(standing.played, 6);
+  // 300 of a typical 900 (the middle of 300, 800, 1000, 1200) in six wars, 0 in two.
+  assert.ok(Math.abs(standing.score! - (6 * (300 / 900)) / 8) < 1e-9);
+  // Bottom quarter in every war: lowest scorer, or missing.
+  assert.equal(standing.bottomQuarter, 8);
+  // Last 4 wars: 300, 300, 0, 300.
+  assert.ok(Math.abs(standing.recentScore! - (3 * (300 / 900)) / 4) < 1e-9);
+});
+
+test("war score: wars before joining don't count, unless they scored in them anyway", () => {
+  const wars = [war(30, { me: 1000 }), war(20, {}), war(10, { me: 500 }), war(5, {})];
+  const standing = warStanding(wars, "me", 15);
+  // Wars at 30 and 20 are after joining; 10 counts because they scored; 5 doesn't.
+  assert.equal(standing.counted, 3);
+  assert.equal(standing.played, 2);
+  assert.equal(warStanding([], "me", 0).score, null);
+});
+
+test("low contributors: low on average, or in the bottom quarter in most wars; needs 4 wars", () => {
+  const standing = (score: number, bottomQuarter: number, counted = 8, played = counted, recentScore = score) =>
+    ({ counted, played, score, recentScore, bottomQuarter });
+  // Under half of typical on average.
+  assert.deepEqual(lowContribution(standing(0.4, 2)), { lowContributions: true, gettingBetter: false });
+  // Not that low on average, but in the bottom quarter in 5 of 8 wars: flying under the radar.
+  assert.deepEqual(lowContribution(standing(0.7, 5)), { lowContributions: true, gettingBetter: false });
+  // A steady member isn't listed.
+  assert.equal(lowContribution(standing(0.9, 2)), null);
+  // Fewer than 4 wars since joining: too soon to tell.
+  assert.equal(lowContribution(standing(0.1, 3, 3)), null);
+  assert.equal(lowContribution(null), null);
+  // Low because they miss wars, not because they score small: listed without the "Low Contributions" tag.
+  assert.deepEqual(lowContribution(standing(0.3, 6, 8, 4)), { lowContributions: false, gettingBetter: false });
+  // Clearly better in the last 4 wars than over all of them.
+  assert.deepEqual(lowContribution(standing(0.4, 6, 10, 10, 0.6)), { lowContributions: true, gettingBetter: true });
 });

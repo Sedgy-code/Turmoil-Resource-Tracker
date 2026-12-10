@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Có thể snipe vào Ngày {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "Giữ tài nguyên ngày đó, trừ khi có lệnh snipe và bạn tham gia.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Thêm nút xanh Xin tiêu sớm vào bài đăng mỗi ngày. Mỗi yêu cầu mở một cuộc trò chuyện riêng trong #⏰-early-spend-tickets với thành viên và các trưởng nhóm, để bạn có thể hỏi trước khi duyệt hoặc từ chối.",
- "Open the chat in Discord": "Mở cuộc trò chuyện trong Discord"
+ "Open the chat in Discord": "Mở cuộc trò chuyện trong Discord",
+ "All wars": "Tất cả trận chiến",
+ "Bottom quarter": "Nhóm 25% thấp nhất",
+ "Getting better": "Đang tiến bộ",
+ "Last {wars} wars": "{wars} trận gần nhất",
+ "Low Contributions": "Đóng Góp Thấp",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Tích lũy, dùng {used}% trong chiến và đạt {score}% mức bình thường",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Tích lũy không sao cả. Chỉ bị tính là tích trữ khi đúng cả ba điều: giữ rất nhiều, số giữ vẫn tiếp tục tăng, và hầu như không dùng trong chiến. Người tích lũy tốt giữ ít nhất bằng một thành viên bình thường, có dùng trong chiến, và ghi điểm ít nhất bằng một thành viên bình thường.",
+ "Used less than {percent}% of their pile in wars since joining": "Đã dùng dưới {percent}% số giữ trong chiến kể từ khi tham gia",
+ "War score": "Điểm chiến",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Điểm chiến so với điểm ở giữa của clan trong từng trận, tính mọi trận kể từ khi mỗi thành viên tham gia (bỏ qua tuần tích lũy; trận bỏ lỡ tính là 0). Được liệt kê: trung bình dưới một nửa mức bình thường, hoặc nằm trong nhóm 25% thấp nhất của clan ở hầu hết các trận. Thành viên có ít hơn {wars} trận chưa được liệt kê.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "“Đã dùng trong chiến” so sánh điểm chiến ghi được với giá trị số giữ lúc bắt đầu mỗi trận, tính mọi trận kể từ khi tham gia."
 }

@@ -1,10 +1,13 @@
+import { lowContribution, warStanding } from "../low-contributors";
 import { currentWeek } from "../resources";
 import type { HoardingLevel, HoardingReason, HoardingResponse, HoardingRow, HoardingRules, Member, ResourceEntry, WarRates, WarSpendingResponse, WarSpendingRow } from "../types";
 import { estimateWar, WAR_ACTIVITIES, warBoost } from "../war";
 import { database, type Database, type SqlConnection } from "./db";
 import { ApiError } from "./errors";
 import { entryFromRow, iso, memberFromRow } from "./mappers";
+import { clanJoinDate } from "./ranking";
 import { getSettings } from "./settings";
+import { allWarRecords, warsCountFrom } from "./war-history";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** How far back "recent" growth is measured. */
@@ -14,6 +17,7 @@ const ACTIVITY_WINDOW = 56 * DAY;
 /** A drop of at least this share of the previous value counts as spending. */
 const SPEND_THRESHOLD = 0.05;
 /** Admin-adjustable: when does saving become hoarding? */
+// "wars" is no longer used: every war since each member joined counts. It stays so saved rules still load.
 export const DEFAULT_HOARDING_RULES: HoardingRules = { largeMultiple: 2, spendPercent: 10, wars: 2 };
 
 export async function hoardingRules(connection: SqlConnection): Promise<HoardingRules> {
@@ -62,8 +66,8 @@ function versionEntry(row: Record<string, unknown>): ResourceEntry {
 
 /**
  * Saving is fine; hoarding is holding a lot, growing it, AND not using it in wars.
- * A "good saver" keeps at least a typical member's pile and uses it in wars ("spendsInWars" is only
- * given to members holding at least the typical amount).
+ * A "good saver" keeps at least a typical member's pile, uses it in wars and scores at least a typical
+ * member's war points ("spendsInWars" is only given to those members).
  */
 export function hoardingLevel(reasons: HoardingReason[]): HoardingLevel {
   const large = reasons.includes("large");
@@ -108,20 +112,13 @@ export async function hoardingReport(actor: Member, db?: Database, now = new Dat
   const values = new Map(members.map((member) => [member.id, banks.has(member.id) ? warValue(banks.get(member.id)!, settings.warRates, warBoost(settings.warTech, null)) : 0]));
   const typical = median([...values.values()]);
   const rules = await hoardingRules(connection);
-  // How much of their pile each member used in the last few wars: the war points they scored (from
+  // How much of their pile each member used in wars since they joined: the war points they scored (from
   // the end-of-war results) against what their pile was worth when the war started. Scoring war
   // points is spending, so this holds even when a member earns more during the week than they use.
   // Save weeks are left out: leadership asked nobody to spend, so not spending then is what was asked.
-  const warWeeks = (await connection.query(`SELECT DISTINCT week_start::text AS week FROM war_results WHERE kind = 'war'
-    AND week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE) ORDER BY week DESC LIMIT $1`, [rules.wars]))
-    .map((row) => String(row.week).slice(0, 10));
-  const scoredInWar = new Map<string, Map<string, number>>();
-  for (const week of warWeeks) {
-    const rows = await connection.query(`SELECT points.member_id, SUM(points.points) AS points FROM war_result_points points
-      JOIN war_results result ON result.id = points.result_id
-      WHERE result.week_start = $1 AND result.kind = 'war' AND points.member_id IS NOT NULL GROUP BY points.member_id`, [week]);
-    scoredInWar.set(week, new Map(rows.map((row) => [String(row.member_id), Number(row.points)])));
-  }
+  const wars = await allWarRecords(connection);
+  const warWeeks = wars.map((war) => war.week);
+  const scoredInWar = new Map(wars.map((war) => [war.week, war.points]));
   /** Their pile when the war started: the last save before Day 1, or their first save during the war week. */
   const pileAtWar = (history: { at: number; value: number }[], week: string) => {
     const start = new Date(`${week}T00:00:00Z`).getTime() + DAY;
@@ -129,7 +126,12 @@ export async function hoardingReport(actor: Member, db?: Database, now = new Dat
     return before ?? history.find((point) => point.at >= start && point.at < start + 6 * DAY) ?? null;
   };
 
+  // Every war since each member joined, each compared with how the clan did in that same war.
+  const warsFrom = warsCountFrom(members);
+
   const rows: HoardingRow[] = members.map((member) => {
+    const war = warStanding(wars, member.id, warsFrom(member));
+    const low = lowContribution(war);
     const value = values.get(member.id) ?? 0;
     const bank = banks.get(member.id);
     const history = (versions.get(member.id) ?? []).map((entry) => ({ at: new Date(entry.updatedAt).getTime(), value: warValue(entry, settings.warRates, warBoost(settings.warTech, null)) }));
@@ -164,9 +166,10 @@ export async function hoardingReport(actor: Member, db?: Database, now = new Dat
     }
     const usedShare = pile > 0 ? scored / pile : null;
     if (usedShare !== null) {
-      // Using it in wars makes a good saver only for those who keep at least a typical pile.
+      // Using it in wars makes a good saver only for those who keep at least a typical pile and score
+      // at least a typical member's war points. A low contributor is never a good saver.
       if (usedShare * 100 < rules.spendPercent) reasons.push("noWarSpending");
-      else if (typical > 0 && value >= typical) reasons.push("spendsInWars");
+      else if (typical > 0 && value >= typical && (war.score ?? 0) >= 1 && !low) reasons.push("spendsInWars");
     }
     if (!lastSavedAt || now.getTime() - new Date(lastSavedAt).getTime() > STALE_AFTER) reasons.push("stale");
     const note = notes.get(member.id);
@@ -182,6 +185,9 @@ export async function hoardingReport(actor: Member, db?: Database, now = new Dat
       lastSavedAt,
       // Scoring more than the whole pile (they earned more during the war) shows as 100%.
       warUsePercent: usedShare === null ? null : Math.min(100, Math.round(usedShare * 1000) / 10),
+      war,
+      low,
+      daysInClan: Math.max(0, Math.floor((now.getTime() - Date.parse(clanJoinDate(member))) / DAY)),
       reasons,
       level: hoardingLevel(reasons),
       note: note ? String(note.note) : "",

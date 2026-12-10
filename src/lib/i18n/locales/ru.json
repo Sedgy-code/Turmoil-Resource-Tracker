@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Возможный снайп в день {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "В этот день копи ресурсы, если только не объявят снайп и ты в нём не участвуешь.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Добавляет зелёную кнопку «Попросить потратить раньше» к посту каждого дня. Каждая заявка открывает приватный чат в #⏰-early-spend-tickets с участником и лидерами, чтобы можно было задать вопросы перед одобрением или отказом.",
- "Open the chat in Discord": "Открыть чат в Discord"
+ "Open the chat in Discord": "Открыть чат в Discord",
+ "All wars": "Все войны",
+ "Bottom quarter": "Нижняя четверть",
+ "Getting better": "Становится лучше",
+ "Last {wars} wars": "Последние {wars} войны",
+ "Low Contributions": "Малый вклад",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Копит, тратит {used}% в войнах и набирает {score}% от типичного",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Копить — нормально. Накопительством это считается, только если выполнены все три условия: у участника много ресурсов, запас продолжает расти и он почти не тратит его в войнах. Разумная копилка держит не меньше обычного участника, тратит это в войнах и набирает не меньше очков, чем обычный участник.",
+ "Used less than {percent}% of their pile in wars since joining": "Потратил меньше {percent}% запаса в войнах с момента вступления",
+ "War score": "Очки войны",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Очки войны в сравнении со средним (медианным) результатом клана в каждой войне, по всем войнам с момента вступления участника (недели накопления не учитываются; пропущенная война считается как 0). В списке: в среднем меньше половины типичного или в нижней четверти клана в большинстве войн. Участники, у которых меньше {wars} войн, пока не попадают в список.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "«Потрачено в войнах» сравнивает набранные очки войны со стоимостью запаса на начало каждой войны, по всем войнам с момента вступления."
 }

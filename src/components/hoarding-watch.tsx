@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { LoaderCircle, NotebookPen, RefreshCw } from "lucide-react";
 import { numberFormat } from "@/lib/resources";
 import { useT } from "@/lib/i18n";
-import type { ContributionRankingResponse, HoardingLevel, HoardingReason, HoardingResponse, HoardingRow, HoardingRules, WarSpendingResponse, WarSpendingRow } from "@/lib/types";
+import type { HoardingLevel, HoardingReason, HoardingResponse, HoardingRow, HoardingRules, WarSpendingResponse, WarSpendingRow } from "@/lib/types";
 import { currentWeek, formatWeek, shiftWeek } from "@/lib/resources";
-import { lowContributors } from "@/lib/low-contributors";
+import { LOW_MIN_WARS, RECENT_WARS } from "@/lib/low-contributors";
 import { useSortable } from "./sortable";
 import { useStackFold } from "./stack-fold";
 import { MemberAvatar, MemberName } from "./member-identity";
@@ -18,8 +18,8 @@ const REASONS: Record<HoardingReason, string> = {
   growing: "Pile keeps growing with no spending in 4 weeks",
   skipsSnipes: "Missed every snipe with ticked attendance (last 8 weeks)",
   stale: "Hasn’t saved resources in over 2 weeks",
-  noWarSpending: "Used less than {percent}% of their pile in the last {wars} war(s)",
-  spendsInWars: "Saves up, but uses it in wars ({used}% in the last {wars} war(s))",
+  noWarSpending: "Used less than {percent}% of their pile in wars since joining",
+  spendsInWars: "Saves up, uses {used}% of it in wars and scores {score}% of typical",
 };
 
 function RulesEditor({ rules, measuredWars, onSaved, notify }: { rules: HoardingRules; measuredWars: number; onSaved: () => void; notify: (message: string, error?: boolean) => void }) {
@@ -27,7 +27,7 @@ function RulesEditor({ rules, measuredWars, onSaved, notify }: { rules: Hoarding
   const [draft, setDraft] = useState(rules);
   const [saving, setSaving] = useState(false);
   useEffect(() => setDraft(rules), [rules]);
-  const changed = draft.largeMultiple !== rules.largeMultiple || draft.spendPercent !== rules.spendPercent || draft.wars !== rules.wars;
+  const changed = draft.largeMultiple !== rules.largeMultiple || draft.spendPercent !== rules.spendPercent;
   async function save() {
     setSaving(true);
     try {
@@ -45,12 +45,11 @@ function RulesEditor({ rules, measuredWars, onSaved, notify }: { rules: Hoarding
   </label>;
   return <section className="panel hoard-rules">
     <h2>{t("Saver or hoarder? Your rules")}</h2>
-    <p>{t("Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. Anyone who keeps at least a typical member’s pile and uses it in wars is a good saver.")}</p>
-    <p>{t("“Used in wars” compares the war points they scored with what their pile was worth when the war started.")}</p>
+    <p>{t("Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.")}</p>
+    <p>{t("“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.")}</p>
     <div className="rule-grid">
       {field("largeMultiple", t("Holds at least … × a typical member"), 1, 20, 0.5, "×")}
       {field("spendPercent", t("Must use at least … of their pile in wars"), 0, 100, 5, "%")}
-      {field("wars", t("Looking at the last … wars"), 1, 10, 1, "")}
     </div>
     {measuredWars === 0 && <p className="war-hint">{t("No war results saved yet, so nobody can be called a hoarder yet. Add war results after each war.")}</p>}
     {changed && <button className="button primary" disabled={saving} onClick={() => void save()}>{saving && <LoaderCircle size={14} className="spin" />}{t("Save rules")}</button>}
@@ -173,28 +172,35 @@ function WarSpending() {
   </section>;
 }
 
-function LowContributors({ ranking }: { ranking: ContributionRankingResponse | null }) {
+/** Their war score as a share of a typical member's, e.g. "40% of typical". */
+function percentOfTypical(score: number | null): number | null {
+  return score === null ? null : Math.round(score * 100);
+}
+
+function LowContributors({ rows, measuredWars, notify, onNote }: { rows: HoardingRow[]; measuredWars: number; notify: (message: string, error?: boolean) => void; onNote: (memberId: string, note: string) => void }) {
   const t = useT();
-  if (!ranking) return <section className="panel hoard-state"><LoaderCircle size={24} className="spin" /></section>;
-  const wars = ranking.records.wars;
-  if (!wars) return <section className="panel hoard-state"><p>{t("No war results yet. Upload them on War Results to see who adds the least in wars.")}</p></section>;
-  const { rows, typical } = lowContributors(ranking);
+  if (!measuredWars) return <section className="panel hoard-state"><p>{t("No war results yet. Upload them on War Results to see who adds the least in wars.")}</p></section>;
   const today = new Date().toISOString().slice(0, 10);
+  const typical = (score: number | null) => score === null ? "—" : t("{percent}% of typical", { percent: percentOfTypical(score)! });
   return <>
-    <p className="hoard-typical hoard-low-intro">{t("Average war points per war over the last {wars} wars, from War Results, counting only wars since each member joined (missing one counts as 0). Listed: under half of a typical member’s {points}. Members settling in aren’t listed.", { wars, points: numberFormat(Math.round(typical)) })}</p>
+    <p className="hoard-typical hoard-low-intro">{t("War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.", { wars: LOW_MIN_WARS })}</p>
     {rows.length === 0 ? <section className="panel hoard-state"><p>{t("Nobody is far below a typical member right now.")}</p></section> : <div className="hoard-list">
       {rows.map((row) => <article key={row.member.id} className="panel hoard-card hoard-watch">
         <header>
           <MemberAvatar member={row.member} small />
           <strong><MemberName member={row.member} /></strong>
-          {row.isNew && <span className="rank-new">{t("New")}</span>}
+          {row.low?.lowContributions && <span className="hoard-level hoard-level-watch">{t("Low Contributions")}</span>}
+          {row.low?.gettingBetter && <span className="hoard-level hoard-level-saver">{t("Getting better")}</span>}
           {row.member.holidayUntil && row.member.holidayUntil >= today && <span className="hoard-level hoard-level-ok">{t("Holiday")}</span>}
         </header>
         <dl className="hoard-facts">
-          <div><dt>{t("Average per war")}</dt><dd>{numberFormat(Math.round(row.warPoints ?? 0))}{typical > 0 && <small>{t("{percent}% of typical", { percent: Math.round((row.warPoints ?? 0) / typical * 100) })}</small>}</dd></div>
-          <div><dt>{t("Wars played")}</dt><dd>{t("{count} of {total} wars", { count: row.warsPlayed, total: row.warsCounted })}</dd></div>
+          <div><dt>{t("All wars")}</dt><dd>{typical(row.war.score)}</dd></div>
+          <div><dt>{t("Last {wars} wars", { wars: RECENT_WARS })}</dt><dd>{typical(row.war.recentScore)}</dd></div>
+          <div><dt>{t("Wars played")}</dt><dd>{t("{count} of {total} wars", { count: row.war.played, total: row.war.counted })}</dd></div>
+          <div><dt>{t("Bottom quarter")}</dt><dd>{t("{count} of {total} wars", { count: row.war.bottomQuarter, total: row.war.counted })}</dd></div>
           <div><dt>{t("Days in clan")}</dt><dd>{row.daysInClan}</dd></div>
         </dl>
+        <NoteEditor row={row} notify={notify} onSaved={(note) => onNote(row.member.id, note)} />
       </article>)}
     </div>}
   </>;
@@ -203,24 +209,22 @@ function LowContributors({ ranking }: { ranking: ContributionRankingResponse | n
 export function HoardingWatch({ notify }: { notify: (message: string, error?: boolean) => void }) {
   const t = useT();
   const [report, setReport] = useState<HoardingResponse | null>(null);
-  // The Ranking's war numbers, for Low contributors.
-  const [ranking, setRanking] = useState<ContributionRankingResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<"hoarding" | "savers" | "low" | "all">("hoarding");
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const rankingLoad = request<ContributionRankingResponse>("/api/ranking").then(setRanking).catch(() => setRanking({ rows: [], weights: {}, records: { wars: 0, vials: 0 }, generatedAt: "" }));
     try { setReport(await request<HoardingResponse>("/api/hoarding")); }
     catch (e) { setError(e instanceof Error ? e.message : "Please try again."); }
-    finally { await rankingLoad; setLoading(false); }
+    finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
   if (!report) return <section className="panel hoard-state">{error ? <><p>{t(error)}</p><button className="button primary" onClick={() => void load()}>{t("Try again")}</button></> : <LoaderCircle size={24} className="spin" />}</section>;
   const hoarding = report.rows.filter((row) => row.level === "high" || row.level === "watch");
   const savers = report.rows.filter((row) => row.level === "saver");
-  const low = lowContributors(ranking);
+  // Lowest war score first: the top of the list is who to talk to first.
+  const low = report.rows.filter((row) => row.low).sort((a, b) => (a.war.score ?? 0) - (b.war.score ?? 0));
   const rows = filter === "hoarding" ? hoarding : filter === "savers" ? savers : report.rows;
   const empty = filter === "hoarding" ? "Nobody is hoarding right now." : filter === "savers" ? "No good savers right now." : "Nobody is flagged right now.";
   const updateNote = (memberId: string, note: string) => setReport((current) => current && ({
@@ -239,10 +243,10 @@ export function HoardingWatch({ notify }: { notify: (message: string, error?: bo
     <div className="table-tabs hoard-tabs">
       <button className={filter === "hoarding" ? "active" : ""} onClick={() => setFilter("hoarding")}>{t("Hoarding")}<span>{hoarding.length}</span></button>
       <button className={filter === "savers" ? "active" : ""} onClick={() => setFilter("savers")}>{t("Good savers")}<span>{savers.length}</span></button>
-      <button className={filter === "low" ? "active" : ""} onClick={() => setFilter("low")}>{t("Low contributors")}{ranking && <span>{low.rows.length}</span>}</button>
+      <button className={filter === "low" ? "active" : ""} onClick={() => setFilter("low")}>{t("Low contributors")}<span>{low.length}</span></button>
       <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t("All members")}<span>{report.rows.length}</span></button>
     </div>
-    {filter === "low" ? <LowContributors ranking={ranking} /> : rows.length === 0 ? <section className="panel hoard-state"><p>{t(empty)}</p></section> : <div className="hoard-list">
+    {filter === "low" ? <LowContributors rows={low} measuredWars={report.measuredWars} notify={notify} onNote={updateNote} /> : rows.length === 0 ? <section className="panel hoard-state"><p>{t(empty)}</p></section> : <div className="hoard-list">
       {rows.map((row) => {
         const saved = daysAgo(row.lastSavedAt);
         const spent = daysAgo(row.lastSpendAt);
@@ -257,10 +261,11 @@ export function HoardingWatch({ notify }: { notify: (message: string, error?: bo
             <div><dt>{t("Last 4 weeks")}</dt><dd className={row.change !== null && row.change > 0 ? "hoard-up" : row.change !== null && row.change < 0 ? "hoard-down" : undefined}>{row.change === null ? t("Not enough history") : `${row.change > 0 ? "+" : ""}${numberFormat(Math.round(row.change))}`}</dd></div>
             <div><dt>{t("Last spent")}</dt><dd>{spent === null ? t("Never seen") : t("{days} days ago", { days: spent })}</dd></div>
             <div><dt>{t("Snipes attended")}</dt><dd>{row.snipes.held ? `${row.snipes.attended} / ${row.snipes.held}` : "—"}</dd></div>
+            <div><dt>{t("War score")}</dt><dd>{row.war.score === null ? "—" : t("{percent}% of typical", { percent: percentOfTypical(row.war.score)! })}</dd></div>
             <div><dt>{t("Used in wars")}</dt><dd>{row.warUsePercent === null ? "—" : `${row.warUsePercent}%`}</dd></div>
             <div><dt>{t("Last saved")}</dt><dd>{saved === null ? t("Never") : t("{days} days ago", { days: saved })}</dd></div>
           </dl>
-          {row.reasons.length > 0 && <ul className="hoard-reasons">{row.reasons.map((reason) => <li key={reason} className={reason === "spendsInWars" ? "hoard-good" : undefined}>{t(REASONS[reason], { times: report.rules.largeMultiple, percent: report.rules.spendPercent, wars: report.measuredWars, used: row.warUsePercent ?? 0 })}</li>)}</ul>}
+          {row.reasons.length > 0 && <ul className="hoard-reasons">{row.reasons.map((reason) => <li key={reason} className={reason === "spendsInWars" ? "hoard-good" : undefined}>{t(REASONS[reason], { times: report.rules.largeMultiple, percent: report.rules.spendPercent, wars: report.measuredWars, used: row.warUsePercent ?? 0, score: percentOfTypical(row.war.score) ?? 0 })}</li>)}</ul>}
           <NoteEditor row={row} notify={notify} onSaved={(note) => updateNote(row.member.id, note)} />
         </article>;
       })}
