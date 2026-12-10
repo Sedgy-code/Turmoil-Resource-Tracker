@@ -29,6 +29,8 @@ export const PICK_TIMEZONE_CHANNEL_ID = "1559772353473417246";
  * leaders (members can see the channel but not write in it, so they only see their own tickets).
  */
 export const EARLY_CHANNEL_ID = "1580522637971423264";
+/** #⏰-early-spend-requests: the leaders-only forum tickets were posts in before; its tags still mark those until they close. */
+const OLD_FORUM_ID = "1574741242481217607";
 /** The local demo has no Discord: everyone gets this time zone there. */
 const DEMO_ZONE: ResetZone = { name: "Reset 8–9am · UTC+8 to +9", from: 8, to: 9 };
 
@@ -183,18 +185,23 @@ export async function askEarlySpend(
     throw new ApiError(400, "The snipe is at a reasonable time for you, so please say why you can’t make it.", "EARLY_REASON_NEEDED");
   }
   const at = spendTime(input.spendAt, context, input.day, check.snipe.startsAt);
+  const previous = await connection.query(`SELECT notice_channel_id FROM early_spends WHERE war_week = $1 AND war_day = $2 AND resource = $3 AND member_id = $4
+    AND status IN ('declined', 'cancelled') AND notice_channel_id <> '' AND notice_closed_at IS NULL`, [context.week, input.day, input.resource, member.id]);
   // Asking again after a decline or a cancel reuses the row (one per member, day and line), with a fresh message in Discord.
   const rows = await connection.query(`INSERT INTO early_spends (id, war_week, war_day, resource, member_id, status, spend_at, reason, place, points, zone, snipe_at, night, requested_at)
     VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8, $9, $10::jsonb, $11, $12, $13)
     ON CONFLICT (war_week, war_day, resource, member_id) DO UPDATE SET status = 'pending', spend_at = EXCLUDED.spend_at, reason = EXCLUDED.reason,
       place = EXCLUDED.place, points = EXCLUDED.points, zone = EXCLUDED.zone, snipe_at = EXCLUDED.snipe_at, night = EXCLUDED.night,
-      requested_at = EXCLUDED.requested_at, decided_by = NULL, decided_at = NULL, notice_channel_id = '', notice_message_id = ''
+      requested_at = EXCLUDED.requested_at, decided_by = NULL, decided_at = NULL, notice_channel_id = '', notice_message_id = '', notice_closed_at = NULL
     WHERE early_spends.status IN ('declined', 'cancelled')
     RETURNING id`, [
     randomUUID(), context.week, input.day, input.resource, member.id, at?.toISOString() ?? null, reason, check.row.place, Math.round(check.row.points),
     JSON.stringify(zone), check.snipe.startsAt.toISOString(), local.night, now.toISOString(),
   ]);
   if (!rows.length) throw new ApiError(409, "You’ve already asked to spend early for this line.", "EARLY_ALREADY_ASKED");
+  // The earlier ticket for this line is done: close it, so its old buttons can't be pressed (the new ask gets its own).
+  const token = botToken();
+  if (previous.length && token) await closeThread(String(previous[0].notice_channel_id), token, dependencies.fetcher ?? fetch).catch(() => false);
   return (await earlySpend(connection, String(rows[0].id)))!;
 }
 
@@ -297,7 +304,7 @@ export function earlyStatusNote(request: EarlySpendRequest) {
 /** The forum's tags by name (Waiting, Approved, Declined, Cancelled), kept for a few minutes. */
 let tagsCache: { at: number; channel: string; tags: Map<string, string> } | null = null;
 async function ticketTags(token: string, fetcher: typeof fetch): Promise<Map<string, string>> {
-  const channel = earlyChannelId();
+  const channel = process.env.DISCORD_EARLY_FORUM_ID || OLD_FORUM_ID;
   if (tagsCache && tagsCache.channel === channel && Date.now() - tagsCache.at < ROLES_CACHE_MS) return tagsCache.tags;
   const forum = await discordJson<{ available_tags?: { id: string; name: string }[] }>(`/channels/${channel}`, token, fetcher);
   const tags = new Map((forum?.available_tags ?? []).map((tag) => [String(tag.name).trim().toLowerCase(), String(tag.id)]));
@@ -351,6 +358,9 @@ export async function postEarlyNotice(id: string, dependencies: Dependencies = {
   }).catch(() => null);
   if (!posted?.ok) {
     if (posted) console.warn("Early spend ticket message not posted:", await discordReason(posted));
+    // Without its message the member was never added and there are no buttons: remove the empty chat.
+    await fetcher(`${DISCORD_API}/channels/${thread}`, { method: "DELETE", headers }).catch(() => null);
+    await connection.query("UPDATE early_spends SET notice_channel_id = '' WHERE id = $1", [id]);
     return false;
   }
   const message = String(((await posted.json().catch(() => ({}))) as { id?: unknown }).id ?? "");
@@ -425,6 +435,7 @@ const ephemeral = (content: string, components: unknown[] = []) => ({ type: 4, d
 
 export type EarlyInteraction = {
   type: number;
+  channel_id?: string;
   member?: { user?: { id?: string }; roles?: string[] };
   user?: { id?: string };
   data?: { custom_id?: string; components?: { components?: { custom_id?: string; value?: string }[] }[] };
@@ -471,6 +482,14 @@ export async function handleEarlyInteraction(
   const rows = await connection.query("SELECT * FROM app_members WHERE discord_id = $1 AND active = TRUE", [discordId]);
   if (!rows.length) return ephemeral(`You’re not on the Turmoil Clan Hub yet. Sign in once at ${appUrl()} then try again.`);
   const member = memberFromRow(rows[0]);
+
+  // A button on an older ticket for the same line (they asked again since): it's closed.
+  if (action === "approve" || action === "decline" || action === "cancel") {
+    const stored = await earlySpend(connection, first);
+    if (stored?.noticeChannelId && interaction.channel_id && interaction.channel_id !== stored.noticeChannelId) {
+      return ephemeral("This ticket is out of date: they asked again, so use the newest ticket for this request.");
+    }
+  }
 
   // Leaders: Approve / Decline on a request's message. Type 7 rewrites that message in place.
   if (action === "approve" || action === "decline") {

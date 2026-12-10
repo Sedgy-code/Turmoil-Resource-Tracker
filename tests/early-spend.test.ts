@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { EMPTY_RESOURCES, type ResourceValues } from "../src/lib/resources";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
 import {
-  afterEarlyChange, askEarlySpend, closeEarlyTickets, decideEarlySpend, earlyNotice, earlySpendCheck, earlyTicketTitle, EARLY_TOP, handleEarlyInteraction,
+  afterEarlyChange, askEarlySpend, closeEarlyTickets, postEarlyNotice, decideEarlySpend, earlyNotice, earlySpendCheck, earlyTicketTitle, EARLY_TOP, handleEarlyInteraction,
   parseResetZone, snipeForZone, zoneFromRoles,
 } from "../src/lib/server/early-spend";
 import { ApiError } from "../src/lib/server/errors";
@@ -35,6 +35,8 @@ const previous = { ...process.env };
 /** Each member's Discord roles, as the fake Discord answers them. */
 const discordRoles = new Map<string, string[]>();
 const calls: { url: string; method: string; body: Record<string, unknown> }[] = [];
+/** When set, Discord refuses a ticket's first message. */
+let refuseMessages = false;
 const fetcher = (async (url: string, init: RequestInit = {}) => {
   calls.push({ url, method: String(init.method ?? "GET"), body: init.body ? JSON.parse(String(init.body)) : {} });
   if (url.endsWith(`/guilds/${GUILD}/roles`)) return new Response(JSON.stringify(ROLES), { status: 200 });
@@ -47,6 +49,7 @@ const fetcher = (async (url: string, init: RequestInit = {}) => {
     ] }), { status: 200 });
   }
   if (url.endsWith("/channels/777/threads") && init.method === "POST") return new Response(JSON.stringify({ id: "ticket-1" }), { status: 200 });
+  if (url.endsWith("/channels/ticket-1/messages") && init.method === "POST" && refuseMessages) return new Response("{}", { status: 403 });
   if (url.endsWith("/channels/ticket-1/messages") && init.method === "POST") return new Response(JSON.stringify({ id: "message-1" }), { status: 200 });
   return new Response("{}", { status: 200 });
 }) as unknown as typeof fetch;
@@ -309,4 +312,27 @@ test("Discord: the post's green button opens a short form; each request is a pri
   // The interactions endpoint sends early: buttons here. Declined, they can ask again: the form opens.
   const routed = await handleInteraction({ type: 3, member: { user: { id: filler.discordId }, roles: ["r-gulf"] } as never, data: { custom_id: ask } }, db, DAY_2, fetcher, later) as { type: number; data: { custom_id: string } };
   assert.deepEqual([routed.type, routed.data.custom_id], [9, `early:form:${WEEK}:3:skills`]);
+
+  // Asking again: if Discord refuses the first message, the empty chat is removed (no ticket half-open).
+  await press(filler.discordId, `early:form:${WEEK}:3:skills`, ["r-gulf"], 5, [{ components: [{ custom_id: "reason", value: "" }] }]);
+  refuseMessages = true;
+  calls.length = 0;
+  await Promise.all(tasks.splice(0).map((task) => task()));
+  refuseMessages = false;
+  assert.equal(calls.some((call) => call.method === "DELETE" && call.url.endsWith("/channels/ticket-1")), true);
+  const halfOpen = (await db.query("SELECT notice_channel_id, notice_message_id FROM early_spends WHERE id = $1", [id.id]))[0];
+  assert.deepEqual([halfOpen.notice_channel_id, halfOpen.notice_message_id], ["", ""]);
+
+  // A button on an older ticket for the same line answers privately and changes nothing.
+  await postEarlyNotice(String(id.id), { db, fetcher });
+  const staleAgain = await handleEarlyInteraction(db, { type: 3, channel_id: "old-ticket", member: { user: { id: leader.discordId }, roles: [] }, data: { custom_id: `early:approve:${id.id}` } },
+    leader.discordId, DAY_2, fetcher, later) as { data: { content: string } };
+  assert.match(staleAgain.data.content, /This ticket is out of date/);
+  assert.equal((await db.query("SELECT status FROM early_spends WHERE id = $1", [id.id]))[0].status, "pending");
+
+  // Declined, then asked again: the earlier ticket is closed so its buttons can't be pressed.
+  await decideEarlySpend(leader, { id: String(id.id), status: "declined" }, { db, now: DAY_2 });
+  calls.length = 0;
+  await askEarlySpend(filler, { day: 3, resource: "skills" }, { db, fetcher, now: DAY_2, roles: ["r-gulf"] });
+  assert.deepEqual(calls.filter((call) => call.method === "PATCH").map((call) => [call.url, call.body.archived]), [["https://discord.com/api/v10/channels/ticket-1", true]]);
 });
