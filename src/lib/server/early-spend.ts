@@ -28,7 +28,7 @@ export const PICK_TIMEZONE_CHANNEL_ID = "1559772353473417246";
  * #⏰-early-spend-tickets: each request is a private thread there with the member who asked and the
  * leaders (members can see the channel but not write in it, so they only see their own tickets).
  */
-export const EARLY_CHANNEL_ID = "1574741242481217607";
+export const EARLY_CHANNEL_ID = "1580522637971423264";
 /** The local demo has no Discord: everyone gets this time zone there. */
 const DEMO_ZONE: ResetZone = { name: "Reset 8–9am · UTC+8 to +9", from: 8, to: 9 };
 
