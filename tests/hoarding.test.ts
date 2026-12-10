@@ -249,3 +249,34 @@ test("every war since joining counts: low contributors, and good savers must als
     assert.equal(row("A").low, null);
   });
 });
+
+test("war records: a week uploaded in two parts is one war, and a record with no scores is left out", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "Leader", "ADMIN");
+    const names = ["A", "B", "C", "D"];
+    const members = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await addMember(db, name)] as const)));
+    await saveHammers(db, admin, 1000, 60);
+    for (const name of names) await saveHammers(db, members[name], 1000, 60);
+    const { currentWeek } = await import("../src/lib/resources");
+    const record = async (weeksAgo: number, lines: [string, number][]) => {
+      const resultId = randomUUID();
+      await db.query("INSERT INTO war_results (id, week_start, label, clan_total, created_by, kind) VALUES ($1, $2, '', 1, $3, 'war')",
+        [resultId, currentWeek(new Date(Date.now() - weeksAgo * 7 * DAY)), admin.id]);
+      let position = 0;
+      for (const [name, points] of lines) await db.query("INSERT INTO war_result_points (result_id, position, game_name, member_id, points) VALUES ($1, $2, $3, $4, $5)",
+        [resultId, ++position, name, members[name].id, points]);
+    };
+    // Every week split over two uploads (A and B, then C and D), plus one upload with only a clan total.
+    for (let weeksAgo = 1; weeksAgo <= 4; weeksAgo++) {
+      await record(weeksAgo, [["A", 1000], ["B", 1000]]);
+      await record(weeksAgo, [["C", 1000], ["D", 900]]);
+    }
+    await record(5, []);
+    const report = await hoardingReport(admin, db);
+    const row = (name: string) => report.rows.find(({ member }) => member.username === name)!;
+    assert.equal(report.measuredWars, 4);
+    assert.deepEqual([row("C").war.counted, row("C").war.played], [4, 4]);
+    assert.equal(row("C").war.score, 1);
+    assert.deepEqual([row("D").war.counted, row("D").war.played], [4, 4]);
+  });
+});

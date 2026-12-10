@@ -7,23 +7,23 @@ import { dayStart } from "./spending-order";
 const DAY = 86_400_000;
 
 /**
- * Every war result on record, newest first. Save weeks are left out: leadership asked nobody to spend,
- * so saving as asked isn't marked down. A war starts on Day 1 (Tuesday).
+ * Every war on record, newest first, one per war week: a week uploaded in several parts is one war.
+ * Save weeks are left out (leadership asked nobody to spend, so saving as asked isn't marked down),
+ * and so are records with no scores in them (a clan total only). A war starts on Day 1 (Tuesday).
  */
-export async function allWarRecords(connection: SqlConnection): Promise<WarRecord[]> {
-  const rows = await connection.query(`SELECT result.id, result.week_start::text AS week, points.member_id, points.game_name, points.points
-    FROM war_results result LEFT JOIN war_result_points points ON points.result_id = result.id
+export async function allWarRecords(connection: SqlConnection): Promise<(WarRecord & { week: string })[]> {
+  const rows = await connection.query(`SELECT result.week_start::text AS week, points.member_id, points.game_name, points.points
+    FROM war_results result JOIN war_result_points points ON points.result_id = result.id
     WHERE result.kind = 'war' AND result.week_start NOT IN (SELECT war_week FROM clan_war_days WHERE save_week = TRUE)
     ORDER BY result.week_start DESC, result.created_at DESC, points.position`);
-  const wars = new Map<string, { week: string; lines: [string, number][] }>();
+  const weeks = new Map<string, [string, number][]>();
   for (const row of rows) {
-    const id = String(row.id);
-    const war = wars.get(id) ?? { week: String(row.week).slice(0, 10), lines: [] };
-    wars.set(id, war);
+    const week = String(row.week).slice(0, 10);
     // Lines not matched to a member still count towards the clan's typical score.
-    if (row.points !== null) war.lines.push([row.member_id ? String(row.member_id) : `name:${row.game_name}`, Number(row.points)]);
+    weeks.set(week, [...(weeks.get(week) ?? []), [row.member_id ? String(row.member_id) : `name:${row.game_name}`, Number(row.points)]]);
   }
-  return [...wars.values()].map((war) => warRecord(dayStart(war.week, 1).getTime(), war.lines));
+  return [...weeks].map(([week, lines]) => ({ week, ...warRecord(dayStart(week, 1).getTime(), lines) }))
+    .filter((war) => war.scores.length > 0);
 }
 
 /**
