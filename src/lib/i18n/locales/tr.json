@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "{day}. gün olası baskın",
  "Hold your resources that day unless a snipe is called and you join it.": "Bir baskın çağrılıp katılmadıkça o gün kaynaklarını sakla.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Her günün gönderisine yeşil bir Erken harcama iste düğmesi ekler. Her istek, üye ve liderlerle #⏰-early-spend-tickets içinde özel bir sohbet açar; böylece onaylamadan veya reddetmeden önce soru sorabilirsiniz.",
- "Open the chat in Discord": "Sohbeti Discord'da aç"
+ "Open the chat in Discord": "Sohbeti Discord'da aç",
+ "All wars": "Tüm savaşlar",
+ "Bottom quarter": "En alt çeyrek",
+ "Getting better": "İyileşiyor",
+ "Last {wars} wars": "Son {wars} savaş",
+ "Low Contributions": "Düşük Katkılar",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Biriktiriyor, %{used}'ini savaşlarda kullanıyor ve tipiğin %{score}'ini yapıyor",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Biriktirmek sorun değil. Biri ancak üçü birden doğruysa istifçi sayılır: elinde çok var, birikimi büyümeye devam ediyor ve savaşlarda neredeyse hiç kullanmıyor. İyi biriktiren, en az tipik bir üye kadar biriktirir, bunu savaşlarda kullanır ve en az tipik bir üye kadar puan yapar.",
+ "Used less than {percent}% of their pile in wars since joining": "Katıldığından beri savaşlarda birikiminin %{percent}'inden azını kullandı",
+ "War score": "Savaş puanı",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Her savaşta klanın orta puanıyla karşılaştırılan savaş puanı; her üyenin katıldığından beri tüm savaşlar (biriktirme haftaları hariç, kaçırılan savaş 0 sayılır). Listelenenler: ortalamada tipiğin yarısının altında olanlar ya da savaşlarının çoğunda klanın en alt çeyreğinde olanlar. {wars} savaştan azı olan üyeler henüz listelenmez.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "“Savaşlarda kullanılan”, yapılan savaş puanlarını her savaşın başındaki birikimin değeriyle karşılaştırır; katıldığından beri tüm savaşlar sayılır."
 }

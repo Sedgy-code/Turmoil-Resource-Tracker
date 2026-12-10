@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "{day}日目にスナイプ候補",
  "Hold your resources that day unless a snipe is called and you join it.": "スナイプの呼びかけがあって参加する場合を除き、その日は資源を温存しましょう。",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "毎日の投稿に緑の「早めに使う申請」ボタンを追加します。申請ごとに #⏰-early-spend-tickets にメンバーとリーダーだけのプライベートチャットが開くので、承認や却下の前に質問できます。",
- "Open the chat in Discord": "Discordでチャットを開く"
+ "Open the chat in Discord": "Discordでチャットを開く",
+ "All wars": "全戦争",
+ "Bottom quarter": "下位25%",
+ "Getting better": "上向き",
+ "Last {wars} wars": "直近{wars}回の戦争",
+ "Low Contributions": "低貢献",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "貯めつつ、その{used}%を戦争で使い、平均の{score}%を獲得",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "貯めるのは問題ありません。ため込みと判定されるのは、3つすべてに当てはまる場合だけです：たくさん持っている、保有量が増え続けている、戦争でほとんど使っていない。「上手に貯めている」のは、一般的なメンバー以上の量を保有し、戦争で使い、一般的なメンバー以上のポイントを獲得している人です。",
+ "Used less than {percent}% of their pile in wars since joining": "加入以降の戦争で保有量の{percent}%未満しか使っていない",
+ "War score": "戦争スコア",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "各戦争でのクランの中央値と比べた戦争スコアで、各メンバーの加入以降のすべての戦争が対象です（貯める週は除外、欠席した戦争は0）。表示対象：平均が普通の半分未満、またはほとんどの戦争でクランの下位25%。戦争が{wars}回未満のメンバーはまだ表示されません。",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "「戦争で使用」は、獲得した戦争ポイントを各戦争開始時の保有量の価値と比べたもので、加入以降のすべての戦争が対象です。"
 }

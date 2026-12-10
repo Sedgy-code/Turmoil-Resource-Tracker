@@ -207,3 +207,45 @@ test("good savers: a typical pile used in wars counts, even when they earn more 
     assert.deepEqual([saved.reasons.includes("noWarSpending"), saved.warUsePercent], [false, null]);
   });
 });
+
+test("every war since joining counts: low contributors, and good savers must also score well", async () => {
+  await withDatabase(async (db) => {
+    const admin = await addMember(db, "Leader", "ADMIN");
+    const names = ["A", "B", "C", "Quiet", "Saver", "Lazy", "Early"];
+    const members = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await addMember(db, name)] as const)));
+    // Typical pile 2,000 war points; Saver, Lazy and Early hold 6,000.
+    await saveHammers(db, admin, 1000, 60);
+    for (const name of names) await saveHammers(db, members[name], ["Saver", "Lazy", "Early"].includes(name) ? 3000 : 1000, 60);
+    const { currentWeek } = await import("../src/lib/resources");
+    // Six wars, 1 to 6 weeks ago. Early scored big in the four oldest and nothing in the last two.
+    for (let weeksAgo = 1; weeksAgo <= 6; weeksAgo++) {
+      const resultId = randomUUID();
+      await db.query("INSERT INTO war_results (id, week_start, label, clan_total, created_by, kind) VALUES ($1, $2, '', 1, $3, 'war')",
+        [resultId, currentWeek(new Date(Date.now() - weeksAgo * 7 * DAY)), admin.id]);
+      const points: Record<string, number> = { A: 1000, B: 1000, C: 1000, Quiet: 300, Saver: 1500, Lazy: 400, Early: weeksAgo > 2 ? 2000 : 0 };
+      let position = 0;
+      for (const [name, value] of Object.entries(points)) if (value) {
+        await db.query("INSERT INTO war_result_points (result_id, position, game_name, member_id, points) VALUES ($1, $2, $3, $4, $5)",
+          [resultId, ++position, name, members[name].id, value]);
+      }
+    }
+    const report = await hoardingReport(admin, db);
+    const row = (name: string) => report.rows.find(({ member }) => member.username === name)!;
+    // All six wars count, not just the last two.
+    assert.equal(report.measuredWars, 6);
+    assert.equal(row("Quiet").war.counted, 6);
+    // Early used 8,000 of 36,000 (six wars × 6,000): fine across all wars, though nothing in the last two.
+    assert.equal(row("Early").warUsePercent, 22.2);
+    assert.equal(row("Early").level, "saver");
+    assert.equal(row("Early").low, null);
+    // Quiet plays every war but always scores small: a low contributor, tagged "Low Contributions".
+    assert.deepEqual(row("Quiet").low, { lowContributions: true, gettingBetter: false });
+    assert.ok(Math.abs(row("Quiet").war.score! - 0.3) < 1e-9);
+    // Saver holds a lot and scores 150% of typical: a good saver.
+    assert.equal(row("Saver").level, "saver");
+    // Lazy holds a lot but scores 40% of typical: never a good saver, and a low contributor.
+    assert.notEqual(row("Lazy").level, "saver");
+    assert.ok(row("Lazy").low);
+    assert.equal(row("A").low, null);
+  });
+});

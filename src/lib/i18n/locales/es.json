@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Posible snipe el día {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "Ese día reserva tus recursos salvo que se convoque un snipe y te unas.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Añade un botón verde «Pedir gastar antes» a la publicación de cada día. Cada solicitud abre un chat privado en #⏰-early-spend-tickets con el miembro y los líderes, para que podáis hacer preguntas antes de aprobar o rechazar.",
- "Open the chat in Discord": "Abrir el chat en Discord"
+ "Open the chat in Discord": "Abrir el chat en Discord",
+ "All wars": "Todas las guerras",
+ "Bottom quarter": "Cuarto inferior",
+ "Getting better": "Mejorando",
+ "Last {wars} wars": "Últimas {wars} guerras",
+ "Low Contributions": "Aportes bajos",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Ahorra, usa el {used}% en las guerras y logra el {score}% de lo típico",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Ahorrar está bien. Solo cuenta como acaparamiento cuando se cumplen las tres cosas: tiene mucho, su reserva sigue creciendo y casi no la usa en las guerras. Un buen ahorrador guarda al menos lo mismo que un miembro típico, lo usa en las guerras y consigue al menos tantos puntos como un miembro típico.",
+ "Used less than {percent}% of their pile in wars since joining": "Usó menos del {percent}% de su reserva en las guerras desde que se unió",
+ "War score": "Puntuación de guerra",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Puntuación de guerra comparada con la puntuación media del clan en cada guerra, en todas las guerras desde que cada miembro se unió (sin semanas de ahorro; una guerra perdida cuenta como 0). Aparece: menos de la mitad de lo típico de media, o en el cuarto inferior del clan en la mayoría de sus guerras. Los miembros con menos de {wars} guerras aún no aparecen.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "«Usado en guerras» compara los puntos de guerra conseguidos con lo que valía su reserva al empezar cada guerra, en todas las guerras desde que se unió."
 }

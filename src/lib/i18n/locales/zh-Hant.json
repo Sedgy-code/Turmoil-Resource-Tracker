@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "第 {day} 天可能狙擊",
  "Hold your resources that day unless a snipe is called and you join it.": "除非發起狙擊且你參加，否則當天請保留資源。",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "在每天的貼文加上綠色的「申請提前使用」按鈕。每個申請都會在 #⏰-early-spend-tickets 開一個只有該成員和領導的私密聊天，方便在核准或拒絕前先提問。",
- "Open the chat in Discord": "在 Discord 開啟聊天"
+ "Open the chat in Discord": "在 Discord 開啟聊天",
+ "All wars": "所有公會戰",
+ "Bottom quarter": "墊底四分之一",
+ "Getting better": "在進步",
+ "Last {wars} wars": "最近 {wars} 場公會戰",
+ "Low Contributions": "貢獻偏低",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "會存，在公會戰中用掉 {used}%，得分為一般水準的 {score}%",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "存資源沒問題。只有三點同時成立才算囤積：持有很多、庫存還在增加、在公會戰中幾乎不用。「會存也會用」的成員持有量至少達到一般成員水準，在公會戰中使用，並且得分至少和一般成員一樣多。",
+ "Used less than {percent}% of their pile in wars since joining": "加入以來在公會戰中只用掉不到 {percent}% 的庫存",
+ "War score": "公會戰得分",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "公會戰得分與每場公會戰中全公會的中間得分相比，統計每位成員加入以來的所有公會戰（不含存資源週，缺席的公會戰記為 0）。列出：平均不到一般水準的一半，或大多數公會戰都在全公會墊底四分之一。公會戰少於 {wars} 場的成員暫不列出。",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "「公會戰中已用」把獲得的公會戰積分與每場公會戰開始時庫存的價值相比，統計加入以來的所有公會戰。"
 }

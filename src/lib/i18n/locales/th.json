@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "อาจมีสไนป์ในวันที่ {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "เก็บทรัพยากรไว้ในวันนั้น เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "เพิ่มปุ่มสีเขียว ขอใช้ก่อนเวลา ในโพสต์ของแต่ละวัน ทุกคำขอจะเปิดแชทส่วนตัวใน #⏰-early-spend-tickets กับสมาชิกและหัวหน้า เพื่อให้ถามคำถามได้ก่อนอนุมัติหรือปฏิเสธ",
- "Open the chat in Discord": "เปิดแชทใน Discord"
+ "Open the chat in Discord": "เปิดแชทใน Discord",
+ "All wars": "วอร์ทั้งหมด",
+ "Bottom quarter": "กลุ่มล่างสุด 25%",
+ "Getting better": "ดีขึ้น",
+ "Last {wars} wars": "{wars} วอร์ล่าสุด",
+ "Low Contributions": "มีส่วนร่วมต่ำ",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "เก็บสะสม ใช้ {used}% ในวอร์ และทำได้ {score}% ของค่าทั่วไป",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "การเก็บสะสมไม่ใช่เรื่องผิด จะนับว่ากักตุนก็ต่อเมื่อครบทั้งสามข้อ: ถือไว้เยอะ ของที่เก็บยังเพิ่มขึ้นเรื่อยๆ และแทบไม่ได้ใช้ในวอร์ สายเก็บที่ดีคือคนที่ถือไว้อย่างน้อยเท่าสมาชิกทั่วไป ใช้ในวอร์ และทำแต้มได้อย่างน้อยเท่าสมาชิกทั่วไป",
+ "Used less than {percent}% of their pile in wars since joining": "ใช้ของที่เก็บไว้น้อยกว่า {percent}% ในวอร์ตั้งแต่เข้าร่วม",
+ "War score": "คะแนนวอร์",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "คะแนนวอร์เทียบกับคะแนนกลางของแคลนในแต่ละวอร์ ทุกวอร์ตั้งแต่สมาชิกแต่ละคนเข้าร่วม (ไม่นับสัปดาห์เก็บสะสม วอร์ที่ขาดนับเป็น 0) แสดงเมื่อ: เฉลี่ยต่ำกว่าครึ่งหนึ่งของค่าทั่วไป หรืออยู่ในกลุ่มล่างสุด 25% ของแคลนในวอร์ส่วนใหญ่ สมาชิกที่มีน้อยกว่า {wars} วอร์ยังไม่แสดง",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "“ใช้ในวอร์” เทียบแต้มวอร์ที่ทำได้กับมูลค่าของที่เก็บไว้ตอนเริ่มแต่ละวอร์ ทุกวอร์ตั้งแต่เข้าร่วม"
 }

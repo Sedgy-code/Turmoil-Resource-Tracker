@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "{day}일차 스나이프 가능",
  "Hold your resources that day unless a snipe is called and you join it.": "스나이프가 소집되어 참여하는 경우가 아니면 그날은 자원을 아껴 두세요.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "매일 게시물에 초록색 '일찍 사용 요청' 버튼을 추가합니다. 요청마다 #⏰-early-spend-tickets에 해당 멤버와 리더만 있는 비공개 채팅이 열려, 승인하거나 거절하기 전에 질문할 수 있습니다.",
- "Open the chat in Discord": "Discord에서 채팅 열기"
+ "Open the chat in Discord": "Discord에서 채팅 열기",
+ "All wars": "모든 전쟁",
+ "Bottom quarter": "하위 25%",
+ "Getting better": "좋아지는 중",
+ "Last {wars} wars": "최근 {wars}번의 전쟁",
+ "Low Contributions": "낮은 기여",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "모으면서 {used}%를 전쟁에서 쓰고 보통의 {score}%를 획득",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "모으는 건 괜찮아요. 세 가지 모두 해당될 때만 쌓아두기로 봐요: 많이 보유하고 있고, 보유량이 계속 늘고, 전쟁에서 거의 쓰지 않을 때요. 모범 저축가는 보통 멤버 이상 보유하고, 전쟁에서 쓰고, 보통 멤버 이상의 점수를 얻어요.",
+ "Used less than {percent}% of their pile in wars since joining": "가입 후 전쟁에서 보유량의 {percent}% 미만만 사용",
+ "War score": "전쟁 점수",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "각 전쟁에서 클랜의 중간 점수와 비교한 전쟁 점수로, 멤버가 가입한 이후의 모든 전쟁이 대상이에요(저축 주간 제외, 빠진 전쟁은 0). 표시 기준: 평균이 보통의 절반 미만이거나, 대부분의 전쟁에서 클랜 하위 25%. 전쟁이 {wars}번 미만인 멤버는 아직 표시되지 않아요.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "“전쟁에서 사용”은 얻은 전쟁 점수를 각 전쟁 시작 시점의 보유량 가치와 비교해요. 가입 후 모든 전쟁이 대상이에요."
 }

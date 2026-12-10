@@ -196,6 +196,19 @@ export type HoardingReason = "large" | "growing" | "skipsSnipes" | "stale" | "no
 export type HoardingLevel = "high" | "watch" | "saver" | "ok";
 /** When does saving count as hoarding? Set by admins on the Hoarding Watch page. */
 export interface HoardingRules { largeMultiple: number; spendPercent: number; wars: number }
+/** A member's war record across every war since they joined (save weeks left out). */
+export interface WarStanding {
+  /** Wars that count for them; played = those they scored in. */
+  counted: number;
+  played: number;
+  /** Average of each war's points against the clan's middle score that war (1 = typical); null without wars. */
+  score: number | null;
+  /** The same over their last few wars. */
+  recentScore: number | null;
+  /** Wars where they finished in the clan's bottom quarter (or missed it). */
+  bottomQuarter: number;
+}
+export interface LowContribution { lowContributions: boolean; gettingBetter: boolean }
 export interface HoardingRow {
   member: Member;
   /** Estimated war points of everything the member holds. */
@@ -210,8 +223,12 @@ export interface HoardingRow {
   lastSpendAt: string | null;
   snipes: { held: number; saidYes: number; attended: number };
   lastSavedAt: string | null;
-  /** Share of their holdings used during the last few wars (%); null without war data. */
+  /** Share of their holdings used in wars since they joined (%); null without war data. */
   warUsePercent: number | null;
+  /** How they score in wars since joining, and whether that makes them a low contributor (null when not). */
+  war: WarStanding;
+  low: LowContribution | null;
+  daysInClan: number;
   reasons: HoardingReason[];
   level: HoardingLevel;
   note: string;

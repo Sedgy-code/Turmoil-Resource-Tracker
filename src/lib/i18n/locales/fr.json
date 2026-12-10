@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Snipe possible le jour {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "Ce jour-là, garde tes ressources, sauf si un snipe est lancé et que tu y participes.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Ajoute un bouton vert « Demander à dépenser plus tôt » au message de chaque jour. Chaque demande ouvre une discussion privée dans #⏰-early-spend-tickets avec le membre et les leaders, pour poser des questions avant d’approuver ou de refuser.",
- "Open the chat in Discord": "Ouvrir la discussion sur Discord"
+ "Open the chat in Discord": "Ouvrir la discussion sur Discord",
+ "All wars": "Toutes les guerres",
+ "Bottom quarter": "Dernier quart",
+ "Getting better": "En progrès",
+ "Last {wars} wars": "{wars} dernières guerres",
+ "Low Contributions": "Faibles contributions",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Épargne, en utilise {used} % en guerre et marque {score} % du typique",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Épargner, c’est bien. On ne parle d’accumulation que si les trois conditions sont réunies : la personne possède beaucoup, sa réserve continue de grossir et elle l’utilise à peine en guerre. Un bon épargnant garde au moins autant qu’un membre typique, l’utilise en guerre et marque au moins autant qu’un membre typique.",
+ "Used less than {percent}% of their pile in wars since joining": "A utilisé moins de {percent} % de sa réserve en guerre depuis son arrivée",
+ "War score": "Score de guerre",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Score de guerre comparé au score médian du clan dans chaque guerre, sur toutes les guerres depuis l’arrivée de chaque membre (semaines d’épargne exclues ; une guerre manquée compte pour 0). Listé : moins de la moitié du typique en moyenne, ou dans le dernier quart du clan dans la plupart de ses guerres. Les membres avec moins de {wars} guerres ne sont pas encore listés.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "« Utilisé en guerre » compare les points de guerre marqués à la valeur de la réserve au début de chaque guerre, sur toutes les guerres depuis l’arrivée."
 }

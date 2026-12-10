@@ -10,8 +10,8 @@
 .hoard-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-left: 3px solid var(--border); }
 .hoard-card.hoard-high { border-left-color: var(--danger); }
 .hoard-card.hoard-watch { border-left-color: var(--gold); }
-.hoard-card header { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.hoard-card header strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.hoard-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.hoard-card header strong { flex: 1 1 7em; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
 .hoard-level { font-size: 12.5px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; border: 1px solid; }
 .hoard-level-high { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: var(--danger-surface); }
 .hoard-level-watch { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 15%, var(--bg)); }

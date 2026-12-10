@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Kemungkinan snipe pada Hari {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "Simpan sumber anda hari itu kecuali snipe dipanggil dan anda sertai.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Menambah butang hijau Minta belanja awal pada siaran setiap hari. Setiap permintaan membuka sembang peribadi dalam #⏰-early-spend-tickets dengan ahli dan para pemimpin, supaya anda boleh bertanya sebelum meluluskan atau menolak.",
- "Open the chat in Discord": "Buka sembang di Discord"
+ "Open the chat in Discord": "Buka sembang di Discord",
+ "All wars": "Semua perang",
+ "Bottom quarter": "Suku terbawah",
+ "Getting better": "Semakin baik",
+ "Last {wars} wars": "{wars} perang terakhir",
+ "Low Contributions": "Sumbangan Rendah",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Menyimpan, menggunakan {used}% dalam perang dan mendapat {score}% daripada biasa",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Menyimpan tidak salah. Seseorang hanya dikira menimbun jika ketiga-tiganya benar: mereka memegang banyak, simpanan mereka terus bertambah, dan mereka hampir tidak menggunakannya dalam perang. Penyimpan yang baik menyimpan sekurang-kurangnya sebanyak ahli biasa, menggunakannya dalam perang, dan mendapat mata sekurang-kurangnya sebanyak ahli biasa.",
+ "Used less than {percent}% of their pile in wars since joining": "Menggunakan kurang daripada {percent}% simpanan dalam perang sejak menyertai",
+ "War score": "Skor perang",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "Skor perang berbanding skor tengah klan dalam setiap perang, merentas semua perang sejak setiap ahli menyertai (minggu menyimpan tidak dikira; perang yang terlepas dikira 0). Disenaraikan: di bawah separuh daripada biasa secara purata, atau dalam suku terbawah klan dalam kebanyakan perang mereka. Ahli dengan kurang daripada {wars} perang belum disenaraikan.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "“Digunakan dalam perang” membandingkan mata perang yang diperoleh dengan nilai simpanan mereka pada permulaan setiap perang, merentas semua perang sejak mereka menyertai."
 }

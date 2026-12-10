@@ -1631,5 +1631,16 @@
  "Possible snipe on Day {day}": "Posibleng snipe sa Day {day}",
  "Hold your resources that day unless a snipe is called and you join it.": "I-hold ang resources mo sa araw na iyon maliban kung may snipe na tinawag at sasali ka.",
  "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Nagdadagdag ng berdeng button na Humiling na gumastos nang maaga sa post ng bawat araw. Bawat request ay nagbubukas ng pribadong chat sa #⏰-early-spend-tickets kasama ang miyembro at ang mga leader, para makapagtanong kayo bago aprubahan o tanggihan.",
- "Open the chat in Discord": "Buksan ang chat sa Discord"
+ "Open the chat in Discord": "Buksan ang chat sa Discord",
+ "All wars": "Lahat ng war",
+ "Bottom quarter": "Pinakamababang quarter",
+ "Getting better": "Gumagaling",
+ "Last {wars} wars": "Huling {wars} war",
+ "Low Contributions": "Mababang Ambag",
+ "Saves up, uses {used}% of it in wars and scores {score}% of typical": "Nag-iipon, ginagamit ang {used}% nito sa war at nakakakuha ng {score}% ng karaniwan",
+ "Saving is fine. Someone only counts as hoarding when all three are true: they hold a lot, their pile keeps growing, and they barely use it in wars. A good saver keeps at least a typical member’s pile, uses it in wars, and scores at least as much as a typical member.": "Okay lang mag-ipon. Hoarding lang kapag totoo ang tatlo: marami siyang hawak, patuloy na lumalaki ang ipon niya, at halos hindi niya ito ginagamit sa war. Ang magaling mag-ipon ay may hawak na kahit kasing dami ng karaniwang member, ginagamit ito sa war, at nakakakuha ng kahit kasing daming puntos ng karaniwang member.",
+ "Used less than {percent}% of their pile in wars since joining": "Gumamit ng mas mababa sa {percent}% ng ipon niya sa war mula nang sumali",
+ "War score": "War score",
+ "War score compared with the clan’s middle score in each war, across every war since each member joined (save weeks left out, a missed war counts as 0). Listed: under half of typical on average, or in the clan’s bottom quarter in most of their wars. Members with fewer than {wars} wars aren’t listed yet.": "War score kumpara sa gitnang score ng clan sa bawat war, sa lahat ng war mula nang sumali ang bawat member (hindi kasama ang save week; ang na-miss na war ay 0). Nakalista: mas mababa sa kalahati ng karaniwan sa average, o nasa pinakamababang quarter ng clan sa karamihan ng war nila. Hindi pa nakalista ang mga member na may mas mababa sa {wars} war.",
+ "“Used in wars” compares the war points they scored with what their pile was worth when each war started, across every war since they joined.": "Ang “Nagamit sa war” ay ikinukumpara ang war points na nakuha nila sa halaga ng ipon nila sa simula ng bawat war, sa lahat ng war mula nang sumali sila."
 }
