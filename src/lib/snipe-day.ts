@@ -23,7 +23,7 @@ const TITLE_PARTS: readonly { label: string; activities: readonly WarActivity[] 
 type Translate = (english: string, values?: Record<string, string | number>) => string;
 
 /**
- * "Day 3 – Hammers, Skills, Pets". Saved in English (Discord posts are English); pass the member's
+ * "Day 3 – Hammers, Pets". Saved in English (Discord posts are English); pass the member's
  * translate function and language to show it in their language, listed the way it reads there.
  */
 export function snipeTitle(day: number, activities: readonly WarActivity[], t?: Translate, language?: string): string {

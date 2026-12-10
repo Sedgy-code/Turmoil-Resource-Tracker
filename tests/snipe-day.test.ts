@@ -19,7 +19,7 @@ test("each day offers only what scores that day, and the title says the day and 
   assert.deepEqual(snipeDayActivities(1), ["hammers", "skillSummons"]);
   assert.deepEqual(snipeDayActivities(2), ["mountSummons", "newMountMerges", "mountMerges"]);
   assert.deepEqual(snipeDayActivities(6), []);
-  assert.equal(snipeTitle(3, snipeDayActivities(3)), "Day 3 – Hammers, Skills, Pets");
+  assert.equal(snipeTitle(3, snipeDayActivities(3)), "Day 3 – Hammers, Pets", "skills are Day 1 only");
   assert.equal(snipeTitle(2, snipeDayActivities(2)), "Day 2 – Mounts");
   assert.equal(snipeTitle(5, ["hammers"]), "Day 5 – Hammers");
   assert.equal(snipeDay("2026-10-22T10:00:00Z"), 3);

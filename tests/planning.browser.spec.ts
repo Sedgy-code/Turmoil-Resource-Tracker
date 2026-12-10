@@ -339,6 +339,10 @@ test("snipe creation, attendance, selected points, and archived history use the 
     await page.getByRole("button", { name: "New snipe", exact: true }).click();
     // Leaders pick the war day and how long before the reset; the Hub works out the date.
     const form = page.locator(".planning-plan-form");
+    // Skill tickets are Day 1 only (clan rule): a Day 3 snipe can't pick skill summons.
+    await form.getByRole("button", { name: "Day 3", exact: true }).click();
+    await expect(form.getByRole("checkbox", { name: "Hammers", exact: true })).toBeVisible();
+    await expect(form.getByRole("checkbox", { name: "Skill summons", exact: true })).toHaveCount(0);
     await form.getByRole("button", { name: "Day 1", exact: true }).click();
     await form.getByRole("button", { name: "30 min", exact: true }).click();
     // Day 1 scores with hammers and skill summons; this snipe counts hammers only.

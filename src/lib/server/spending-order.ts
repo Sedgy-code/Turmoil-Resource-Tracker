@@ -245,7 +245,7 @@ export function plainName(name: string): string {
   return name.replace(/([\\*_~`|>#[\]()-])/g, "\\$1").replace(/@/g, "@\u200b");
 }
 
-/** "Day 3 – Skills and Pets · Thu 26 Nov" (forum post titles are at most 100 characters). */
+/** "Day 1 – Skills · Tue 24 Nov" (forum post titles are at most 100 characters). */
 export function spendingPostTitle(day: number, date: Date): string {
   const names = resourcesOnDay(day).map((resource) => SPEND_INFO[resource].label);
   const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "";

@@ -5,17 +5,20 @@ import type { AscensionPillar, WarActivity, WarEstimate } from "./types";
  * needs to win two of Days 1–5 as well. Each pair of days is scored from the clan's saved resources.
  */
 
-/** Which tracked activities score on each spending day (forge, tech and dungeon points aren't tracked). */
+/**
+ * Which tracked activities score on each spending day (forge, tech and dungeon points aren't tracked).
+ * The game also scores skill summons on Day 3, but Turmoil's rule is skill tickets on Day 1 only.
+ */
 export const DAY_ACTIVITIES: Record<number, readonly WarActivity[]> = {
   1: ["hammers", "skillSummons"],
   2: ["mountSummons", "newMountMerges", "mountMerges"],
-  3: ["hammers", "skillSummons", "eggMerges", "eggSummonMerges"],
+  3: ["hammers", "eggMerges", "eggSummonMerges"],
   4: ["mountSummons", "newMountMerges", "mountMerges"],
   5: ["hammers", "eggMerges", "eggSummonMerges"],
 };
 
 /** The days where ascending each pillar adds points (forge: the forge upgrade days). */
-export const PILLAR_DAYS: Record<AscensionPillar, readonly number[]> = { forge: [2, 4], skills: [1, 3], mounts: [2, 4], pets: [3, 5] };
+export const PILLAR_DAYS: Record<AscensionPillar, readonly number[]> = { forge: [2, 4], skills: [1], mounts: [2, 4], pets: [3, 5] };
 
 export const SPENDING_DAYS = [1, 2, 3, 4, 5] as const;
 

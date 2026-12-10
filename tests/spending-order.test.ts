@@ -59,17 +59,20 @@ test("ascend checks use the official guide's numbers, with each member's own dis
 });
 
 test("each line is for today's clan day, or the next one where it scores", () => {
-  assert.deepEqual(scoringDays("skills"), [1, 3]);
+  assert.deepEqual(scoringDays("skills"), [1]);
   assert.deepEqual(scoringDays("pets"), [3, 5]);
   assert.deepEqual(scoringDays("mounts"), [2, 4]);
-  assert.deepEqual(resourcesOnDay(3), ["skills", "pets"]);
+  assert.deepEqual(resourcesOnDay(3), ["pets"]);
   assert.deepEqual(resourcesOnDay(6), []);
   assert.deepEqual(orderDay("skills", [1, 3], 1, false), { day: 1, today: true });
-  assert.deepEqual(orderDay("skills", [1, 3], 2, false), { day: 3, today: false });
+  // Skill tickets are Day 1 only (clan rule): once Day 1 has passed there's no skills day left.
+  assert.deepEqual(orderDay("skills", [1, 3], 2, false), { day: null, today: false });
   assert.deepEqual(orderDay("pets", [1, 3], 2, false), { day: 3, today: false });
   assert.deepEqual(orderDay("mounts", [1, 3], 2, false), { day: null, today: false });
   // Days 6 and 7: the next war's first clan day.
-  assert.deepEqual(orderDay("skills", [3, 4], 7, true), { day: 3, today: false });
+  assert.deepEqual(orderDay("pets", [3, 4], 7, true), { day: 3, today: false });
+  assert.deepEqual(orderDay("skills", [3, 4], 7, true), { day: null, today: false }, "no Day 1, no skills");
+  assert.deepEqual(orderDay("skills", [1, 4], 7, true), { day: 1, today: false });
   assert.deepEqual(orderWeek(DAY_3), { week: WEEK, warDay: 3, nextWar: false });
   assert.deepEqual(orderWeek(DAY_6), { week: "2026-11-30", warDay: 6, nextWar: true });
 });
@@ -103,23 +106,23 @@ test("snipers go first, then members ascending that pillar, then the biggest sto
 });
 
 test("the post is an embed like the app's table, in English, never pinging anyone", () => {
-  assert.equal(spendingPostTitle(3, new Date("2026-11-26T00:00:00Z")), "Day 3 – Skills and Pets · Thu 26 Nov");
+  assert.equal(spendingPostTitle(3, new Date("2026-11-26T00:00:00Z")), "Day 3 – Pets · Thu 26 Nov");
   assert.equal(spendingPostTitle(2, new Date("2026-11-25T00:00:00Z")), "Day 2 – Mounts · Wed 25 Nov");
   assert.equal(plainName("*Star*_x @everyone"), "\\*Star\\*\\_x @\u200beveryone");
   const members = [person("a", "Ana"), person("b", "Bo"), person("c", "Cy", "2026-11-30"), person("d", "Di"), person("e", "Ed")];
   const line = buildOrder({
-    resource: "skills", members, rates: TEST_RATES, ascending: new Map([["d", ["skills" as const]]]), snipers: new Set(["a"]), date: "2026-11-26", day: 3, today: true,
+    resource: "skills", members, rates: TEST_RATES, ascending: new Map([["d", ["skills" as const]]]), snipers: new Set(["a"]), date: "2026-11-24", day: 1, today: true,
     entries: [
       entry("a", { skillTickets: 50_000 }), entry("b", { skillTickets: 90_000 }), entry("c", { skillTickets: 1_000 }),
       entry("d", { skillTickets: 30_000 }), entry("e", { skillTickets: 20_000 }, { skillLevel: 82 }),
     ],
   });
-  const { content, embed } = spendingPost(3, [line], "https://tracker.example");
+  const { content, embed } = spendingPost(1, [line], "https://tracker.example");
   assert.equal(content, "Find your place below, and ask questions here.");
-  assert.equal(embed.title, "📋 Spending order – Day 3 (Fight Day)");
+  assert.equal(embed.title, "📋 Spending order – Day 1 (Fight Day)");
   assert.equal(embed.url, "https://tracker.example/spending-order");
   assert.equal(embed.author.iconUrl, "https://tracker.example/app-icons/icon-192.png");
-  assert.equal(embed.description, "Day 3 is on now. Spend in this order.\n🎯 Snipers first, then ⏫ ascending, then the biggest stockpiles (war points).");
+  assert.equal(embed.description, "Day 1 is on now. Spend in this order.\n🎯 Snipers first, then ⏫ ascending, then the biggest stockpiles (war points).");
   // Like the app: place, name, war points and the ascend check. Di is ascending, so next after the snipe. Cy is away, so skipped.
   assert.deepEqual(embed.fields, [{
     name: "🎟️ Skills · 4 in line",
@@ -130,22 +133,24 @@ test("the post is an embed like the app's table, in English, never pinging anyon
       "4. Ed · 112.5K pts", // below summon level 100: just the points, no lock or level
     ].join("\n"),
   }]);
-  assert.equal(embed.footer, "✅ ready to ascend · ⏳ not enough yet · ⏫ ascending this week · 🎯 in the Day 3 snipe");
+  assert.equal(embed.footer, "✅ ready to ascend · ⏳ not enough yet · ⏫ ascending this week · 🎯 in the Day 1 snipe");
   assert.doesNotMatch(JSON.stringify(embed), /🔒|Lv \d/);
   assert.deepEqual(embed.button, { label: "Open the Spending Order", url: "https://tracker.example/spending-order" });
   // Up the day before: it says when the day starts, and that the order will update.
-  const early = spendingPost(3, [line], "https://tracker.example", new Date("2026-11-26T00:00:00Z")).embed;
-  assert.match(early.description, /^Day 3 starts 00:00 UTC Thu 26 Nov\. The order updates when it starts\.\n/);
+  const early = spendingPost(1, [line], "https://tracker.example", new Date("2026-11-24T00:00:00Z")).embed;
+  assert.match(early.description, /^Day 1 starts 00:00 UTC Tue 24 Nov\. The order updates when it starts\.\n/);
   const everything = JSON.stringify({ content, embed });
   assert.doesNotMatch(everything, /<@|Your turn|I'm done/);
+  // Day 3 has no Skills line: skill tickets are Day 1 only.
+  assert.deepEqual(spendingPost(3, [line], "https://tracker.example").embed.fields, []);
   assert.doesNotMatch(everything, /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/u);
   // A long order fits Discord's limits: fields of up to 1,024 characters, and the rest counted.
   const many = Array.from({ length: 120 }, (_, index) => person(`m${index}`, `Member number ${index} with a long name`));
   const long = buildOrder({
     resource: "skills", members: many, entries: many.map((member, index) => entry(member.id, { skillTickets: 10_000 + index })),
-    rates: TEST_RATES, ascending: new Map(), snipers: new Set(), date: "2026-11-26", day: 3, today: true,
+    rates: TEST_RATES, ascending: new Map(), snipers: new Set(), date: "2026-11-24", day: 1, today: true,
   });
-  const cut = spendingPost(3, [long], "https://tracker.example").embed;
+  const cut = spendingPost(1, [long], "https://tracker.example").embed;
   const size = cut.title.length + cut.description.length + cut.footer.length + cut.author.name.length + cut.fields.reduce((total, field) => total + field.name.length + field.value.length, 0);
   assert.ok(size <= 6000 && cut.fields.length <= 25 && cut.fields.every((field) => field.value.length <= 1024 && field.name.length > 0), `size ${size}`);
   assert.equal(cut.fields[0].name, "🎟️ Skills · 120 in line");
@@ -194,25 +199,26 @@ test("everyone sees the order; only leaders switch the post; Days 6–7 look at 
   await saveBank(bo, { skillTickets: 60_000, eggsPetsTotal: 100 });
   await saveBank(cy, { skillTickets: 40_000, eggshellsTotal: 5_000 });
   await db.query("INSERT INTO clan_war_days (war_week, days) VALUES ($1, '1,3')", [WEEK]);
-  // Bo said Yes to Day 3's skills snipe, so Bo goes first in the Skills order that day.
+  // Bo said Yes to Day 1's skills snipe, so Bo goes first in the Skills order that day.
   const snipe = randomUUID();
-  await db.query("INSERT INTO snipe_plans (id, title, starts_at, activities, created_by) VALUES ($1, 'Day 3 – Skills', '2026-11-26T23:30:00Z', '[\"skillSummons\"]'::jsonb, $2)", [snipe, leader.id]);
+  await db.query("INSERT INTO snipe_plans (id, title, starts_at, activities, created_by) VALUES ($1, 'Day 1 – Skills', '2026-11-24T23:30:00Z', '[\"skillSummons\"]'::jsonb, $2)", [snipe, leader.id]);
   await db.query("INSERT INTO snipe_responses (snipe_id, member_id, answer) VALUES ($1, $2, 'yes')", [snipe, bo.id]);
 
-  const onDay2 = await getSpendingOrder(ana, db, DAY_2);
-  assert.equal(onDay2.post, undefined); // only leaders see the post's state
-  const skills = onDay2.orders.find((line) => line.resource === "skills")!;
-  assert.deepEqual([skills.day, skills.today], [3, false]);
+  const onDay1 = await getSpendingOrder(ana, db, DAY_1);
+  assert.equal(onDay1.post, undefined); // only leaders see the post's state
+  const skills = onDay1.orders.find((line) => line.resource === "skills")!;
+  assert.deepEqual([skills.day, skills.today], [1, true]);
   assert.deepEqual(skills.rows.map((row) => [row.member.username, row.place]), [["Bo", 1], ["Ana", 2], ["Cy", 3]]);
   // Cy says on Home they're ascending skills this week: up after the snipe, ahead of bigger stockpiles.
   await db.query("INSERT INTO member_ascensions (member_id, week_start, pillars) VALUES ($1, $2, 'skills')", [cy.id, WEEK]);
-  const withCy = (await getSpendingOrder(ana, db, DAY_2)).orders.find((line) => line.resource === "skills")!;
+  const withCy = (await getSpendingOrder(ana, db, DAY_1)).orders.find((line) => line.resource === "skills")!;
   assert.deepEqual(withCy.rows.map((row) => [row.member.username, row.place, row.ascending]), [["Bo", 1, false], ["Cy", 2, true], ["Ana", 3, false]]);
   await db.query("DELETE FROM member_ascensions WHERE member_id = $1", [cy.id]);
-  assert.equal(onDay2.orders.find((line) => line.resource === "mounts")!.day, null);
-  // On Day 1 the Skills order is for today, so the Day 3 snipe doesn't count yet.
-  const onDay1 = (await getSpendingOrder(ana, db, DAY_1)).orders.find((line) => line.resource === "skills")!;
-  assert.deepEqual([onDay1.day, onDay1.today, onDay1.rows[0].member.username], [1, true, "Ana"]);
+  assert.equal(onDay1.orders.find((line) => line.resource === "mounts")!.day, null);
+  // Skill tickets are Day 1 only (clan rule), so from Day 2 there's no Skills day left in this war, though Day 3 is a Fight Day.
+  const onDay2 = await getSpendingOrder(ana, db, DAY_2);
+  assert.equal(onDay2.orders.find((line) => line.resource === "skills")!.day, null);
+  assert.equal(onDay2.orders.find((line) => line.resource === "pets")!.day, 3);
 
   await assert.rejects(updateSpendingSettings(ana, { postEnabled: true }, { db, now: DAY_3 }), (error) => error instanceof ApiError && error.code === "ADMIN_REQUIRED");
   const leaders = await getSpendingOrder(leader, db, DAY_3);
@@ -260,9 +266,9 @@ test("each clan day's post goes up the day before, updates when the day starts, 
   assert.equal(sent(0).flags, undefined); // embeds on
   assert.equal(sent(0).content, "Find your place below, and ask questions here.");
   assert.equal(sent(0).components![0].components[0].url, "https://tracker.example/spending-order");
-  assert.match(content(0), /Day 1 is on now\.[\s\S]*🎟️ Skills · 3 in line\n1\. Ana · [^\n]+\n2\. Bo · [^\n]+\n3\. Cy · /);
+  assert.match(content(0), /Day 1 is on now\.[\s\S]*🎟️ Skills · 3 in line\n1\. 🎯 Bo · [^\n]+\n2\. Ana · [^\n]+\n3\. Cy · /);
 
-  // Day 2: Day 1's post closes, and Day 3's goes up the day before, with Bo (in the Day 3 snipe) first.
+  // Day 2: Day 1's post closes, and Day 3's goes up the day before: pets only, as skill tickets are Day 1 only.
   calls.length = 0;
   assert.deepEqual(await syncSpendingPosts({ db, fetcher, now: DAY_2 }), { closed: 1, refreshed: null, opened: [3] });
   assert.deepEqual(calls.map((call) => [call.method, call.url]), [
@@ -270,9 +276,9 @@ test("each clan day's post goes up the day before, updates when the day starts, 
     ["POST", "https://discord.com/api/v10/channels/555/threads"],
   ]);
   assert.deepEqual({ ...calls[0].body }, { archived: true, locked: true });
-  assert.equal(calls[1].body.name, "Day 3 – Skills and Pets · Thu 26 Nov");
+  assert.equal(calls[1].body.name, "Day 3 – Pets · Thu 26 Nov");
   assert.match(content(1), /Day 3 starts 00:00 UTC Thu 26 Nov\. The order updates when it starts\./);
-  assert.match(content(1), /🎟️ Skills · 3 in line\n1\. 🎯 Bo · [^\n]+\n2\. Ana · [^\n]+\n3\. Cy · /);
+  assert.doesNotMatch(content(1), /Skills/);
   assert.match(content(1), /🥚 Pets · \d in line\n1\. Ana · /);
   assert.equal(sent(1).embeds![0].url, "https://tracker.example/spending-order");
   // The midday run (or a second run) opens nothing new, and there's nothing left to post by hand.

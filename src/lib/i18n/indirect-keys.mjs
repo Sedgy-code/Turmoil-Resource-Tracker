@@ -14,7 +14,7 @@ export const INDIRECT_KEYS = [
   "What scores on each war day, and how much the clan has saved for it.",
   // War days (src/lib/war-calendar.ts)
   "Dungeon keys", "Skill summons", "Forge upgrades", "Tech upgrades", "Mount summons", "Egg hatching", "Pet merges", "Battle", "Claim rewards",
-  "Use hammers and skill tickets today.", "Summon and merge mounts today.", "Hammers, skills, eggs and pets all count today.", "Second mount day.",
+  "Use hammers and skill tickets today. Day 1 is the only day for skill tickets.", "Summon and merge mounts today.", "Hammers, eggs and pets count today. Keep skill tickets for Day 1.", "Second mount day.",
   "Last day for hammers, eggs and pets.", "Fight the other clans. Spending doesn't score today.", "Claim your war rewards. You only have today.",
   // Daily war points (src/components/record-editor.tsx TEXT.warday)
   "Add daily war points", "Add the clan war screenshot for this day (each member’s points for the day).", "Daily war points saved.",
