@@ -54,7 +54,6 @@
  "Add vial donations": "バイアル寄付を追加",
  "Add war results": "戦争結果を追加",
  "Added {count} players from the new screenshots.": "新しいスクリーンショットから{count}人のプレイヤーを追加しました。",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "毎日の投稿に緑の「早めの使用をリクエスト」ボタンを付けます。リクエストごとに #⏰-early-spend-requests（リーダー専用）にチケットが開き、承認・却下ボタンが付きます。誰にもメンションしません。",
  "Admin": "管理者",
  "Admin access required": "管理者のみ利用できます",
  "Admins confirm attendance after the snipe starts.": "スナイプ開始後に管理者が参加を確認します。",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "スナイプ候補",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "スナイプ候補日：スナイプの呼びかけがあって参加する場合を除き、資源は温存しましょう。",
  "Possible snipe on Day {day}": "{day}日目にスナイプ候補",
- "Hold your resources that day unless a snipe is called and you join it.": "スナイプの呼びかけがあって参加する場合を除き、その日は資源を温存しましょう。"
+ "Hold your resources that day unless a snipe is called and you join it.": "スナイプの呼びかけがあって参加する場合を除き、その日は資源を温存しましょう。",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "毎日の投稿に緑の「早めに使う申請」ボタンを追加します。申請ごとに #⏰-early-spend-tickets にメンバーとリーダーだけのプライベートチャットが開くので、承認や却下の前に質問できます。",
+ "Open the chat in Discord": "Discordでチャットを開く"
 }

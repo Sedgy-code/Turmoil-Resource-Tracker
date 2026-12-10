@@ -54,7 +54,6 @@
  "Add vial donations": "Добавить пожертвования колб",
  "Add war results": "Добавить итоги войны",
  "Added {count} players from the new screenshots.": "Добавлено игроков из новых скриншотов: {count}.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Добавляет к ежедневному посту зелёную кнопку «Попросить потратить заранее». Каждый запрос открывает тикет в #⏰-early-spend-requests (только руководство) с кнопками «Одобрить» и «Отклонить». Никого не упоминают.",
  "Admin": "Админ",
  "Admin access required": "Нужны права админа",
  "Admins confirm attendance after the snipe starts.": "Админы подтверждают участие после начала снайпа.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Возможный снайп",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Возможный день снайпа: копи ресурсы, если только не объявят снайп и ты в нём не участвуешь.",
  "Possible snipe on Day {day}": "Возможный снайп в день {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "В этот день копи ресурсы, если только не объявят снайп и ты в нём не участвуешь."
+ "Hold your resources that day unless a snipe is called and you join it.": "В этот день копи ресурсы, если только не объявят снайп и ты в нём не участвуешь.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Добавляет зелёную кнопку «Попросить потратить раньше» к посту каждого дня. Каждая заявка открывает приватный чат в #⏰-early-spend-tickets с участником и лидерами, чтобы можно было задать вопросы перед одобрением или отказом.",
+ "Open the chat in Discord": "Открыть чат в Discord"
 }

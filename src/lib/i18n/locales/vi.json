@@ -54,7 +54,6 @@
  "Add vial donations": "Thêm quyên góp lọ",
  "Add war results": "Thêm kết quả chiến",
  "Added {count} players from the new screenshots.": "Đã thêm {count} người chơi từ ảnh chụp mới.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Thêm nút Xin tiêu sớm màu xanh vào bài đăng mỗi ngày. Mỗi yêu cầu mở một ticket trong #⏰-early-spend-requests (chỉ lãnh đạo) kèm nút Duyệt và Từ chối. Không ai bị tag.",
  "Admin": "Quản trị viên",
  "Admin access required": "Cần quyền quản trị viên",
  "Admins confirm attendance after the snipe starts.": "Quản trị viên xác nhận người tham gia sau khi snipe bắt đầu.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Có thể snipe",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Ngày snipe có thể: giữ tài nguyên, trừ khi có lệnh snipe và bạn tham gia.",
  "Possible snipe on Day {day}": "Có thể snipe vào Ngày {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "Giữ tài nguyên ngày đó, trừ khi có lệnh snipe và bạn tham gia."
+ "Hold your resources that day unless a snipe is called and you join it.": "Giữ tài nguyên ngày đó, trừ khi có lệnh snipe và bạn tham gia.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Thêm nút xanh Xin tiêu sớm vào bài đăng mỗi ngày. Mỗi yêu cầu mở một cuộc trò chuyện riêng trong #⏰-early-spend-tickets với thành viên và các trưởng nhóm, để bạn có thể hỏi trước khi duyệt hoặc từ chối.",
+ "Open the chat in Discord": "Mở cuộc trò chuyện trong Discord"
 }

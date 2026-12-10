@@ -1,4 +1,5 @@
 import type { EarlySpendRequest, EarlySpendStatus, ResetZone, SpendResource } from "../types";
+import { guildId } from "./config";
 import type { SqlConnection } from "./db";
 import { iso, memberFromRow } from "./mappers";
 
@@ -30,7 +31,13 @@ export function earlyFromRow(row: Record<string, unknown>): EarlySpendRequest {
     requestedAt: iso(row.requested_at) ?? "",
     decidedBy: row.decided_by_name ? String(row.decided_by_name) : null,
     decidedAt: iso(row.decided_at),
+    ticketUrl: ticketUrl(String(row.notice_channel_id ?? ""), String(row.notice_message_id ?? "")),
   };
+}
+
+/** The request's private ticket chat in Discord. Old leaders-only forum posts (same thread and message id) get no link. */
+function ticketUrl(channel: string, message: string): string | null {
+  return channel && message && channel !== message && guildId() ? `https://discord.com/channels/${guildId()}/${channel}` : null;
 }
 
 // The member's columns come back with an "m_" prefix (both tables have an id).

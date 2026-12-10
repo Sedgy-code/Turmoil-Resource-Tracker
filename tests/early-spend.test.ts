@@ -40,13 +40,14 @@ const fetcher = (async (url: string, init: RequestInit = {}) => {
   if (url.endsWith(`/guilds/${GUILD}/roles`)) return new Response(JSON.stringify(ROLES), { status: 200 });
   const member = /\/guilds\/guild-1\/members\/(.+)$/.exec(url);
   if (member) return new Response(JSON.stringify({ roles: discordRoles.get(decodeURIComponent(member[1])) ?? [] }), { status: 200 });
-  // #⏰-early-spend-requests (777): its tags, and a new ticket.
+  // #⏰-early-spend-tickets (777): its tags (old forum tickets), a new ticket and its first message.
   if (url.endsWith("/channels/777") && (init.method ?? "GET") === "GET") {
     return new Response(JSON.stringify({ available_tags: [
       { id: "tag-wait", name: "Waiting" }, { id: "tag-ok", name: "Approved" }, { id: "tag-no", name: "Declined" }, { id: "tag-off", name: "Cancelled" },
     ] }), { status: 200 });
   }
   if (url.endsWith("/channels/777/threads") && init.method === "POST") return new Response(JSON.stringify({ id: "ticket-1" }), { status: 200 });
+  if (url.endsWith("/channels/ticket-1/messages") && init.method === "POST") return new Response(JSON.stringify({ id: "message-1" }), { status: 200 });
   return new Response("{}", { status: 200 });
 }) as unknown as typeof fetch;
 
@@ -196,7 +197,7 @@ test("any leader approves or declines (and can change their mind); members can o
   assert.deepEqual(spendSettingsSchema.parse({ earlyDiscord: true }), { earlyDiscord: true });
 });
 
-test("Discord: the post's green button opens a short form; each request is a ticket leaders answer in #⏰-early-spend-requests", async () => {
+test("Discord: the post's green button opens a short form; each request is a private ticket chat with the member and the leaders", async () => {
   const [leader, short] = await Promise.all(["Lead", "Short"].map(async (name) => memberFromRow((await db.query("SELECT * FROM app_members WHERE username = $1", [name]))[0])));
   const filler = memberFromRow((await db.query("SELECT * FROM app_members WHERE username = 'Filler0'"))[0]);
   await updateSpendingSettings(leader, { earlyDiscord: true }, { db, now: DAY_2 });
@@ -226,23 +227,31 @@ test("Discord: the post's green button opens a short form; each request is a tic
   assert.deepEqual([timeBox.required, reasonBox.required, reasonBox.label], [false, false, "Anything to add? (optional)"]);
   assert.match(String(reasonBox.placeholder), /01:30–03:30 for you, in your night/);
 
-  // The form comes back: the request is saved, and its ticket opens in the leaders' forum afterwards (not in the public post).
+  // The form comes back: the request is saved, and its ticket opens afterwards (not in the public post).
   const sent = await press(filler.discordId, `early:form:${WEEK}:3:skills`, ["r-gulf"], 5, [
     { components: [{ custom_id: "spend_time", value: "7:00" }] }, { components: [{ custom_id: "reason", value: "" }] },
   ]);
-  assert.match(String(sent.data.content), /✅ Sent! Leadership will approve or decline it soon/);
+  assert.match(String(sent.data.content), /✅ Sent! A private chat with leadership opens for it in <#777>/);
   calls.length = 0;
   await Promise.all(tasks.splice(0).map((task) => task()));
-  const ticket = calls.find((call) => call.method === "POST")!;
-  assert.equal(ticket.url, "https://discord.com/api/v10/channels/777/threads");
-  assert.deepEqual([ticket.body.name, ticket.body.applied_tags], ["⏳ Day 3 · Skills · Filler0", ["tag-wait"]]);
-  const opening = ticket.body.message as { content: string; allowed_mentions: unknown; components: { components: { custom_id: string }[] }[] };
+  // A private thread (type 12) only the bot can invite to.
+  const ticket = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/777/threads"))!;
+  assert.deepEqual([ticket.body.name, ticket.body.type, ticket.body.invitable], ["⏳ Day 3 · Skills · Filler0", 12, false]);
+  // Every leader on the Hub is added quietly; the member joins through the mention in the first message.
+  assert.deepEqual(calls.filter((call) => call.method === "PUT").map((call) => call.url), [`https://discord.com/api/v10/channels/ticket-1/thread-members/${leader.discordId}`]);
+  const opening = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!.body as {
+    content: string; allowed_mentions: unknown; components: { components: { custom_id: string }[] }[];
+  };
   assert.match(opening.content, /\*\*Filler0\*\* · #4 in line/);
-  assert.deepEqual(opening.allowed_mentions, { parse: [] });
-  assert.deepEqual(opening.components[0].components.map((button) => button.custom_id.split(":")[1]), ["approve", "decline"]);
+  assert.match(opening.content, new RegExp(`👋 <@${filler.discordId}>, leaders may ask you about this here`));
+  assert.deepEqual(opening.allowed_mentions, { parse: [], users: [filler.discordId] });
+  assert.deepEqual(opening.components[0].components.map((button) => button.custom_id.split(":")[1]), ["approve", "decline", "cancel"]);
   assert.equal(calls.some((call) => call.url.includes("/channels/900/messages") && call.method === "POST"), false);
   const id = (await db.query("SELECT id, notice_channel_id, notice_message_id FROM early_spends WHERE member_id = $1", [filler.id]))[0];
-  assert.deepEqual([id.notice_channel_id, id.notice_message_id], ["ticket-1", "ticket-1"]);
+  assert.deepEqual([id.notice_channel_id, id.notice_message_id], ["ticket-1", "message-1"]);
+  // The Hub links to the chat.
+  const mine = (await getSpendingOrder(filler, db, DAY_2)).early.find((item) => item.id === id.id)!;
+  assert.equal(mine.ticketUrl, `https://discord.com/channels/${GUILD}/ticket-1`);
 
   // Only leaders can answer. A leader's answer rewrites the message, then Day 3's post marks them ⏰.
   const notLeader = await press(filler.discordId, `early:approve:${id.id}`, ["r-gulf"]);
@@ -250,12 +259,16 @@ test("Discord: the post's green button opens a short form; each request is a tic
   const decided = await press(leader.discordId, `early:approve:${id.id}`, ["r-asia"]);
   assert.equal(decided.type, 7);
   assert.match(String(decided.data.content), /✅ \*\*Approved\*\* by Lead/);
+  assert.deepEqual((decided.data.components as { components: { custom_id: string }[] }[])[0].components.map((button) => button.custom_id.split(":")[1]), ["decline", "cancel"]);
   calls.length = 0;
   await Promise.all(tasks.splice(0).map((task) => task()));
-  // The ticket's title and tag follow; Discord already rewrote its message.
-  const retagged = calls.find((call) => call.method === "PATCH" && call.url.endsWith("/channels/ticket-1"))!;
-  assert.deepEqual([retagged.body.name, retagged.body.applied_tags], ["✅ Day 3 · Skills · Filler0", ["tag-ok"]]);
-  assert.equal(calls.some((call) => call.url.endsWith("/channels/ticket-1/messages/ticket-1")), false);
+  // The ticket's name follows (no forum tag); Discord already rewrote its message; the member is told in the chat.
+  const renamed = calls.find((call) => call.method === "PATCH" && call.url.endsWith("/channels/ticket-1"))!;
+  assert.deepEqual(renamed.body, { name: "✅ Day 3 · Skills · Filler0" });
+  assert.equal(calls.some((call) => call.url.endsWith("/channels/ticket-1/messages/message-1")), false);
+  const note = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!;
+  assert.equal(note.body.content, `<@${filler.discordId}> ✅ **Approved** by Lead. You can spend early from 07:00 UTC.`);
+  assert.deepEqual(note.body.allowed_mentions, { parse: [], users: [filler.discordId] });
   const edit = calls.find((call) => call.method === "PATCH" && call.url.endsWith("/channels/900/messages/900"))!;
   const fields = (edit.body.embeds as { fields: { value: string }[] }[])[0].fields.map((field) => field.value).join("\n");
   assert.match(fields, /⏰ Filler0/);
@@ -263,14 +276,28 @@ test("Discord: the post's green button opens a short form; each request is a tic
   const buttons = (edit.body.components as { components: { custom_id?: string; url?: string; style: number }[] }[])[0].components;
   assert.deepEqual(buttons.map((button) => [button.custom_id ?? button.url, button.style]), [["https://tracker.example/spending-order", 5], [`early:ask:${WEEK}:3`, 3]]);
 
-  // A decision in the Hub rewrites the ticket's message too.
+  // A decision in the Hub rewrites the ticket's message too, and tells the member in the chat.
   const declined = await decideEarlySpend(leader, { id: String(id.id), status: "declined" }, { db, now: DAY_2 });
   assert.equal(earlyTicketTitle(declined), "✖️ Day 3 · Skills · Filler0");
   calls.length = 0;
   await afterEarlyChange(declined.id, { db, fetcher, now: DAY_2 });
-  const rewritten = calls.find((call) => call.url.endsWith("/channels/ticket-1/messages/ticket-1"))!;
+  const rewritten = calls.find((call) => call.url.endsWith("/channels/ticket-1/messages/message-1"))!;
   assert.match(String(rewritten.body.content), /✖️ \*\*Declined\*\* by Lead/);
-  assert.deepEqual(calls.find((call) => call.url.endsWith("/channels/ticket-1"))!.body.applied_tags, ["tag-no"]);
+  assert.equal(calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!.body.content,
+    `<@${filler.discordId}> ✖️ **Declined** by Lead. Join the snipe if you can.`);
+
+  // Only the member who asked can cancel from the chat; leaders get a private reply.
+  await decideEarlySpend(leader, { id: String(id.id), status: "approved" }, { db, now: DAY_2 });
+  const leaderCancel = await press(leader.discordId, `early:cancel:${id.id}`, ["r-asia"]);
+  assert.match(String(leaderCancel.data.content), /Only the member who asked can cancel it/);
+  const cancelled = await press(filler.discordId, `early:cancel:${id.id}`, ["r-gulf"]);
+  assert.equal(cancelled.type, 7);
+  assert.match(String(cancelled.data.content), /↩️ Cancelled by Filler0/);
+  assert.deepEqual(cancelled.data.components, []);
+  calls.length = 0;
+  await Promise.all(tasks.splice(0).map((task) => task()));
+  const cancelNote = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!;
+  assert.deepEqual(cancelNote.body, { content: "↩️ Filler0 cancelled this request.", allowed_mentions: { parse: [], users: [] } });
 
   // When Day 3 ends, the daily job closes its tickets (once).
   calls.length = 0;

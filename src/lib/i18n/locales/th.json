@@ -54,7 +54,6 @@
  "Add vial donations": "เพิ่มการบริจาคขวด",
  "Add war results": "เพิ่มผลวอร์",
  "Added {count} players from the new screenshots.": "เพิ่มผู้เล่น {count} คนจากภาพหน้าจอใหม่แล้ว",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "เพิ่มปุ่มสีเขียว ขอใช้ล่วงหน้า ในโพสต์ของแต่ละวัน ทุกคำขอจะเปิดตั๋วใน #⏰-early-spend-requests (เฉพาะหัวหน้า) พร้อมปุ่มอนุมัติและปฏิเสธ ไม่มีการแท็กใคร",
  "Admin": "แอดมิน",
  "Admin access required": "ต้องเป็นแอดมิน",
  "Admins confirm attendance after the snipe starts.": "แอดมินจะยืนยันการเข้าร่วมหลังสไนป์เริ่ม",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "อาจมีสไนป์",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "วันสไนป์ที่เป็นไปได้: เก็บทรัพยากรไว้ เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม",
  "Possible snipe on Day {day}": "อาจมีสไนป์ในวันที่ {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "เก็บทรัพยากรไว้ในวันนั้น เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม"
+ "Hold your resources that day unless a snipe is called and you join it.": "เก็บทรัพยากรไว้ในวันนั้น เว้นแต่มีการเรียกสไนป์และคุณเข้าร่วม",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "เพิ่มปุ่มสีเขียว ขอใช้ก่อนเวลา ในโพสต์ของแต่ละวัน ทุกคำขอจะเปิดแชทส่วนตัวใน #⏰-early-spend-tickets กับสมาชิกและหัวหน้า เพื่อให้ถามคำถามได้ก่อนอนุมัติหรือปฏิเสธ",
+ "Open the chat in Discord": "เปิดแชทใน Discord"
 }

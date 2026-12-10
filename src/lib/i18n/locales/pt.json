@@ -54,7 +54,6 @@
  "Add vial donations": "Adicionar doações de frascos",
  "Add war results": "Adicionar resultados de guerra",
  "Added {count} players from the new screenshots.": "{count} jogadores adicionados das novas capturas.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Adiciona um botão verde para pedir para gastar antes no post de cada dia. Cada pedido abre um ticket em #⏰-early-spend-requests (só liderança) com botões Aprovar e Recusar. Ninguém é marcado.",
  "Admin": "Admin",
  "Admin access required": "Acesso de admin necessário",
  "Admins confirm attendance after the snipe starts.": "Os admins confirmam a presença depois que o snipe começa.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Possível snipe",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Possível dia de snipe: guarde seus recursos, a menos que um snipe seja convocado e você participe.",
  "Possible snipe on Day {day}": "Possível snipe no dia {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "Guarde seus recursos nesse dia, a menos que um snipe seja convocado e você participe."
+ "Hold your resources that day unless a snipe is called and you join it.": "Guarde seus recursos nesse dia, a menos que um snipe seja convocado e você participe.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Adiciona um botão verde «Pedir para gastar antes» à publicação de cada dia. Cada pedido abre um chat privado em #⏰-early-spend-tickets com o membro e os líderes, para poderem fazer perguntas antes de aprovar ou recusar.",
+ "Open the chat in Discord": "Abrir o chat no Discord"
 }

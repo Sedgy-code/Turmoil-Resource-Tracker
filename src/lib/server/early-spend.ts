@@ -18,12 +18,16 @@ import {
  * make the snipe can ask to spend that line early. Only the top 20 in the line who have enough to
  * ascend can ask, and only once they've picked a time zone role in Discord. If the snipe falls in
  * their night (11 pm to 7 am) no reason is needed; otherwise they must say why. Any leader approves
- * or declines, in the Hub or with the buttons on the request's message in that day's Discord post.
+ * or declines, in the Hub or with the buttons on the request's ticket: a private chat in Discord with
+ * the member and the leaders, so they can talk it through first.
  */
 
 /** #⏲️-pick-your-timezone: members pick a "Reset …" role there. */
 export const PICK_TIMEZONE_CHANNEL_ID = "1559772353473417246";
-/** #⏰-early-spend-requests: a leaders-only forum in the Leadership section; each request is a ticket (a post) there. */
+/**
+ * #⏰-early-spend-tickets: each request is a private thread there with the member who asked and the
+ * leaders (members can see the channel but not write in it, so they only see their own tickets).
+ */
 export const EARLY_CHANNEL_ID = "1574741242481217607";
 /** The local demo has no Discord: everyone gets this time zone there. */
 const DEMO_ZONE: ResetZone = { name: "Reset 8–9am · UTC+8 to +9", from: 8, to: 9 };
@@ -218,9 +222,12 @@ export async function decideEarlySpend(
 }
 
 /* ------------------------------------------------------------------------------------------------
- * Discord: each request is a ticket, a post in #⏰-early-spend-requests (leaders only), with Approve
- * and Decline buttons and a Waiting / Approved / Declined / Cancelled tag. Names only, nobody is
- * pinged, English only. Tickets close when their clan day ends.
+ * Discord: each request is a ticket, a private thread in #⏰-early-spend-tickets that only the member
+ * who asked and the leaders are in. Its first message has Approve and Decline for leaders and Cancel
+ * for the member; they talk underneath. The member is mentioned when it opens and on each decision
+ * (nobody else is pinged). English only. Tickets close when their clan day ends.
+ * (Requests from before tickets were private chats are posts in a leaders-only forum: same message,
+ * plus a Waiting / Approved / Declined / Cancelled tag. Their thread and message ids are the same.)
  * ---------------------------------------------------------------------------------------------- */
 
 function utcClock(at: string): string {
@@ -240,7 +247,7 @@ export function earlyTicketTitle(request: EarlySpendRequest): string {
 }
 
 /** The request's message: who, their place, the snipe's time for them, when they'll spend, why, and where it stands. */
-export function earlyNotice(request: EarlySpendRequest) {
+export function earlyNotice(request: EarlySpendRequest, chat = false) {
   const info = SPEND_INFO[request.resource];
   const local = request.zone ? snipeForZone(new Date(request.snipeAt), request.zone) : null;
   const status = {
@@ -256,12 +263,35 @@ export function earlyNotice(request: EarlySpendRequest) {
     `🕒 Spends ${request.spendAt ? `at ${utcClock(request.spendAt)} UTC` : "any time before the snipe"}`,
     request.reason ? `💬 “${plainName(request.reason)}”` : "💬 No reason needed: the snipe is in their night.",
     status,
+    ...(chat && request.member.discordId ? ["", `👋 <@${request.member.discordId}>, leaders may ask you about this here. Just reply in this chat.`] : []),
   ].join("\n");
   const approve = { type: 2, style: 3, label: "Approve", emoji: { name: "✅" }, custom_id: `early:approve:${request.id}` };
   const decline = { type: 2, style: 4, label: "Decline", emoji: { name: "✖️" }, custom_id: `early:decline:${request.id}` };
+  const cancel = { type: 2, style: 2, label: "Cancel my request", emoji: { name: "↩️" }, custom_id: `early:cancel:${request.id}` };
   // Leaders can change their mind: an approved request keeps Decline, a declined one keeps Approve.
-  const buttons = request.status === "pending" ? [approve, decline] : request.status === "approved" ? [decline] : request.status === "declined" ? [approve] : [];
+  const leaders = request.status === "pending" ? [approve, decline] : request.status === "approved" ? [decline] : request.status === "declined" ? [approve] : [];
+  // In a ticket chat the member is there too, and can cancel while it's open.
+  const buttons = [...leaders, ...(chat && (request.status === "pending" || request.status === "approved") ? [cancel] : [])];
   return { content, components: buttons.length ? [{ type: 1, components: buttons }] : [], allowed_mentions: { parse: [] as string[] } };
+}
+
+/** A ticket is a private chat (new) rather than a leaders-only forum post (old): its first message has its own id. */
+export function isTicketChat(request: { noticeChannelId: string; noticeMessageId: string }): boolean {
+  return !!request.noticeChannelId && !!request.noticeMessageId && request.noticeChannelId !== request.noticeMessageId;
+}
+
+/** The note posted in a ticket chat when its status changes; the member is mentioned for a decision. */
+export function earlyStatusNote(request: EarlySpendRequest) {
+  const who = request.member.discordId ? `<@${request.member.discordId}> ` : "";
+  const by = plainName(request.decidedBy ?? "a leader");
+  const content = {
+    pending: "",
+    approved: `${who}✅ **Approved** by ${by}. ${request.spendAt ? `You can spend early from ${utcClock(request.spendAt)} UTC.` : "You can spend early, any time before the snipe."}`,
+    declined: `${who}✖️ **Declined** by ${by}. Join the snipe if you can.`,
+    cancelled: `↩️ ${plainName(request.member.username)} cancelled this request.`,
+  }[request.status];
+  const ping = request.status === "approved" || request.status === "declined";
+  return { content, allowed_mentions: { parse: [] as string[], users: ping && request.member.discordId ? [request.member.discordId] : [] } };
 }
 
 /** The forum's tags by name (Waiting, Approved, Declined, Cancelled), kept for a few minutes. */
@@ -279,27 +309,52 @@ async function ticketTag(request: EarlySpendRequest, token: string, fetcher: typ
   return tag ? [tag] : [];
 }
 
-/** Opens a new request's ticket (when early requests are switched on for Discord). */
+/** Leaders on the Hub with a Discord account: they're added to every ticket. */
+async function leaderDiscordIds(connection: SqlConnection): Promise<string[]> {
+  const rows = await connection.query("SELECT discord_id FROM app_members WHERE role = 'ADMIN' AND active = TRUE AND discord_id <> '' ORDER BY username");
+  return rows.map((row) => String(row.discord_id));
+}
+
+/**
+ * Opens a new request's ticket (when early requests are switched on for Discord): a private thread
+ * that only the member and the leaders are in, then its first message, which mentions the member.
+ */
 export async function postEarlyNotice(id: string, dependencies: Dependencies = {}): Promise<boolean> {
   const token = botToken();
   if (!token) return false;
   const connection = dependencies.db ?? await database();
   if (!(await spendingSettings(connection)).earlyDiscord) return false;
   const request = await earlySpend(connection, id);
-  if (!request || request.status !== "pending" || request.noticeMessageId) return false;
+  if (!request || request.status !== "pending" || request.noticeChannelId) return false;
   const fetcher = dependencies.fetcher ?? fetch;
+  const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json" };
+  // type 12 = private thread; invitable false = only moderators (and the bot) can add people.
   const response = await fetcher(`${DISCORD_API}/channels/${earlyChannelId()}/threads`, {
-    method: "POST",
-    headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ name: earlyTicketTitle(request), auto_archive_duration: 4320, applied_tags: await ticketTag(request, token, fetcher), message: earlyNotice(request) }),
+    method: "POST", headers, body: JSON.stringify({ name: earlyTicketTitle(request), type: 12, invitable: false, auto_archive_duration: 4320 }),
   });
   if (!response.ok) {
     console.warn("Early spend ticket not opened:", await discordReason(response));
     return false;
   }
-  const thread = (await response.json().catch(() => ({}))) as { id?: unknown };
-  // A forum post's first message has the post's id.
-  if (thread.id) await connection.query("UPDATE early_spends SET notice_channel_id = $2, notice_message_id = $2 WHERE id = $1", [id, String(thread.id)]);
+  const thread = String(((await response.json().catch(() => ({}))) as { id?: unknown }).id ?? "");
+  if (!thread) return false;
+  await connection.query("UPDATE early_spends SET notice_channel_id = $2 WHERE id = $1", [id, thread]);
+  // Leaders join quietly (no ping); the member joins through the mention in the first message.
+  for (const discordId of await leaderDiscordIds(connection)) {
+    const added = await fetcher(`${DISCORD_API}/channels/${thread}/thread-members/${encodeURIComponent(discordId)}`, { method: "PUT", headers }).catch(() => null);
+    if (added && !added.ok) console.warn("Leader not added to early spend ticket:", await discordReason(added));
+  }
+  const notice = earlyNotice(request, true);
+  const posted = await fetcher(`${DISCORD_API}/channels/${thread}/messages`, {
+    method: "POST", headers,
+    body: JSON.stringify({ ...notice, allowed_mentions: { parse: [], users: request.member.discordId ? [request.member.discordId] : [] } }),
+  }).catch(() => null);
+  if (!posted?.ok) {
+    if (posted) console.warn("Early spend ticket message not posted:", await discordReason(posted));
+    return false;
+  }
+  const message = String(((await posted.json().catch(() => ({}))) as { id?: unknown }).id ?? "");
+  if (message) await connection.query("UPDATE early_spends SET notice_message_id = $2 WHERE id = $1", [id, message]);
   return true;
 }
 
@@ -317,16 +372,25 @@ export async function afterEarlyChange(id: string, dependencies: Dependencies & 
   if (!request) return;
   const headers = { Authorization: `Bot ${token}`, "Content-Type": "application/json" };
   if (request.noticeChannelId && request.noticeMessageId) {
+    const chat = isTicketChat(request);
     if (!dependencies.skipNotice) {
       const edited = await fetcher(`${DISCORD_API}/channels/${request.noticeChannelId}/messages/${request.noticeMessageId}`, {
-        method: "PATCH", headers, body: JSON.stringify(earlyNotice(request)),
+        method: "PATCH", headers, body: JSON.stringify(earlyNotice(request, chat)),
       }).catch(() => null);
       if (edited && !edited.ok) console.warn("Early spend ticket not updated:", await discordReason(edited));
     }
+    // Forum posts carry a status tag; ticket chats show the status in their name only.
     const renamed = await fetcher(`${DISCORD_API}/channels/${request.noticeChannelId}`, {
-      method: "PATCH", headers, body: JSON.stringify({ name: earlyTicketTitle(request), applied_tags: await ticketTag(request, token, fetcher) }),
+      method: "PATCH", headers,
+      body: JSON.stringify({ name: earlyTicketTitle(request), ...(chat ? {} : { applied_tags: await ticketTag(request, token, fetcher) }) }),
     }).catch(() => null);
-    if (renamed && !renamed.ok) console.warn("Early spend ticket tag not updated:", await discordReason(renamed));
+    if (renamed && !renamed.ok) console.warn("Early spend ticket name not updated:", await discordReason(renamed));
+    if (chat && request.status !== "pending") {
+      const noted = await fetcher(`${DISCORD_API}/channels/${request.noticeChannelId}/messages`, {
+        method: "POST", headers, body: JSON.stringify(earlyStatusNote(request)),
+      }).catch(() => null);
+      if (noted && !noted.ok) console.warn("Early spend ticket note not posted:", await discordReason(noted));
+    }
   }
   await refreshDayPost(connection, request.week, request.day, { fetcher, now: dependencies.now }).catch((error) => console.warn("Spending post not refreshed:", error));
 }
@@ -367,7 +431,7 @@ export type EarlyInteraction = {
 };
 
 export function isEarlyInteraction(customId: string | undefined): boolean {
-  return /^early:(ask|pick|form|approve|decline):/.test(customId ?? "");
+  return /^early:(ask|pick|form|approve|decline|cancel):/.test(customId ?? "");
 }
 
 function earlyForm(week: string, day: number, resource: SpendResource, local: { localTime: string; night: boolean }) {
@@ -413,8 +477,20 @@ export async function handleEarlyInteraction(
     if (member.role !== "ADMIN") return ephemeral("Only leaders can approve or decline early spends.");
     try {
       const request = await decideEarlySpend(member, { id: first, status: action === "approve" ? "approved" : "declined" }, { db: connection, now });
+      const stored = await earlySpend(connection, request.id);
       later(() => afterEarlyChange(request.id, { db: connection, fetcher, now, skipNotice: true }));
-      return { type: 7, data: earlyNotice(request) };
+      return { type: 7, data: earlyNotice(request, !!stored && isTicketChat(stored)) };
+    } catch (error) {
+      return ephemeral(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
+    }
+  }
+
+  // The member who asked: Cancel on their ticket.
+  if (action === "cancel") {
+    try {
+      const request = await decideEarlySpend(member, { id: first, status: "cancelled" }, { db: connection, now });
+      later(() => afterEarlyChange(request.id, { db: connection, fetcher, now, skipNotice: true }));
+      return { type: 7, data: earlyNotice(request, true) };
     } catch (error) {
       return ephemeral(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
     }
@@ -431,7 +507,7 @@ export async function handleEarlyInteraction(
         day, resource: third as SpendResource, spendAt: formValue(interaction, "spend_time"), reason: formValue(interaction, "reason"),
       }, { db: connection, fetcher, now, roles: interaction.member?.roles ?? [] });
       later(() => postEarlyNotice(request.id, { db: connection, fetcher }));
-      return ephemeral(`✅ Sent! Leadership will approve or decline it soon. Check where it stands on the Clan Hub (${appUrl()}/spending-order) or press the button again.`);
+      return ephemeral(`✅ Sent! A private chat with leadership opens for it in <#${earlyChannelId()}>: they may ask you about it there before they approve or decline. You can also check where it stands on the Clan Hub (${appUrl()}/spending-order).`);
     } catch (error) {
       return ephemeral(error instanceof ApiError ? `${error.message} Press the button to try again.` : "Something went wrong. Please try again.");
     }
