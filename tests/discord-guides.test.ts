@@ -130,9 +130,14 @@ const APPROVED_EDITS = new Map([
   ],
   // Leadership roles (Ryan, 2026-12-06): TeddyFergo moved from Officers to Clan Strategy and Policy Advisor.
   ["🪖 Officers - JBUC10 / Braxie", "🪖 Officers - JBUC10 / Braxie / TeddyFergo"],
+  // Skill tickets are Day 1 only, the clan rule (Ryan, 2026-12-10).
+  ["**Day 3:** Hammers · Eggs · Pets", "**Day 3:** Hammers · Skills · Eggs · Pets"],
 ]);
 /** Lines Ryan approved adding since the Sapphire posts. */
-const APPROVED_ADDITIONS = new Set(["🧭 Clan Strategy and Policy Advisors - RoyHuhMeah / TeddyFergo"]);
+const APPROVED_ADDITIONS = new Set([
+  "🧭 Clan Strategy and Policy Advisors - RoyHuhMeah / TeddyFergo",
+  "**Turmoil rule:** use skill tickets on **Day 1 only**. The game also counts skill summons on Day 3, but we don't spend them then.",
+]);
 const asPosted = (line: string) => APPROVED_EDITS.get(line) ?? line;
 
 test("the text is Sapphire's, word for word: every line of every card is in the old posts", () => {
@@ -176,7 +181,7 @@ test("nothing of the old posts is left out (apart from the Quick Costs fix)", ()
     const card = cards(channel(embed.channel)).find((item) => item.title === embed.title);
     assert.ok(card, `${embed.channel}: “${embed.title}” is missing`);
     if (embed.title === "Quick Costs") continue;
-    assert.deepEqual(lines(card.description).map(asPosted), embed.lines, `${embed.channel}: “${embed.title}” text differs`);
+    assert.deepEqual(lines(card.description).filter((item) => !APPROVED_ADDITIONS.has(item)).map(asPosted), embed.lines, `${embed.channel}: “${embed.title}” text differs`);
     if (embed.footer === null) assert.equal(card.footer, undefined, `${embed.title} has no footer`);
     else if (embed.footer) assert.ok(card.footer === embed.footer || card.footer?.endsWith(embed.footer.replace(/^… /, "")), `${embed.title}: footer ${card.footer}`);
   }

@@ -31,13 +31,13 @@ export const SPEND_INFO: Record<SpendResource, {
   mounts: { label: "Mounts", pillar: "mounts", activities: ["mountSummons", "newMountMerges", "mountMerges"], amounts: ["mountKeys", "mountsToMerge"], currency: "mountKeys", level: "mountLevel" },
 };
 
-/** The war days (1–5) where a resource scores: Skills on 1 and 3, Pets on 3 and 5, Mounts on 2 and 4. */
+/** The war days (1–5) where a resource scores: Skills on 1 only (clan rule), Pets on 3 and 5, Mounts on 2 and 4. */
 export function scoringDays(resource: SpendResource): number[] {
   const activities = SPEND_INFO[resource].activities;
   return SPENDING_DAYS.filter((day) => DAY_ACTIVITIES[day].some((activity) => activities.includes(activity)));
 }
 
-/** The lines that matter on a war day (Day 3: Skills and Pets). */
+/** The lines that matter on a war day (Day 3: Pets). */
 export function resourcesOnDay(day: number): SpendResource[] {
   return SPEND_RESOURCES.filter((resource) => scoringDays(resource).includes(day));
 }

@@ -16,7 +16,7 @@ test("#war-plan post for a normal war, as Ryan approved it", () => {
   assert.equal(post.embeds[0].description, [
     "🗓️ **Fight Days: Day 2 and Day 3**",
     "• Day 2 (Wed 9 Dec): summon and merge mounts",
-    "• Day 3 (Thu 10 Dec): hammers, skills, eggs and pets",
+    "• Day 3 (Thu 10 Dec): hammers, eggs and pets (skill tickets are Day 1 only)",
     "Spend only on Fight Days. Hold everything on other days.",
     "",
     "🧪 **Vials: Donate all**",

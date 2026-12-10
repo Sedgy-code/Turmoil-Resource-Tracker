@@ -22,7 +22,7 @@ const EMBED_COLOR = 0xe6bd59;
 export const SPEND_ON_DAY: Record<number, string> = {
   1: "hammers and skill tickets",
   2: "summon and merge mounts",
-  3: "hammers, skills, eggs and pets",
+  3: "hammers, eggs and pets (skill tickets are Day 1 only)",
   4: "summon and merge mounts",
   5: "hammers, eggs and pets",
 };

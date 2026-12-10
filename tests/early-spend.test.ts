@@ -14,8 +14,8 @@ import { getSpendingOrder, spendingPost, updateSpendingSettings } from "../src/l
 import { earlyAskSchema, earlyDecisionSchema, spendSettingsSchema } from "../src/lib/server/validation";
 import type { Member } from "../src/lib/types";
 
-// The war of Monday 23 November 2026: Day 3 (Thursday 26th) is a Skills and Pets clan day, with a
-// Skills snipe at 23:30 UTC. Day 1 is a clan day too, with no snipe.
+// The war of Monday 23 November 2026: Day 3 (Thursday 26th) is a Pets clan day (skill tickets are
+// Day 1 only, the clan rule), with a Pets snipe at 23:30 UTC. Day 1 is a clan day too, with no snipe.
 const WEEK = "2026-11-23";
 const DAY_2 = new Date("2026-11-25T09:00:00Z");
 const SNIPE = "2026-11-26T23:30:00Z";
@@ -80,6 +80,8 @@ async function saveBank(member: Member, resources: Partial<ResourceValues>) {
     DAY_2.toISOString(),
   ]);
 }
+/** A pets stockpile: eggs/pets give the war points (the place in line), eggshells the ascend check. */
+const pets = (eggshells: number): Partial<ResourceValues> => ({ eggshellsTotal: eggshells, eggsPetsTotal: Math.round(eggshells / 1_000) });
 const code = (expected: string) => (error: unknown) => error instanceof ApiError && error.code === expected;
 
 test("time zone roles give each member's UTC offsets, and whether a snipe is in their night (11 pm to 7 am)", () => {
@@ -105,52 +107,52 @@ test("on a snipe day, the top 20 who can ascend may ask; outside their night the
   const nozone = await addMember("NoZone", ["r-turmoil"]);
   const short = await addMember("Short", ["r-gulf"]);
   await db.query("INSERT INTO clan_war_days (war_week, days) VALUES ($1, '1,3')", [WEEK]);
-  await db.query("INSERT INTO snipe_plans (id, title, starts_at, activities, created_by) VALUES ($1, 'Day 3 – Skills', $2, '[\"skillSummons\"]'::jsonb, $3)", [randomUUID(), SNIPE, leader.id]);
-  await saveBank(gulf, { skillTickets: 900_000 });
-  await saveBank(asia, { skillTickets: 800_000 });
-  await saveBank(nozone, { skillTickets: 700_000 });
+  await db.query("INSERT INTO snipe_plans (id, title, starts_at, activities, created_by) VALUES ($1, 'Day 3 – Pets', $2, '[\"eggMerges\"]'::jsonb, $3)", [randomUUID(), SNIPE, leader.id]);
+  await saveBank(gulf, pets(900_000));
+  await saveBank(asia, pets(800_000));
+  await saveBank(nozone, pets(700_000));
   // 18 more with big stockpiles, then Short (enough to be in the line, not to ascend), then one more below the top 20.
-  for (let index = 0; index < 18; index++) await saveBank(await addMember(`Filler${index}`, ["r-gulf"]), { skillTickets: 600_000 - index * 1_000 });
+  for (let index = 0; index < 18; index++) await saveBank(await addMember(`Filler${index}`, ["r-gulf"]), pets(600_000 - index * 1_000));
   const twentyFirst = await addMember("TwentyFirst", ["r-gulf"]);
-  await saveBank(twentyFirst, { skillTickets: 100_000 });
-  await saveBank(short, { skillTickets: 20_000 });
+  await saveBank(twentyFirst, pets(100_000));
+  await saveBank(short, pets(20_000));
   const deps = { db, fetcher, now: DAY_2 };
 
-  // Pets score on Day 3 too, but the snipe is Skills only: nothing to ask for. Day 1 is over.
-  const noSnipe = await earlySpendCheck(gulf, { day: 3, resource: "pets" }, deps);
-  assert.deepEqual([noSnipe.canAsk, noSnipe.blocked], [false, "No snipe is planned for this line that day, so there’s nothing to spend early for."]);
+  // The game scores skills on Day 3 too, but Turmoil uses skill tickets on Day 1 only. Day 1 is over.
+  assert.equal((await earlySpendCheck(gulf, { day: 3, resource: "skills" }, deps)).blocked, "That isn’t a Fight Day for this line.");
+  assert.equal((await earlySpendCheck(gulf, { day: 3, resource: "mounts" }, deps)).blocked, "That isn’t a Fight Day for this line.");
   assert.equal((await earlySpendCheck(gulf, { day: 1, resource: "skills" }, deps)).blocked, "That Fight Day is over.");
   assert.equal((await earlySpendCheck(gulf, { day: 2, resource: "skills" }, deps)).blocked, "That isn’t a Fight Day for this line.");
 
   // The Gulf: 01:30–03:30, their night. No reason needed.
-  const night = await earlySpendCheck(gulf, { day: 3, resource: "skills" }, deps);
+  const night = await earlySpendCheck(gulf, { day: 3, resource: "pets" }, deps);
   assert.deepEqual([night.canAsk, night.localTime, night.night, night.reasonRequired, night.snipeAt], [true, "01:30–03:30", true, false, new Date(SNIPE).toISOString()]);
-  const asked = await askEarlySpend(gulf, { day: 3, resource: "skills", spendAt: "06:30" }, deps);
+  const asked = await askEarlySpend(gulf, { day: 3, resource: "pets", spendAt: "06:30" }, deps);
   assert.deepEqual([asked.status, asked.place, asked.night, asked.reason, asked.spendAt, asked.zone?.from], ["pending", 1, true, "", "2026-11-26T06:30:00.000Z", 2]);
-  await assert.rejects(askEarlySpend(gulf, { day: 3, resource: "skills" }, deps), code("EARLY_ALREADY_ASKED"));
+  await assert.rejects(askEarlySpend(gulf, { day: 3, resource: "pets" }, deps), code("EARLY_ALREADY_ASKED"));
 
   // Asia: 07:30–08:30 is a reasonable time, so they must say why.
-  const day = await earlySpendCheck(asia, { day: 3, resource: "skills" }, deps);
+  const day = await earlySpendCheck(asia, { day: 3, resource: "pets" }, deps);
   assert.deepEqual([day.canAsk, day.night, day.reasonRequired], [true, false, true]);
-  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "skills", reason: " " }, deps), code("EARLY_REASON_NEEDED"));
-  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "skills", reason: "At work all morning", spendAt: "23:45" }, deps), code("EARLY_BAD_TIME"));
-  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "skills", reason: "At work all morning", spendAt: "6pm" }, deps), code("EARLY_BAD_TIME"));
-  const withReason = await askEarlySpend(asia, { day: 3, resource: "skills", reason: "  At work   all morning " }, deps);
+  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "pets", reason: " " }, deps), code("EARLY_REASON_NEEDED"));
+  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "pets", reason: "At work all morning", spendAt: "23:45" }, deps), code("EARLY_BAD_TIME"));
+  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "pets", reason: "At work all morning", spendAt: "6pm" }, deps), code("EARLY_BAD_TIME"));
+  const withReason = await askEarlySpend(asia, { day: 3, resource: "pets", reason: "  At work   all morning " }, deps);
   assert.deepEqual([withReason.reason, withReason.spendAt, withReason.night], ["At work all morning", null, false]);
 
   // No time zone role yet: they can't ask until they pick one.
-  const noZone = await earlySpendCheck(nozone, { day: 3, resource: "skills" }, deps);
+  const noZone = await earlySpendCheck(nozone, { day: 3, resource: "pets" }, deps);
   assert.deepEqual([noZone.canAsk, noZone.needsZone], [false, true]);
-  await assert.rejects(askEarlySpend(nozone, { day: 3, resource: "skills", reason: "Asleep" }, deps), code("EARLY_NO_TIMEZONE"));
+  await assert.rejects(askEarlySpend(nozone, { day: 3, resource: "pets", reason: "Asleep" }, deps), code("EARLY_NO_TIMEZONE"));
 
   // Below the top 20, or not enough to ascend: no.
-  const low = await earlySpendCheck(twentyFirst, { day: 3, resource: "skills" }, deps);
+  const low = await earlySpendCheck(twentyFirst, { day: 3, resource: "pets" }, deps);
   assert.deepEqual([low.canAsk, low.blocked, low.values], [false, "Only the top {top} in the line can ask. You’re #{place}.", { top: EARLY_TOP, place: 22 }]);
-  await assert.rejects(askEarlySpend(twentyFirst, { day: 3, resource: "skills" }, deps), (error) => error instanceof ApiError && error.message === "Only the top 20 in the line can ask. You’re #22.");
-  assert.equal((await earlySpendCheck(short, { day: 3, resource: "skills" }, deps)).canAsk, false);
+  await assert.rejects(askEarlySpend(twentyFirst, { day: 3, resource: "pets" }, deps), (error) => error instanceof ApiError && error.message === "Only the top 20 in the line can ask. You’re #22.");
+  assert.equal((await earlySpendCheck(short, { day: 3, resource: "pets" }, deps)).canAsk, false);
 
   // Once the snipe has started, it's too late.
-  assert.equal((await earlySpendCheck(asia, { day: 3, resource: "skills" }, { db, fetcher, now: new Date("2026-11-26T23:31:00Z") })).blocked, "That snipe has already started.");
+  assert.equal((await earlySpendCheck(asia, { day: 3, resource: "pets" }, { db, fetcher, now: new Date("2026-11-26T23:31:00Z") })).blocked, "That snipe has already started.");
 });
 
 test("any leader approves or declines (and can change their mind); members can only cancel their own", async () => {
@@ -165,9 +167,9 @@ test("any leader approves or declines (and can change their mind); members can o
 
   // Everyone sees the requests, and approved members are marked ⏰ in that day's line and post.
   const order = await getSpendingOrder(asia, db, DAY_2);
-  const skills = order.orders.find((line) => line.resource === "skills")!;
-  assert.deepEqual([skills.day, skills.snipeAt], [3, new Date(SNIPE).toISOString()]);
-  assert.deepEqual(skills.rows.filter((row) => row.early).map((row) => row.member.username), ["Gulf"]);
+  const pets = order.orders.find((line) => line.resource === "pets")!;
+  assert.deepEqual([pets.day, pets.snipeAt], [3, new Date(SNIPE).toISOString()]);
+  assert.deepEqual(pets.rows.filter((row) => row.early).map((row) => row.member.username), ["Gulf"]);
   assert.deepEqual(order.early.map((item) => [item.member.username, item.status]).sort(), [["Asia", "pending"], ["Gulf", "approved"]]);
   const post = spendingPost(3, order.orders, "https://tracker.example", undefined, { week: WEEK });
   assert.match(post.embed.fields[0].value, /^1\. ⏰ Gulf · /);
@@ -177,8 +179,8 @@ test("any leader approves or declines (and can change their mind); members can o
 
   // Declined, then asked again: back to waiting. Cancelled requests drop out of the list.
   await decideEarlySpend(leader, { id: asiaAsk, status: "declined" }, deps);
-  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "skills", reason: "No" }, { ...deps, fetcher }), code("EARLY_REASON_NEEDED"));
-  const again = await askEarlySpend(asia, { day: 3, resource: "skills", reason: "Kids’ swimming lessons" }, { ...deps, fetcher });
+  await assert.rejects(askEarlySpend(asia, { day: 3, resource: "pets", reason: "No" }, { ...deps, fetcher }), code("EARLY_REASON_NEEDED"));
+  const again = await askEarlySpend(asia, { day: 3, resource: "pets", reason: "Kids’ swimming lessons" }, { ...deps, fetcher });
   assert.deepEqual([again.id, again.status, again.decidedBy], [asiaAsk, "pending", null]);
   await decideEarlySpend(asia, { id: asiaAsk, status: "cancelled" }, deps);
   await assert.rejects(decideEarlySpend(leader, { id: asiaAsk, status: "approved" }, deps), code("EARLY_CLOSED"));
@@ -187,14 +189,14 @@ test("any leader approves or declines (and can change their mind); members can o
   // The request's Discord message: names only, no pings; a decided one keeps the other button so leaders can change their mind.
   const notice = earlyNotice(approved);
   assert.deepEqual(notice.allowed_mentions, { parse: [] });
-  assert.match(notice.content, /⏰ \*\*Early spend request\*\* · Day 3 · 🎟️ Skills/);
+  assert.match(notice.content, /⏰ \*\*Early spend request\*\* · Day 3 · 🥚 Pets/);
   assert.match(notice.content, /🎯 Snipe at 23:30 UTC · 01:30–03:30 for them 🌙 \(Reset 2–4am · UTC\+2 to \+4\)/);
   assert.match(notice.content, /🕒 Spends at 06:30 UTC/);
   assert.match(notice.content, /No reason needed: the snipe is in their night/);
   assert.match(notice.content, /✅ \*\*Approved\*\* by Lead/);
   assert.deepEqual(notice.components[0].components.map((button) => button.custom_id), [`early:decline:${gulfAsk}`]);
 
-  assert.deepEqual(earlyAskSchema.parse({ day: 3, resource: "skills", spendAt: "06:30", reason: null }), { day: 3, resource: "skills", spendAt: "06:30", reason: null });
+  assert.deepEqual(earlyAskSchema.parse({ day: 3, resource: "pets", spendAt: "06:30", reason: null }), { day: 3, resource: "pets", spendAt: "06:30", reason: null });
   assert.throws(() => earlyAskSchema.parse({ day: 6, resource: "skills" }));
   assert.throws(() => earlyDecisionSchema.parse({ id: "x", status: "maybe" }));
   assert.deepEqual(spendSettingsSchema.parse({ earlyDiscord: true }), { earlyDiscord: true });
@@ -218,20 +220,20 @@ test("Discord: the post's green button opens a short form; each request is a pri
   const noZone = await press(filler.discordId, ask, ["r-turmoil"]);
   assert.match(String(noZone.data.content), /Pick your time zone in <#1559772353473417246> first/);
   const tooLow = await press(short.discordId, ask, ["r-gulf"]);
-  assert.match(String(tooLow.data.content), /🎟️ \*\*Skills:\*\* Only the top 20 in the line can ask\. You’re #23\./);
-  assert.match(String(tooLow.data.content), /🥚 \*\*Pets:\*\* No snipe is planned/);
+  assert.match(String(tooLow.data.content), /Only the top 20 in the line can ask\. You’re #23\./);
+  assert.doesNotMatch(String(tooLow.data.content), /Skills/, "no Skills line on Day 3");
   assert.equal(((await press(filler.discordId, `early:ask:2026-11-16:3`, ["r-gulf"])).data.content as string).includes("earlier war"), true);
 
   // Filler0 is in the top 20 and ready; the snipe is in their night, so the reason is optional.
   const form = await press(filler.discordId, ask, ["r-gulf"]);
   assert.equal(form.type, 9);
-  assert.equal(form.data.custom_id, `early:form:${WEEK}:3:skills`);
+  assert.equal(form.data.custom_id, `early:form:${WEEK}:3:pets`);
   const [timeBox, reasonBox] = (form.data.components as { components: Record<string, unknown>[] }[]).map((row) => row.components[0]);
   assert.deepEqual([timeBox.required, reasonBox.required, reasonBox.label], [false, false, "Anything to add? (optional)"]);
   assert.match(String(reasonBox.placeholder), /01:30–03:30 for you, in your night/);
 
   // The form comes back: the request is saved, and its ticket opens afterwards (not in the public post).
-  const sent = await press(filler.discordId, `early:form:${WEEK}:3:skills`, ["r-gulf"], 5, [
+  const sent = await press(filler.discordId, `early:form:${WEEK}:3:pets`, ["r-gulf"], 5, [
     { components: [{ custom_id: "spend_time", value: "7:00" }] }, { components: [{ custom_id: "reason", value: "" }] },
   ]);
   assert.match(String(sent.data.content), /✅ Sent! A private chat with leadership opens for it in <#777>/);
@@ -239,7 +241,7 @@ test("Discord: the post's green button opens a short form; each request is a pri
   await Promise.all(tasks.splice(0).map((task) => task()));
   // A private thread (type 12) only the bot can invite to.
   const ticket = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/777/threads"))!;
-  assert.deepEqual([ticket.body.name, ticket.body.type, ticket.body.invitable], ["⏳ Day 3 · Skills · Filler0", 12, false]);
+  assert.deepEqual([ticket.body.name, ticket.body.type, ticket.body.invitable], ["⏳ Day 3 · Pets · Filler0", 12, false]);
   // Every leader on the Hub is added quietly; the member joins through the mention in the first message.
   assert.deepEqual(calls.filter((call) => call.method === "PUT").map((call) => call.url), [`https://discord.com/api/v10/channels/ticket-1/thread-members/${leader.discordId}`]);
   const opening = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!.body as {
@@ -267,7 +269,7 @@ test("Discord: the post's green button opens a short form; each request is a pri
   await Promise.all(tasks.splice(0).map((task) => task()));
   // The ticket's name follows (no forum tag); Discord already rewrote its message; the member is told in the chat.
   const renamed = calls.find((call) => call.method === "PATCH" && call.url.endsWith("/channels/ticket-1"))!;
-  assert.deepEqual(renamed.body, { name: "✅ Day 3 · Skills · Filler0" });
+  assert.deepEqual(renamed.body, { name: "✅ Day 3 · Pets · Filler0" });
   assert.equal(calls.some((call) => call.url.endsWith("/channels/ticket-1/messages/message-1")), false);
   const note = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/ticket-1/messages"))!;
   assert.equal(note.body.content, `<@${filler.discordId}> ✅ **Approved** by Lead. You can spend early from 07:00 UTC.`);
@@ -281,7 +283,7 @@ test("Discord: the post's green button opens a short form; each request is a pri
 
   // A decision in the Hub rewrites the ticket's message too, and tells the member in the chat.
   const declined = await decideEarlySpend(leader, { id: String(id.id), status: "declined" }, { db, now: DAY_2 });
-  assert.equal(earlyTicketTitle(declined), "✖️ Day 3 · Skills · Filler0");
+  assert.equal(earlyTicketTitle(declined), "✖️ Day 3 · Pets · Filler0");
   calls.length = 0;
   await afterEarlyChange(declined.id, { db, fetcher, now: DAY_2 });
   const rewritten = calls.find((call) => call.url.endsWith("/channels/ticket-1/messages/message-1"))!;
@@ -311,10 +313,10 @@ test("Discord: the post's green button opens a short form; each request is a pri
 
   // The interactions endpoint sends early: buttons here. Declined, they can ask again: the form opens.
   const routed = await handleInteraction({ type: 3, member: { user: { id: filler.discordId }, roles: ["r-gulf"] } as never, data: { custom_id: ask } }, db, DAY_2, fetcher, later) as { type: number; data: { custom_id: string } };
-  assert.deepEqual([routed.type, routed.data.custom_id], [9, `early:form:${WEEK}:3:skills`]);
+  assert.deepEqual([routed.type, routed.data.custom_id], [9, `early:form:${WEEK}:3:pets`]);
 
   // Asking again: if Discord refuses the first message, the empty chat is removed (no ticket half-open).
-  await press(filler.discordId, `early:form:${WEEK}:3:skills`, ["r-gulf"], 5, [{ components: [{ custom_id: "reason", value: "" }] }]);
+  await press(filler.discordId, `early:form:${WEEK}:3:pets`, ["r-gulf"], 5, [{ components: [{ custom_id: "reason", value: "" }] }]);
   refuseMessages = true;
   calls.length = 0;
   await Promise.all(tasks.splice(0).map((task) => task()));
@@ -333,6 +335,6 @@ test("Discord: the post's green button opens a short form; each request is a pri
   // Declined, then asked again: the earlier ticket is closed so its buttons can't be pressed.
   await decideEarlySpend(leader, { id: String(id.id), status: "declined" }, { db, now: DAY_2 });
   calls.length = 0;
-  await askEarlySpend(filler, { day: 3, resource: "skills" }, { db, fetcher, now: DAY_2, roles: ["r-gulf"] });
+  await askEarlySpend(filler, { day: 3, resource: "pets" }, { db, fetcher, now: DAY_2, roles: ["r-gulf"] });
   assert.deepEqual(calls.filter((call) => call.method === "PATCH").map((call) => [call.url, call.body.archived]), [["https://discord.com/api/v10/channels/ticket-1", true]]);
 });

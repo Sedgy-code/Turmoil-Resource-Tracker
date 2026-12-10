@@ -3,11 +3,11 @@ import type { ResourceKey } from "./resources";
 
 const DAY = 86_400_000;
 
-/** What counts for war points on each day. Day 1 starts Tuesday 00:00 UTC; Day 7 (claim) is Monday. */
+/** What counts for war points on each day (skill tickets on Day 1 only: the clan rule, though the game also scores them on Day 3). Day 1 starts Tuesday 00:00 UTC; Day 7 (claim) is Monday. */
 export const WAR_DAYS: readonly { day: number; activities: string[]; resources: ResourceKey[]; tip: string }[] = [
-  { day: 1, activities: ["Hammers", "Dungeon keys", "Skill summons"], resources: ["hammers", "skillTickets"], tip: "Use hammers and skill tickets today." },
+  { day: 1, activities: ["Hammers", "Dungeon keys", "Skill summons"], resources: ["hammers", "skillTickets"], tip: "Use hammers and skill tickets today. Day 1 is the only day for skill tickets." },
   { day: 2, activities: ["Forge upgrades", "Tech upgrades", "Mount summons"], resources: ["mountKeys", "mountsToMerge"], tip: "Summon and merge mounts today." },
-  { day: 3, activities: ["Hammers", "Skill summons", "Egg hatching", "Pet merges"], resources: ["hammers", "skillTickets", "eggsPetsTotal", "eggshellsTotal"], tip: "Hammers, skills, eggs and pets all count today." },
+  { day: 3, activities: ["Hammers", "Egg hatching", "Pet merges"], resources: ["hammers", "eggsPetsTotal", "eggshellsTotal"], tip: "Hammers, eggs and pets count today. Keep skill tickets for Day 1." },
   { day: 4, activities: ["Forge upgrades", "Dungeon keys", "Mount summons"], resources: ["mountKeys", "mountsToMerge"], tip: "Second mount day." },
   { day: 5, activities: ["Hammers", "Tech upgrades", "Egg hatching", "Pet merges"], resources: ["hammers", "eggsPetsTotal", "eggshellsTotal"], tip: "Last day for hammers, eggs and pets." },
   { day: 6, activities: ["Battle"], resources: [], tip: "Fight the other clans. Spending doesn't score today." },
