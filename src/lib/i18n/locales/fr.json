@@ -54,7 +54,6 @@
  "Add vial donations": "Ajouter des dons de fioles",
  "Add war results": "Ajouter des résultats de guerre",
  "Added {count} players from the new screenshots.": "{count} joueurs ajoutés depuis les nouvelles captures.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Ajoute un bouton vert pour demander à dépenser en avance au post de chaque jour. Chaque demande ouvre un ticket dans #⏰-early-spend-requests (chefs uniquement) avec des boutons Accepter et Refuser. Personne n’est mentionné.",
  "Admin": "Admin",
  "Admin access required": "Accès admin requis",
  "Admins confirm attendance after the snipe starts.": "Les admins confirment la présence après le début du snipe.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Snipe possible",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Jour de snipe possible : garde tes ressources, sauf si un snipe est lancé et que tu y participes.",
  "Possible snipe on Day {day}": "Snipe possible le jour {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "Ce jour-là, garde tes ressources, sauf si un snipe est lancé et que tu y participes."
+ "Hold your resources that day unless a snipe is called and you join it.": "Ce jour-là, garde tes ressources, sauf si un snipe est lancé et que tu y participes.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Ajoute un bouton vert « Demander à dépenser plus tôt » au message de chaque jour. Chaque demande ouvre une discussion privée dans #⏰-early-spend-tickets avec le membre et les leaders, pour poser des questions avant d’approuver ou de refuser.",
+ "Open the chat in Discord": "Ouvrir la discussion sur Discord"
 }

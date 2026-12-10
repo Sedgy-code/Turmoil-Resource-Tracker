@@ -54,7 +54,6 @@
  "Add vial donations": "Şişe bağışı ekle",
  "Add war results": "Savaş sonucu ekle",
  "Added {count} players from the new screenshots.": "Yeni ekran görüntülerinden {count} oyuncu eklendi.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Her günün gönderisine yeşil bir Erken harcama iste düğmesi ekler. Her istek #⏰-early-spend-requests kanalında (yalnızca liderler) Onayla ve Reddet düğmeli bir bilet açar. Kimse etiketlenmez.",
  "Admin": "Yönetici",
  "Admin access required": "Yönetici yetkisi gerekli",
  "Admins confirm attendance after the snipe starts.": "Yöneticiler katılımı baskın başladıktan sonra onaylar.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Olası baskın",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Olası baskın günü: bir baskın çağrılıp katılmadıkça kaynaklarını sakla.",
  "Possible snipe on Day {day}": "{day}. gün olası baskın",
- "Hold your resources that day unless a snipe is called and you join it.": "Bir baskın çağrılıp katılmadıkça o gün kaynaklarını sakla."
+ "Hold your resources that day unless a snipe is called and you join it.": "Bir baskın çağrılıp katılmadıkça o gün kaynaklarını sakla.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Her günün gönderisine yeşil bir Erken harcama iste düğmesi ekler. Her istek, üye ve liderlerle #⏰-early-spend-tickets içinde özel bir sohbet açar; böylece onaylamadan veya reddetmeden önce soru sorabilirsiniz.",
+ "Open the chat in Discord": "Sohbeti Discord'da aç"
 }

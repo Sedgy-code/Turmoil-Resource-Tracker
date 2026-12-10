@@ -54,7 +54,6 @@
  "Add vial donations": "新增藥瓶捐獻",
  "Add war results": "新增公會戰結果",
  "Added {count} players from the new screenshots.": "已從新截圖中新增 {count} 位玩家。",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "在每天的貼文加上綠色的「申請提前使用」按鈕。每個申請會在 #⏰-early-spend-requests（僅幹部）開一張工單，帶批准和拒絕按鈕。不會提及任何人。",
  "Admin": "管理員",
  "Admin access required": "需要管理員權限",
  "Admins confirm attendance after the snipe starts.": "狙擊開始後，由管理員確認出席。",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "可能狙擊",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "可能的狙擊日：除非發起狙擊且你參加，否則請保留資源。",
  "Possible snipe on Day {day}": "第 {day} 天可能狙擊",
- "Hold your resources that day unless a snipe is called and you join it.": "除非發起狙擊且你參加，否則當天請保留資源。"
+ "Hold your resources that day unless a snipe is called and you join it.": "除非發起狙擊且你參加，否則當天請保留資源。",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "在每天的貼文加上綠色的「申請提前使用」按鈕。每個申請都會在 #⏰-early-spend-tickets 開一個只有該成員和領導的私密聊天，方便在核准或拒絕前先提問。",
+ "Open the chat in Discord": "在 Discord 開啟聊天"
 }

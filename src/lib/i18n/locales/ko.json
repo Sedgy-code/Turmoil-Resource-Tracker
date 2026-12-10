@@ -54,7 +54,6 @@
  "Add vial donations": "바이알 기부 추가",
  "Add war results": "전쟁 결과 추가",
  "Added {count} players from the new screenshots.": "새 스크린샷에서 플레이어 {count}명을 추가했어요.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "매일 게시글에 초록색 미리 사용 요청 버튼을 달아요. 요청마다 #⏰-early-spend-requests(리더진 전용)에 승인·거절 버튼이 있는 티켓이 열려요. 아무도 멘션하지 않아요.",
  "Admin": "관리자",
  "Admin access required": "관리자 권한이 필요해요",
  "Admins confirm attendance after the snipe starts.": "스나이프가 시작되면 관리자가 참여를 확인해요.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "스나이프 가능",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "스나이프 가능일: 스나이프가 소집되어 참여하는 경우가 아니면 자원을 아껴 두세요.",
  "Possible snipe on Day {day}": "{day}일차 스나이프 가능",
- "Hold your resources that day unless a snipe is called and you join it.": "스나이프가 소집되어 참여하는 경우가 아니면 그날은 자원을 아껴 두세요."
+ "Hold your resources that day unless a snipe is called and you join it.": "스나이프가 소집되어 참여하는 경우가 아니면 그날은 자원을 아껴 두세요.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "매일 게시물에 초록색 '일찍 사용 요청' 버튼을 추가합니다. 요청마다 #⏰-early-spend-tickets에 해당 멤버와 리더만 있는 비공개 채팅이 열려, 승인하거나 거절하기 전에 질문할 수 있습니다.",
+ "Open the chat in Discord": "Discord에서 채팅 열기"
 }

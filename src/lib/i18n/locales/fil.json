@@ -54,7 +54,6 @@
  "Add vial donations": "Magdagdag ng vial donations",
  "Add war results": "Magdagdag ng war results",
  "Added {count} players from the new screenshots.": "Naidagdag ang {count} players mula sa mga bagong screenshot.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Nagdadagdag ng berdeng button na humiling na gumastos nang maaga sa post ng bawat araw. Bawat request ay nagbubukas ng ticket sa #⏰-early-spend-requests (leaders lang) na may Aprubahan at Tanggihan na button. Walang mapi-ping.",
  "Admin": "Admin",
  "Admin access required": "Kailangan ng admin access",
  "Admins confirm attendance after the snipe starts.": "Kinukumpirma ng admins ang attendance pagkatapos magsimula ang snipe.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Posibleng snipe",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Posibleng snipe day: i-hold ang resources mo maliban kung may snipe na tinawag at sasali ka.",
  "Possible snipe on Day {day}": "Posibleng snipe sa Day {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "I-hold ang resources mo sa araw na iyon maliban kung may snipe na tinawag at sasali ka."
+ "Hold your resources that day unless a snipe is called and you join it.": "I-hold ang resources mo sa araw na iyon maliban kung may snipe na tinawag at sasali ka.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Nagdadagdag ng berdeng button na Humiling na gumastos nang maaga sa post ng bawat araw. Bawat request ay nagbubukas ng pribadong chat sa #⏰-early-spend-tickets kasama ang miyembro at ang mga leader, para makapagtanong kayo bago aprubahan o tanggihan.",
+ "Open the chat in Discord": "Buksan ang chat sa Discord"
 }

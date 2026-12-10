@@ -515,6 +515,8 @@ export interface EarlySpendRequest {
   requestedAt: string;
   decidedBy: string | null;
   decidedAt: string | null;
+  /** Its private ticket chat in Discord (the member and the leaders talk there), once it's open. */
+  ticketUrl: string | null;
 }
 /** Before the Hub's form opens: whether this member can ask for this line, and if a reason is needed. */
 export interface EarlySpendCheck {

@@ -249,6 +249,7 @@ function EarlySpendBox({ order, line, row, meId, notify, reload }: {
           ? mine.spendAt ? t("Approved by {name}: you can spend early from {time} UTC.", { name: mine.decidedBy ?? "", time: utcTime(mine.spendAt) })
             : t("Approved by {name}: you can spend early, any time before the snipe.", { name: mine.decidedBy ?? "" })
           : t("You asked to spend early. Waiting for a leader.")}</strong>
+        {mine.ticketUrl && <a className="home-link" href={mine.ticketUrl} target="_blank" rel="noreferrer">{t("Open the chat in Discord")}<ExternalLink size={13} aria-hidden="true" /></a>}
         <button type="button" className="planning-button planning-button-subtle" disabled={busy} onClick={() => void cancel(mine.id)}><X size={14} />{t("Cancel request")}</button>
       </div>
     </section>;
@@ -316,6 +317,7 @@ function EarlyList({ items, admin, notify, reload }: { items: EarlySpendRequest[
           </p>
           <p className="spend-early-reason">{item.reason ? `“${item.reason}”` : t("No reason needed: the snipe is in their night.")}</p>
           {item.status !== "pending" && item.decidedBy && <small className="spend-early-by">{t(item.status === "approved" ? "Approved by {name}" : "Declined by {name}", { name: item.decidedBy })}</small>}
+          {admin && item.ticketUrl && <a className="home-link" href={item.ticketUrl} target="_blank" rel="noreferrer">{t("Open the chat in Discord")}<ExternalLink size={13} aria-hidden="true" /></a>}
           {admin && <div className="planning-inline-actions">
             {item.status !== "approved" && <button type="button" className="planning-button" disabled={busy} onClick={() => void decide(item.id, "approved")}><Check size={14} />{t("Approve")}</button>}
             {item.status !== "declined" && <button type="button" className="planning-button planning-button-subtle" disabled={busy} onClick={() => void decide(item.id, "declined")}><X size={14} />{t("Decline")}</button>}
@@ -397,7 +399,7 @@ function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; 
     <div className="spend-post-head spend-early-switch">
       <div>
         <h3><AlarmClock size={15} aria-hidden="true" />{t("Early spend requests in Discord")}</h3>
-        <p>{t("Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.")}</p>
+        <p>{t("Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.")}</p>
       </div>
       <div className="planning-tabs spend-switch" role="group" aria-label={t("Early spend requests in Discord")}>
         <button type="button" aria-pressed={post.earlyDiscord} disabled={busy || post.earlyDiscord} onClick={() => void toggleEarly()}>{t("On")}</button>

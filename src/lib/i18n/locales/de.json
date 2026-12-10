@@ -54,7 +54,6 @@
  "Add vial donations": "Phiolen-Spenden hinzufügen",
  "Add war results": "Kriegsergebnisse hinzufügen",
  "Added {count} players from the new screenshots.": "{count} Spieler aus den neuen Screenshots hinzugefügt.",
- "Adds a green Ask to spend early button to each day’s post. Each request opens a ticket in #⏰-early-spend-requests (leaders only) with Approve and Decline buttons. Nobody is pinged.": "Fügt jedem Tages-Post einen grünen Button zum früheren Ausgeben hinzu. Jede Anfrage öffnet ein Ticket in #⏰-early-spend-requests (nur Clanleitung) mit Annehmen- und Ablehnen-Buttons. Niemand wird gepingt.",
  "Admin": "Admin",
  "Admin access required": "Admin-Zugang nötig",
  "Admins confirm attendance after the snipe starts.": "Admins bestätigen die Teilnahme, nachdem der Snipe begonnen hat.",
@@ -1630,5 +1629,7 @@
  "Possible snipe": "Möglicher Snipe",
  "Possible snipe day: hold your resources unless a snipe is called and you join it.": "Möglicher Snipe-Tag: Spar deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit.",
  "Possible snipe on Day {day}": "Möglicher Snipe an Tag {day}",
- "Hold your resources that day unless a snipe is called and you join it.": "Spar an diesem Tag deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit."
+ "Hold your resources that day unless a snipe is called and you join it.": "Spar an diesem Tag deine Ressourcen, außer ein Snipe wird ausgerufen und du machst mit.",
+ "Adds a green Ask to spend early button to each day’s post. Each request opens a private chat in #⏰-early-spend-tickets with the member and the leaders, so you can ask questions before you approve or decline.": "Fügt dem Beitrag jedes Tages einen grünen Button „Früher ausgeben anfragen“ hinzu. Jede Anfrage öffnet einen privaten Chat in #⏰-early-spend-tickets mit dem Mitglied und der Führung, damit ihr vor dem Annehmen oder Ablehnen Fragen stellen könnt.",
+ "Open the chat in Discord": "Chat in Discord öffnen"
 }
