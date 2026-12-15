@@ -105,12 +105,12 @@ export function ascendCheck(resource: SpendResource, entry: ResourceEntry | unde
   const info = SPEND_INFO[resource];
   const level = positive(entry.planningDetails?.[info.level]);
   // 0 means the level was never saved: judge by the resources alone.
-  if (level && level < ASCEND_LEVEL) return { state: "level", level: Math.floor(level) };
   const have = positive(entry.resources[info.currency]);
   const targets = guideTargets(resource, entry);
   const reached = targets.filter((target) => have >= target.need);
   const reaches = reached.length ? reached[reached.length - 1].rarity : null;
   const need = targets.find((target) => target.rarity === ASCENSION_GUIDE[resource].recommended)!.need;
+  if (level && level < ASCEND_LEVEL) return { state: "level", level: Math.floor(level), have, need };
   return have >= need
     ? { state: "ready", have, need, reaches: reaches! }
     : { state: "short", have, need, missing: need - have, reaches };
@@ -212,5 +212,14 @@ export function snipeForZone(snipeAt: Date, zone: ResetZone): { localTime: strin
 
 /** Can ask to spend early by place and stockpile (the server also checks the snipe, time zone and day). */
 export function earlyEligible(row: SpendRow | undefined): boolean {
-  return !!row && row.state === "line" && row.place !== null && row.place <= EARLY_TOP && row.check.state === "ready";
+  return !!row && row.state === "line" && row.place !== null && row.place <= EARLY_TOP && savedEnough(row.check);
+}
+
+/**
+ * Enough saved to ascend, for early spend requests. A level below 100 doesn't block: after a first
+ * ascension the game's level starts again (Ascension 1, level 85), and the Hub can't tell that apart
+ * from a member who hasn't reached 100 yet. Leaders still approve each request.
+ */
+export function savedEnough(check: AscendCheck): boolean {
+  return check.state === "ready" || (check.state === "level" && check.have >= check.need);
 }
