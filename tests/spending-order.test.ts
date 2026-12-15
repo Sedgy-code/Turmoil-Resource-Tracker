@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { TEST_RATES, useTestRates } from "./legacy-rates";
-import { ascendCheck, buildOrder, guideTargets, orderDay, orderWeek, resourcesOnDay, scoringDays } from "../src/lib/spending-order";
+import { ascendCheck, buildOrder, earlyEligible, guideTargets, orderDay, orderWeek, resourcesOnDay, scoringDays } from "../src/lib/spending-order";
 import type { Member, ResourceEntry } from "../src/lib/types";
 import { EMPTY_RESOURCES, type ResourceValues } from "../src/lib/resources";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
@@ -53,9 +53,16 @@ test("ascend checks use the official guide's numbers, with each member's own dis
   // Enough for Epic pets but not the recommended Legendary.
   assert.deepEqual(ascendCheck("pets", entry("a", { eggshellsTotal: 20_000 }, { pet: 50 })), { state: "short", have: 20_000, need: 32_400, missing: 12_400, reaches: "Epic" });
   // Below summon level 100 a pillar can't be ascended yet; a level never saved (0) is judged by resources.
-  assert.deepEqual(ascendCheck("mounts", entry("a", { mountKeys: 90_000 }, { mountLevel: 82 })), { state: "level", level: 82 });
+  assert.deepEqual(ascendCheck("mounts", entry("a", { mountKeys: 90_000 }, { mountLevel: 82 })), { state: "level", level: 82, have: 90_000, need: 30_000 });
   assert.equal(ascendCheck("mounts", entry("a", { mountKeys: 90_000 }, { mountLevel: 0 })).state, "ready");
   assert.deepEqual(ascendCheck("skills", undefined), { state: "none" });
+
+  // Early spend: a member below level 100 whose saved amount covers the guide still counts. After a first
+  // ascension the game's level starts again (e.g. Ascension 1, level 85), and the Hub can't tell that apart.
+  const row = (check: ReturnType<typeof ascendCheck>) => ({ state: "line", place: 4, check }) as unknown as Parameters<typeof earlyEligible>[0];
+  assert.equal(earlyEligible(row(ascendCheck("skills", entry("a", { skillTickets: 228_000 }, { skillLevel: 85, fiveSkills: 162 })))), true);
+  assert.equal(earlyEligible(row(ascendCheck("skills", entry("a", { skillTickets: 20_000 }, { skillLevel: 85, fiveSkills: 162 })))), false);
+  assert.equal(earlyEligible(row(ascendCheck("skills", entry("a", { skillTickets: 228_000 }, { fiveSkills: 162 })))), true);
 });
 
 test("each line is for today's clan day, or the next one where it scores", () => {

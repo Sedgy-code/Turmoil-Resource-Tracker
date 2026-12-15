@@ -456,7 +456,8 @@ export type GuideRarity = "Epic" | "Legendary" | "Ultimate" | "Mythic";
 export type AscendCheck =
   | { state: "ready"; have: number; need: number; reaches: GuideRarity }
   | { state: "short"; have: number; need: number; missing: number; reaches: GuideRarity | null }
-  | { state: "level"; level: number }
+  /** Below summon level 100. `have` and `need` are as for ready/short (a member past a first ascension starts again at a low level). */
+  | { state: "level"; level: number; have: number; need: number }
   | { state: "none" };
 export interface SpendRow {
   member: Member;

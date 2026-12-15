@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { EARLY_TOP, resourcesOnDay, snipeForZone, SPEND_INFO, SPEND_RESOURCES } from "../spending-order";
+import { EARLY_TOP, resourcesOnDay, savedEnough, snipeForZone, SPEND_INFO, SPEND_RESOURCES } from "../spending-order";
 
 export { EARLY_TOP, snipeForZone };
 import type { EarlySpendCheck, EarlySpendRequest, Member, ResetZone, SpendResource, SpendRow } from "../types";
@@ -125,7 +125,7 @@ export function lineCheck(context: Context, memberId: string, day: number, resou
   const row = line?.rows.find((item) => item.member.id === memberId);
   if (!row || row.state !== "line" || row.place === null) return { ok: false, why: "You’re not in this line.", snipe };
   if (row.place > EARLY_TOP) return { ok: false, why: "Only the top {top} in the line can ask. You’re #{place}.", values: { top: EARLY_TOP, place: row.place }, snipe };
-  if (row.check.state !== "ready") return { ok: false, why: "You need enough saved to ascend before you can ask.", snipe };
+  if (!savedEnough(row.check)) return { ok: false, why: "You need enough saved to ascend before you can ask.", snipe };
   return { ok: true, row, snipe };
 }
 
