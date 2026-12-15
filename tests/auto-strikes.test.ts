@@ -36,7 +36,9 @@ test("after War Day 1, everyone who hasn't updated their resources gets one auto
     await db.query("INSERT INTO dew_weekly_earnings (member_id, week_start, reason, amount) VALUES ($1, $2, 'resources', 20)", [saver.id, WEEK]);
     // Saved this week without the +20 (or a leader saved for them): updated, as on the Status board.
     await db.query("INSERT INTO member_banks (member_id, updated_at, updated_by) VALUES ($1, '2026-11-30T09:00:00Z', $1)", [banked.id]);
-    await db.query("UPDATE app_members SET holiday_until = '2026-12-10' WHERE id = $1", [away.id]);
+    // A holiday counts while it hasn't ended by today's real date, so keep this one in the future.
+    const holidayEnds = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    await db.query("UPDATE app_members SET holiday_until = $2 WHERE id = $1", [away.id, holidayEnds]);
     await db.query("UPDATE app_members SET never_signed_in = TRUE WHERE id = $1", [lurker.id]);
     await db.query("UPDATE app_members SET active = FALSE WHERE id = $1", [gone.id]);
 
