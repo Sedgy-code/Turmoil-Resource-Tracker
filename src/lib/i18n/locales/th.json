@@ -1699,5 +1699,6 @@
  "Worst first": "แย่ที่สุดก่อน",
  "Used most": "ใช้มากที่สุด",
  "Gained most": "เพิ่มมากที่สุด",
- "{resource} since last week:": "{resource} ตั้งแต่สัปดาห์ที่แล้ว:"
+ "{resource} since last week:": "{resource} ตั้งแต่สัปดาห์ที่แล้ว:",
+ "Overall": "ภาพรวม"
 }

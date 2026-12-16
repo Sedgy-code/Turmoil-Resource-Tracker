@@ -1699,5 +1699,6 @@
  "Worst first": "最差的在前",
  "Used most": "用得最多",
  "Gained most": "增加最多",
- "{resource} since last week:": "自上週以來的{resource}："
+ "{resource} since last week:": "自上週以來的{resource}：",
+ "Overall": "總覽"
 }

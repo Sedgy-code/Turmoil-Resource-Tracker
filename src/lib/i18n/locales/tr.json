@@ -1699,5 +1699,6 @@
  "Worst first": "Önce en kötüler",
  "Used most": "En çok harcayan",
  "Gained most": "En çok kazanan",
- "{resource} since last week:": "Geçen haftadan beri {resource}:"
+ "{resource} since last week:": "Geçen haftadan beri {resource}:",
+ "Overall": "Genel"
 }

@@ -1699,5 +1699,6 @@
  "Worst first": "Schlechteste zuerst",
  "Used most": "Am meisten verbraucht",
  "Gained most": "Am meisten dazu",
- "{resource} since last week:": "{resource} seit letzter Woche:"
+ "{resource} since last week:": "{resource} seit letzter Woche:",
+ "Overall": "Gesamt"
 }

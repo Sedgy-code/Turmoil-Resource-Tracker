@@ -1699,5 +1699,6 @@
  "Worst first": "الأسوأ أولًا",
  "Used most": "الأكثر استخدامًا",
  "Gained most": "الأكثر زيادة",
- "{resource} since last week:": "{resource} منذ الأسبوع الماضي:"
+ "{resource} since last week:": "{resource} منذ الأسبوع الماضي:",
+ "Overall": "الكل"
 }

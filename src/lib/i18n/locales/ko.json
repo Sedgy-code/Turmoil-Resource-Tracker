@@ -1699,5 +1699,6 @@
  "Worst first": "나쁜 순",
  "Used most": "가장 많이 사용",
  "Gained most": "가장 많이 증가",
- "{resource} since last week:": "지난주 이후 {resource}:"
+ "{resource} since last week:": "지난주 이후 {resource}:",
+ "Overall": "전체"
 }
