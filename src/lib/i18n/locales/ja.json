@@ -1699,5 +1699,6 @@
  "Worst first": "悪い順",
  "Used most": "使った量が多い順",
  "Gained most": "増えた量が多い順",
- "{resource} since last week:": "先週からの{resource}："
+ "{resource} since last week:": "先週からの{resource}：",
+ "Overall": "全体"
 }

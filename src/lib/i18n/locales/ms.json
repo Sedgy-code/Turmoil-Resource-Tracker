@@ -1699,5 +1699,6 @@
  "Worst first": "Paling teruk dahulu",
  "Used most": "Paling banyak diguna",
  "Gained most": "Paling banyak bertambah",
- "{resource} since last week:": "{resource} sejak minggu lepas:"
+ "{resource} since last week:": "{resource} sejak minggu lepas:",
+ "Overall": "Keseluruhan"
 }

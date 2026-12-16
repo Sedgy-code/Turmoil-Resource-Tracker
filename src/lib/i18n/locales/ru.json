@@ -1699,5 +1699,6 @@
  "Worst first": "Сначала худшие",
  "Used most": "Больше всех потратили",
  "Gained most": "Больше всех прибавили",
- "{resource} since last week:": "{resource} с прошлой недели:"
+ "{resource} since last week:": "{resource} с прошлой недели:",
+ "Overall": "Общее"
 }
