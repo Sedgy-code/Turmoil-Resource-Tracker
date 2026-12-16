@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useLanguage, useT } from "@/lib/i18n";
 import { RECENT_WARS } from "@/lib/low-contributors";
 import { percentOfTypical, standingGroups, STANDING_LABELS } from "@/lib/standings";
 import type { StandingRow, StandingsResponse } from "@/lib/types";
 import { MemberAvatar, MemberName } from "./member-identity";
-import { signedPoints } from "./home-standings";
+import { changeList, lowLine, signedPoints, weekLine } from "./home-standings";
 import "./hoarding-watch.css";
 import "./standings.css";
 
@@ -16,6 +16,7 @@ type Filter = "all" | "top" | "stepUp" | "hoarding";
 /** Clan → Standings: every member's war score, weekly gain or loss, strikes and black marks. */
 export function ClanStandings({ meId }: { meId: string }) {
   const t = useT();
+  const { language } = useLanguage();
   const [report, setReport] = useState<StandingsResponse | null>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -41,7 +42,7 @@ export function ClanStandings({ meId }: { meId: string }) {
   const tab = (key: Filter, label: string, count: number) =>
     <button className={filter === key ? "active" : ""} onClick={() => setFilter(key)}>{label}<span>{count}</span></button>;
   return <div className="hoard-page">
-    <p className="standings-intro">{t("War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “This week” is their latest save against last week’s, in war points.")}</p>
+    <p className="standings-intro">{t("War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.")}</p>
     <div className="table-tabs hoard-tabs">
       {tab("all", t("Everyone"), report.rows.length)}
       {tab("top", t("Top contributors"), groups.top.length)}
@@ -55,15 +56,17 @@ export function ClanStandings({ meId }: { meId: string }) {
           <strong><MemberName member={row.member} /></strong>
           {row.low && <span className="hoard-level hoard-level-high">{t(row.lowContributions ? "Low Contributions" : "Needs to step up")}</span>}
           {row.level !== "ok" && <span className={`hoard-level ${row.level === "saver" ? "hoard-level-ok" : row.level === "high" ? "hoard-level-high" : "hoard-level-watch"}`}>{t(STANDING_LABELS[row.level])}</span>}
-          {row.saveWeekSpent !== null && <span className="hoard-level hoard-level-high">{t("Spent in the save week")} {signedPoints(-row.saveWeekSpent)}</span>}
+          {row.saveWeekSpent !== null && <span className="hoard-level hoard-level-high">{t("Spent in the save week")}</span>}
           {row.strikes > 0 && <span className="hoard-level hoard-level-high">{t("Strikes: {count}", { count: row.strikes })}</span>}
           {row.blackMarks > 0 && <span className="hoard-level hoard-level-high">{t("Black marks: {count}", { count: row.blackMarks })}</span>}
         </div>
         <p className="standings-facts">
           <span>{t("All wars")} <b>{typical(row.war.score)}</b></span>
           <span>{t("Last {wars} wars", { wars: RECENT_WARS })} <b>{typical(row.war.recentScore)}</b></span>
-          <span>{t("This week")} <b className={row.weekChange !== null && row.weekChange < 0 ? "standings-loss" : undefined}>{row.weekChange === null ? t("Not saved yet") : signedPoints(row.weekChange)}</b></span>
         </p>
+        <p className="standings-facts"><span>{t("Resources since last week:")} <b className={row.weekChange !== null && row.weekChange < 0 ? "standings-loss" : undefined}>{weekLine(row, t)}</b></span></p>
+        {row.low && <p className="standings-facts standings-detail">{lowLine(row, t, language)}</p>}
+        {row.saveWeekSpent !== null && <p className="standings-facts standings-detail">{t("Spent in the save week:")} {row.saveWeekItems.length ? changeList(row.saveWeekItems, t, 6) : signedPoints(-row.saveWeekSpent)}</p>}
       </li>)}
     </ol>}
   </div>;

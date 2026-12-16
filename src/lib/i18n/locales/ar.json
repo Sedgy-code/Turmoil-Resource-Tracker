@@ -1665,5 +1665,14 @@
  "Leaders are watching": "القادة يراقبون",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "أنت في قائمة «عليه أن يتحسن» في العشيرة: نتائجك في الحروب أقل بكثير من العضو المعتاد. اجمع نقاطًا أكثر في أيام القتال، وإلا فقد تُزال من العشيرة.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "أنت في قائمة «يكدّس» في العشيرة: لديك الكثير ولا تكاد تستخدمه في الحروب. أنفقه في أيام القتال، وإلا فقد تُزال من العشيرة.",
- "This stays here until you’re off the list.": "يبقى هذا التنبيه هنا حتى تخرج من القائمة."
+ "This stays here until you’re off the list.": "يبقى هذا التنبيه هنا حتى تخرج من القائمة.",
+ "(avg {points} war points a war)": "(بمتوسط {points} نقطة حرب لكل حرب)",
+ "No change": "لا تغيير",
+ "Resources since last week:": "الموارد منذ الأسبوع الماضي:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "تقارن نتيجة الحرب كل حرب بالنتيجة الوسطى للعشيرة (100% = معتاد)، عبر كل الحروب منذ انضمام كل عضو. «الموارد منذ الأسبوع الماضي» تُظهر ما زاد أو نقص بين آخر حفظ في الأسبوع الماضي وأحدث حفظ.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "نتيجة الحرب: نقاط حربهم مقارنة بعضو معتاد (100% = معتاد). مدّخر جيد: يحتفظ بالكثير ويستخدمه في الحروب. يكدّس: مخزون كبير يستمر في النمو ونادرًا ما يُستخدم في الحروب.",
+ "War score: {percent}% of a typical member": "نتيجة الحرب: {percent}% من العضو المعتاد",
+ "Your resources since last week:": "مواردك منذ الأسبوع الماضي:",
+ "bottom quarter in {count} of {total} wars": "في الربع الأدنى في {count} من {total} حروب",
+ "low for {count} wars in a row, since {date}": "منخفض لـ {count} حروب متتالية، منذ {date}"
 }

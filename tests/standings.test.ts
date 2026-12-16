@@ -61,6 +61,9 @@ test("the week's net gain or loss compares this week's save with last week's", a
     const row = (name: string) => report.rows.find(({ member }) => member.username === name)!;
     // Last week's last save (900) against this week's latest (600): 300 hammers, 600 war points.
     assert.equal(row("Spender").weekChange, -600);
+    // Which resources changed, and how much: 300 hammers spent; their pile shrank by a third.
+    assert.deepEqual(row("Spender").weekItems, [{ key: "hammers", amount: -300 }]);
+    assert.equal(row("Spender").weekPercent, -33);
     assert.equal(row("Saver").weekChange, 600);
     // Not saved this week yet: nothing to compare.
     assert.equal(row("Quiet").weekChange, null);
@@ -82,6 +85,7 @@ test("spending during a save week is flagged; holding or growing isn't", async (
     assert.equal(report.saveWeek, WEEK);
     const row = (name: string) => report.rows.find(({ member }) => member.username === name)!;
     assert.equal(row("Spender").saveWeekSpent, 600);
+    assert.deepEqual(row("Spender").saveWeekItems, [{ key: "hammers", amount: -300 }]);
     assert.equal(row("Holder").saveWeekSpent, null);
     // Long after the save week, the flag is gone.
     const old = await standingsReport(holder, db, new Date("2026-11-20T12:00:00Z"));

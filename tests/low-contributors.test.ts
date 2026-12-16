@@ -49,3 +49,15 @@ test("low contributors: low on average, or in the bottom quarter in most wars; n
   // Clearly better in the last 4 wars than over all of them.
   assert.deepEqual(lowContribution(standing(0.4, 6, 10, 10, 0.6)), { lowContributions: true, gettingBetter: true });
 });
+
+test("how long they've been low: the run of latest wars under half of typical, and their average points", () => {
+  // Newest first: 300, 0, 300 (low, low, low), then 1000 (fine), then 300.
+  const wars = [war(50, { me: 300 }), war(40, {}), war(30, { me: 300 }), war(20, { me: 1000 }), war(10, { me: 300 })];
+  const standing = warStanding(wars, "me", -Infinity);
+  assert.equal(standing.lowStreak, 3);
+  assert.equal(standing.lowSince, 30);
+  assert.equal(standing.averagePoints, (300 + 0 + 300 + 1000 + 300) / 5);
+  // A good latest war ends the run.
+  const better = warStanding([war(60, { me: 1000 }), ...wars], "me", -Infinity);
+  assert.deepEqual([better.lowStreak, better.lowSince], [0, null]);
+});

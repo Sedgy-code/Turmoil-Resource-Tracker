@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Liderler izliyor",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Klanın “Gelişmesi gerekiyor” listesindesin: savaş puanların tipik bir üyenin çok altında. Dövüş günlerinde daha fazla puan topla, yoksa klandan çıkarılabilirsin.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Klanın “Biriktiriyor” listesindesin: çok şeyin var ama savaşlarda neredeyse hiç kullanmıyorsun. Dövüş günlerinde harca, yoksa klandan çıkarılabilirsin.",
- "This stays here until you’re off the list.": "Bu uyarı listeden çıkana kadar burada kalır."
+ "This stays here until you’re off the list.": "Bu uyarı listeden çıkana kadar burada kalır.",
+ "(avg {points} war points a war)": "(savaş başına ort. {points} savaş puanı)",
+ "No change": "Değişiklik yok",
+ "Resources since last week:": "Geçen haftadan bu yana kaynaklar:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Savaş puanı her savaşı klanın orta puanıyla karşılaştırır (%100 = tipik), her üyenin katılımından bu yana tüm savaşlarda. “Geçen haftadan bu yana kaynaklar”, geçen haftaki son kayıtla en yeni kayıt arasında neyin arttığını veya azaldığını gösterir.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Savaş puanı: savaş puanlarının tipik bir üyeye göre oranı (%100 = tipik). İyi biriktirici: büyük bir stok tutar ve savaşlarda kullanır. Biriktiriyor: büyümeye devam eden ve savaşlarda neredeyse hiç kullanılmayan büyük bir stok.",
+ "War score: {percent}% of a typical member": "Savaş puanı: tipik bir üyenin %{percent} kadarı",
+ "Your resources since last week:": "Geçen haftadan bu yana kaynakların:",
+ "bottom quarter in {count} of {total} wars": "{total} savaşın {count} tanesinde alt çeyrekte",
+ "low for {count} wars in a row, since {date}": "{count} savaştır üst üste düşük, {date} tarihinden beri"
 }

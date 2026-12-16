@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Para pemimpin sedang mengawasi",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Kamu ada di daftar “Perlu meningkat”: skor perangmu jauh di bawah anggota biasa. Cetak lebih banyak di Hari tempur, atau kamu bisa dikeluarkan dari klan.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Kamu ada di daftar “Menimbun”: kamu punya banyak tapi hampir tidak memakainya dalam perang. Gunakan di Hari tempur, atau kamu bisa dikeluarkan dari klan.",
- "This stays here until you’re off the list.": "Peringatan ini tetap di sini sampai kamu keluar dari daftar."
+ "This stays here until you’re off the list.": "Peringatan ini tetap di sini sampai kamu keluar dari daftar.",
+ "(avg {points} war points a war)": "(rata-rata {points} poin perang per perang)",
+ "No change": "Tidak ada perubahan",
+ "Resources since last week:": "Sumber daya sejak minggu lalu:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Skor perang membandingkan setiap perang dengan skor tengah klan (100% = biasa), di semua perang sejak tiap anggota bergabung. “Sumber daya sejak minggu lalu” menunjukkan apa yang naik atau turun antara simpanan terakhir minggu lalu dan yang terbaru.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Skor perang: poin perang mereka dibanding anggota biasa (100% = biasa). Penabung baik: menyimpan banyak dan memakainya dalam perang. Menimbun: simpanan besar yang terus bertambah dan hampir tidak dipakai dalam perang.",
+ "War score: {percent}% of a typical member": "Skor perang: {percent}% dari anggota biasa",
+ "Your resources since last week:": "Sumber dayamu sejak minggu lalu:",
+ "bottom quarter in {count} of {total} wars": "di seperempat terbawah dalam {count} dari {total} perang",
+ "low for {count} wars in a row, since {date}": "rendah {count} perang berturut-turut, sejak {date}"
 }

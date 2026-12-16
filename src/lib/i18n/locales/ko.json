@@ -1665,5 +1665,14 @@
  "Leaders are watching": "리더들이 지켜보고 있습니다",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "클랜의 ‘분발 필요’ 목록에 있습니다. 전쟁 점수가 보통 멤버보다 훨씬 낮습니다. 전투일에 더 많은 점수를 얻으세요. 그렇지 않으면 클랜에서 제외될 수 있습니다.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "클랜의 ‘쌓아두는 중’ 목록에 있습니다. 많이 가지고 있지만 전쟁에서 거의 쓰지 않습니다. 전투일에 사용하세요. 그렇지 않으면 클랜에서 제외될 수 있습니다.",
- "This stays here until you’re off the list.": "이 알림은 목록에서 빠질 때까지 여기에 남습니다."
+ "This stays here until you’re off the list.": "이 알림은 목록에서 빠질 때까지 여기에 남습니다.",
+ "(avg {points} war points a war)": "(전쟁당 평균 {points} 전쟁 점수)",
+ "No change": "변화 없음",
+ "Resources since last week:": "지난주 이후 자원:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "전쟁 점수는 각 전쟁을 클랜 중간 점수와 비교합니다(100% = 보통). 각 멤버가 가입한 이후의 모든 전쟁이 대상입니다. ‘지난주 이후 자원’은 지난주 마지막 저장과 최신 저장 사이에 늘거나 줄어든 것을 보여줍니다.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "전쟁 점수: 보통 멤버와 비교한 전쟁 점수(100% = 보통). 좋은 저축가: 많이 모아 두고 전쟁에서 사용. 쌓아두는 중: 계속 늘어나지만 전쟁에서 거의 쓰지 않는 많은 자원.",
+ "War score: {percent}% of a typical member": "전쟁 점수: 보통 멤버의 {percent}%",
+ "Your resources since last week:": "지난주 이후 내 자원:",
+ "bottom quarter in {count} of {total} wars": "{total}번 중 {count}번 하위 25%",
+ "low for {count} wars in a row, since {date}": "{count}번 연속 낮음, {date}부터"
 }

@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Los líderes están atentos",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Estás en la lista «Debe mejorar»: tus puntuaciones de guerra están muy por debajo de las de un miembro típico. Consigue más en los Días de combate o podrías ser expulsado del clan.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Estás en la lista «Acaparando»: tienes mucho y apenas lo usas en las guerras. Gástalo en los Días de combate o podrías ser expulsado del clan.",
- "This stays here until you’re off the list.": "Este aviso seguirá aquí hasta que salgas de la lista."
+ "This stays here until you’re off the list.": "Este aviso seguirá aquí hasta que salgas de la lista.",
+ "(avg {points} war points a war)": "(media de {points} puntos de guerra por guerra)",
+ "No change": "Sin cambios",
+ "Resources since last week:": "Recursos desde la semana pasada:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "La puntuación de guerra compara cada guerra con la puntuación media del clan (100 % = típico), en todas las guerras desde que cada miembro se unió. «Recursos desde la semana pasada» muestra lo que subió o bajó entre su último guardado de la semana pasada y el más reciente.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Puntuación de guerra: sus puntos de guerra frente a los de un miembro típico (100 % = típico). Buen ahorrador: guarda mucho y lo usa en las guerras. Acaparando: mucho guardado que sigue creciendo y casi no se usa en las guerras.",
+ "War score: {percent}% of a typical member": "Puntuación de guerra: {percent} % de un miembro típico",
+ "Your resources since last week:": "Tus recursos desde la semana pasada:",
+ "bottom quarter in {count} of {total} wars": "en el cuarto inferior en {count} de {total} guerras",
+ "low for {count} wars in a row, since {date}": "bajo durante {count} guerras seguidas, desde {date}"
 }

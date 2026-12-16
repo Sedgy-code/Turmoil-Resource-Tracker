@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Ban lãnh đạo đang theo dõi",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Bạn đang trong danh sách “Cần cố gắng hơn”: điểm chiến của bạn thấp hơn nhiều so với thành viên điển hình. Hãy ghi thêm điểm vào Ngày giao chiến, nếu không bạn có thể bị loại khỏi clan.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Bạn đang trong danh sách “Đang tích trữ”: bạn giữ rất nhiều nhưng hầu như không dùng trong chiến tranh. Hãy dùng vào Ngày giao chiến, nếu không bạn có thể bị loại khỏi clan.",
- "This stays here until you’re off the list.": "Thông báo này sẽ ở đây cho đến khi bạn ra khỏi danh sách."
+ "This stays here until you’re off the list.": "Thông báo này sẽ ở đây cho đến khi bạn ra khỏi danh sách.",
+ "(avg {points} war points a war)": "(trung bình {points} điểm chiến mỗi trận)",
+ "No change": "Không thay đổi",
+ "Resources since last week:": "Tài nguyên so với tuần trước:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Điểm chiến so sánh mỗi trận với điểm trung vị của clan (100% = điển hình), qua mọi trận kể từ khi mỗi thành viên gia nhập. “Tài nguyên so với tuần trước” cho thấy thứ gì tăng hoặc giảm giữa lần lưu cuối tuần trước và lần lưu mới nhất.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Điểm chiến: điểm chiến của họ so với một thành viên điển hình (100% = điển hình). Tiết kiệm tốt: giữ nhiều và dùng trong chiến tranh. Tích trữ: kho lớn cứ tăng mà hầu như không dùng trong chiến tranh.",
+ "War score: {percent}% of a typical member": "Điểm chiến: {percent}% của một thành viên điển hình",
+ "Your resources since last week:": "Tài nguyên của bạn so với tuần trước:",
+ "bottom quarter in {count} of {total} wars": "ở nhóm 25% thấp nhất trong {count}/{total} trận",
+ "low for {count} wars in a row, since {date}": "thấp {count} trận liên tiếp, từ {date}"
 }

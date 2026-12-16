@@ -207,6 +207,12 @@ export interface WarStanding {
   recentScore: number | null;
   /** Wars where they finished in the clan's bottom quarter (or missed it). */
   bottomQuarter: number;
+  /** Their latest wars in a row under half of typical (0 when the latest war wasn't). */
+  lowStreak?: number;
+  /** When the first war of that run started (ms); null without a run. */
+  lowSince?: number | null;
+  /** Their average war points per war (missed wars count as 0); null without wars. */
+  averagePoints?: number | null;
 }
 export interface LowContribution { lowContributions: boolean; gettingBetter: boolean }
 export interface HoardingRow {
@@ -237,6 +243,8 @@ export interface HoardingRow {
 }
 export interface HoardingResponse { typicalWarValue: number; rows: HoardingRow[]; rules: HoardingRules; measuredWars: number; generatedAt: string }
 
+/** One resource's change between two saves (negative: spent). */
+export interface ResourceChange { key: import("./resources").ResourceKey; amount: number }
 /** One member on the clan's Standings, which every member can see (no leader notes or rules). */
 export interface StandingRow {
   member: Member;
@@ -249,8 +257,14 @@ export interface StandingRow {
   war: WarStanding;
   /** War points of their latest save this week against last week's last save; null when either is missing. */
   weekChange: number | null;
+  /** Each resource that went up or down this week (vials left out), biggest change first. */
+  weekItems: ResourceChange[];
+  /** How much their whole pile (in war points) grew or shrank this week, in %; null when it can't be told. */
+  weekPercent: number | null;
   /** War points their pile dropped during the latest save week; null when it didn't (or there's no recent save week). */
   saveWeekSpent: number | null;
+  /** What they spent in that save week: each resource that went down. */
+  saveWeekItems: ResourceChange[];
   /** Active strikes. */
   strikes: number;
   /** Wars where more than the allowed share of their war points came on days that weren't Fight Days. */
