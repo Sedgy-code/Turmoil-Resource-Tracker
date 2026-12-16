@@ -1661,5 +1661,9 @@
  "+{count} more": "+อีก {count} คน",
  "Standings": "อันดับ",
  "Strikes: {count}": "ใบเตือน: {count}",
- "Black marks: {count}": "แต้มดำ: {count}"
+ "Black marks: {count}": "แต้มดำ: {count}",
+ "Leaders are watching": "หัวหน้ากำลังจับตาดู",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "คุณอยู่ในรายชื่อ “ต้องพัฒนา” คะแนนสงครามของคุณต่ำกว่าสมาชิกทั่วไปมาก ทำคะแนนให้มากขึ้นในวันต่อสู้ ไม่เช่นนั้นคุณอาจถูกนำออกจากแคลน",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "คุณอยู่ในรายชื่อ “กักตุน” คุณมีทรัพยากรมากแต่แทบไม่ใช้ในสงคราม ใช้มันในวันต่อสู้ ไม่เช่นนั้นคุณอาจถูกนำออกจากแคลน",
+ "This stays here until you’re off the list.": "ข้อความนี้จะอยู่ที่นี่จนกว่าคุณจะหลุดจากรายชื่อ"
 }

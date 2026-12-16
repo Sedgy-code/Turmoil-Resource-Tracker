@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import type { Member } from "../src/lib/types";
+import type { Member, StandingRow } from "../src/lib/types";
+import { watchReasons } from "../src/lib/standings";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
 import { memberFromRow } from "../src/lib/server/mappers";
 import { setClanDays } from "../src/lib/server/war-days";
@@ -110,4 +111,15 @@ test("strikes and black marks are public", async () => {
     assert.equal(row("Good").strikes, 0);
     assert.equal(row("Good").blackMarks, 0);
   });
+});
+
+test("low contributors and hoarders get a warning on Home; everyone else doesn't", () => {
+  const row = (low: boolean, level: StandingRow["level"]) => ({ low, level }) as StandingRow;
+  assert.deepEqual(watchReasons(row(true, "ok")), ["low"]);
+  assert.deepEqual(watchReasons(row(false, "high")), ["hoarding"]);
+  assert.deepEqual(watchReasons(row(true, "high")), ["low", "hoarding"]);
+  // Keep an eye on (not yet hoarding) and good savers aren't warned.
+  assert.deepEqual(watchReasons(row(false, "watch")), []);
+  assert.deepEqual(watchReasons(row(false, "saver")), []);
+  assert.deepEqual(watchReasons(undefined), []);
 });

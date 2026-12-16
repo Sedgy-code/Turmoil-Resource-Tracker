@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} آخرين",
  "Standings": "الترتيب",
  "Strikes: {count}": "الإنذارات: {count}",
- "Black marks: {count}": "العلامات السوداء: {count}"
+ "Black marks: {count}": "العلامات السوداء: {count}",
+ "Leaders are watching": "القادة يراقبون",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "أنت في قائمة «عليه أن يتحسن» في العشيرة: نتائجك في الحروب أقل بكثير من العضو المعتاد. اجمع نقاطًا أكثر في أيام القتال، وإلا فقد تُزال من العشيرة.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "أنت في قائمة «يكدّس» في العشيرة: لديك الكثير ولا تكاد تستخدمه في الحروب. أنفقه في أيام القتال، وإلا فقد تُزال من العشيرة.",
+ "This stays here until you’re off the list.": "يبقى هذا التنبيه هنا حتى تخرج من القائمة."
 }

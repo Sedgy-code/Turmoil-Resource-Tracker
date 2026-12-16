@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} a mais",
  "Standings": "Classificação",
  "Strikes: {count}": "Advertências: {count}",
- "Black marks: {count}": "Marcas negras: {count}"
+ "Black marks: {count}": "Marcas negras: {count}",
+ "Leaders are watching": "Os líderes estão de olho",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Você está na lista “Precisa melhorar”: suas pontuações de guerra estão bem abaixo das de um membro típico. Pontue mais nos Dias de combate, ou você pode ser removido do clã.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Você está na lista “Acumulando”: você tem muito e quase não usa nas guerras. Gaste nos Dias de combate, ou você pode ser removido do clã.",
+ "This stays here until you’re off the list.": "Este aviso fica aqui até você sair da lista."
 }

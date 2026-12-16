@@ -1661,5 +1661,9 @@
  "+{count} more": "他 {count} 人",
  "Standings": "順位",
  "Strikes: {count}": "警告：{count}",
- "Black marks: {count}": "ブラックマーク：{count}"
+ "Black marks: {count}": "ブラックマーク：{count}",
+ "Leaders are watching": "リーダーが見ています",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "あなたは「もっと頑張ろう」リストに入っています。戦争スコアが標準的なメンバーを大きく下回っています。戦闘日にもっとスコアを稼いでください。改善しない場合、クランから外される可能性があります。",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "あなたは「ため込み」リストに入っています。多く持っているのに戦争でほとんど使っていません。戦闘日に使ってください。改善しない場合、クランから外される可能性があります。",
+ "This stays here until you’re off the list.": "この表示はリストから外れるまで残ります。"
 }

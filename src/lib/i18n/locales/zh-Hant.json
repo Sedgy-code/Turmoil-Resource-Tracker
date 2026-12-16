@@ -1661,5 +1661,9 @@
  "+{count} more": "還有 {count} 人",
  "Standings": "排名",
  "Strikes: {count}": "警告：{count}",
- "Black marks: {count}": "黑點：{count}"
+ "Black marks: {count}": "黑點：{count}",
+ "Leaders are watching": "領導們在關注",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "你在公會的「需要加把勁」名單上：你的戰爭得分遠低於一般成員。請在戰鬥日多拿分，否則你可能會被移出公會。",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "你在公會的「囤積」名單上：你持有很多資源，卻幾乎不在戰爭中使用。請在戰鬥日使用，否則你可能會被移出公會。",
+ "This stays here until you’re off the list.": "在你離開名單之前，這則提示會一直顯示。"
 }

@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count}명 더",
  "Standings": "순위",
  "Strikes: {count}": "경고: {count}",
- "Black marks: {count}": "블랙 마크: {count}"
+ "Black marks: {count}": "블랙 마크: {count}",
+ "Leaders are watching": "리더들이 지켜보고 있습니다",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "클랜의 ‘분발 필요’ 목록에 있습니다. 전쟁 점수가 보통 멤버보다 훨씬 낮습니다. 전투일에 더 많은 점수를 얻으세요. 그렇지 않으면 클랜에서 제외될 수 있습니다.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "클랜의 ‘쌓아두는 중’ 목록에 있습니다. 많이 가지고 있지만 전쟁에서 거의 쓰지 않습니다. 전투일에 사용하세요. 그렇지 않으면 클랜에서 제외될 수 있습니다.",
+ "This stays here until you’re off the list.": "이 알림은 목록에서 빠질 때까지 여기에 남습니다."
 }

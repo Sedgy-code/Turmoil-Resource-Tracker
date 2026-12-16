@@ -15,3 +15,14 @@ export function standingGroups(rows: StandingRow[]) {
     spentInSaveWeek: rows.filter((row) => row.saveWeekSpent !== null),
   };
 }
+
+export type WatchReason = "low" | "hoarding";
+
+/** Why a member gets the warning on Home that leaders are watching: low contributions or hoarding. */
+export function watchReasons(row: Pick<StandingRow, "low" | "level"> | undefined): WatchReason[] {
+  if (!row) return [];
+  const reasons: WatchReason[] = [];
+  if (row.low) reasons.push("low");
+  if (row.level === "high") reasons.push("hoarding");
+  return reasons;
+}

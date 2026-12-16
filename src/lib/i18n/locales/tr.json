@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} kişi daha",
  "Standings": "Sıralama",
  "Strikes: {count}": "Uyarılar: {count}",
- "Black marks: {count}": "Kara lekeler: {count}"
+ "Black marks: {count}": "Kara lekeler: {count}",
+ "Leaders are watching": "Liderler izliyor",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Klanın “Gelişmesi gerekiyor” listesindesin: savaş puanların tipik bir üyenin çok altında. Dövüş günlerinde daha fazla puan topla, yoksa klandan çıkarılabilirsin.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Klanın “Biriktiriyor” listesindesin: çok şeyin var ama savaşlarda neredeyse hiç kullanmıyorsun. Dövüş günlerinde harca, yoksa klandan çıkarılabilirsin.",
+ "This stays here until you’re off the list.": "Bu uyarı listeden çıkana kadar burada kalır."
 }

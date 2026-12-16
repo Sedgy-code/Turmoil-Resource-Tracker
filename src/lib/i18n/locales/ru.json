@@ -1661,5 +1661,9 @@
  "+{count} more": "+ещё {count}",
  "Standings": "Положение",
  "Strikes: {count}": "Предупреждения: {count}",
- "Black marks: {count}": "Чёрные метки: {count}"
+ "Black marks: {count}": "Чёрные метки: {count}",
+ "Leaders are watching": "Лидеры следят",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Вы в списке «Нужно подтянуться»: ваши очки войны намного ниже, чем у типичного участника. Набирайте больше в Боевые дни, иначе вас могут исключить из клана.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Вы в списке «Копят»: у вас много ресурсов, но вы почти не тратите их в войнах. Тратьте их в Боевые дни, иначе вас могут исключить из клана.",
+ "This stays here until you’re off the list.": "Это предупреждение останется, пока вы не выйдете из списка."
 }

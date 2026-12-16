@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} lagi",
  "Standings": "Peringkat",
  "Strikes: {count}": "Peringatan: {count}",
- "Black marks: {count}": "Tanda hitam: {count}"
+ "Black marks: {count}": "Tanda hitam: {count}",
+ "Leaders are watching": "Para pemimpin sedang mengawasi",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Kamu ada di daftar “Perlu meningkat”: skor perangmu jauh di bawah anggota biasa. Cetak lebih banyak di Hari tempur, atau kamu bisa dikeluarkan dari klan.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Kamu ada di daftar “Menimbun”: kamu punya banyak tapi hampir tidak memakainya dalam perang. Gunakan di Hari tempur, atau kamu bisa dikeluarkan dari klan.",
+ "This stays here until you’re off the list.": "Peringatan ini tetap di sini sampai kamu keluar dari daftar."
 }

@@ -1,7 +1,7 @@
 import { currentWeek } from "../resources";
 import type { Member, StandingRow, StandingsResponse } from "../types";
 import { warBoost } from "../war";
-import { database, type Database } from "./db";
+import { database, type Database, type SqlConnection } from "./db";
 import { hoardingData, versionEntry, warValue } from "./hoarding";
 import { strikeCounts } from "./leadership";
 import { getSettings } from "./settings";
@@ -22,6 +22,11 @@ const SAVE_WEEK_SHOWN = 14 * DAY;
 export async function standingsReport(actor: Member, db?: Database, now = new Date()): Promise<StandingsResponse> {
   const connection = db ?? await database();
   await activeMember(connection, actor.id);
+  return standingsData(connection, now);
+}
+
+/** The standings without the member check: for the weekly warning messages. */
+export async function standingsData(connection: SqlConnection, now = new Date()): Promise<StandingsResponse> {
   const report = await hoardingData(connection, now);
   const settings = await getSettings(undefined, connection);
   const boost = warBoost(settings.warTech, null);

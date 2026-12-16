@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} người nữa",
  "Standings": "Thứ hạng",
  "Strikes: {count}": "Cảnh cáo: {count}",
- "Black marks: {count}": "Vết đen: {count}"
+ "Black marks: {count}": "Vết đen: {count}",
+ "Leaders are watching": "Ban lãnh đạo đang theo dõi",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Bạn đang trong danh sách “Cần cố gắng hơn”: điểm chiến của bạn thấp hơn nhiều so với thành viên điển hình. Hãy ghi thêm điểm vào Ngày giao chiến, nếu không bạn có thể bị loại khỏi clan.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Bạn đang trong danh sách “Đang tích trữ”: bạn giữ rất nhiều nhưng hầu như không dùng trong chiến tranh. Hãy dùng vào Ngày giao chiến, nếu không bạn có thể bị loại khỏi clan.",
+ "This stays here until you’re off the list.": "Thông báo này sẽ ở đây cho đến khi bạn ra khỏi danh sách."
 }

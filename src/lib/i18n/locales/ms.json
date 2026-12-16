@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} lagi",
  "Standings": "Kedudukan",
  "Strikes: {count}": "Amaran: {count}",
- "Black marks: {count}": "Tanda hitam: {count}"
+ "Black marks: {count}": "Tanda hitam: {count}",
+ "Leaders are watching": "Pemimpin sedang memerhati",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Anda dalam senarai “Perlu meningkat”: skor perang anda jauh di bawah ahli biasa. Kumpul lebih banyak pada Hari pertempuran, atau anda mungkin dikeluarkan dari klan.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Anda dalam senarai “Menyorok”: anda menyimpan banyak tetapi hampir tidak menggunakannya dalam perang. Belanjakannya pada Hari pertempuran, atau anda mungkin dikeluarkan dari klan.",
+ "This stays here until you’re off the list.": "Amaran ini kekal di sini sehingga anda keluar dari senarai."
 }

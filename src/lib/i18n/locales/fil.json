@@ -1661,5 +1661,9 @@
  "+{count} more": "+{count} pa",
  "Standings": "Katayuan",
  "Strikes: {count}": "Strikes: {count}",
- "Black marks: {count}": "Black marks: {count}"
+ "Black marks: {count}": "Black marks: {count}",
+ "Leaders are watching": "Nagbabantay ang mga leader",
+ "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Nasa listahan ka ng “Kailangang humusay”: malayo sa karaniwang miyembro ang mga war score mo. Mag-score pa sa Fight Days, o baka matanggal ka sa clan.",
+ "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Nasa listahan ka ng “Nag-iipon nang sobra”: marami kang hawak pero halos hindi mo ginagamit sa war. Gastusin ito sa Fight Days, o baka matanggal ka sa clan.",
+ "This stays here until you’re off the list.": "Mananatili ito rito hanggang wala ka na sa listahan."
 }
