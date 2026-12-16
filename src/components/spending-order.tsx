@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Hand, LoaderCircle, Moon, RefreshCw, Send, Shield, Star, Target, X } from "lucide-react";
+import { AlarmClock, Check, ChevronsUp, ExternalLink, Eye, EyeOff, Flag, Hand, LoaderCircle, Moon, RefreshCw, Send, Shield, Star, Target, X } from "lucide-react";
 import { errorText } from "@/lib/error-text";
 import { useLanguage } from "@/lib/i18n";
 import { numberFormat } from "@/lib/resources";
 import { ASCEND_LEVEL, EARLY_TOP, earlyEligible, snipeForZone, SPEND_INFO, SPEND_RESOURCES } from "@/lib/spending-order";
-import type { AscendCheck, DashboardResponse, EarlySpendCheck, EarlySpendRequest, EarlySpendStatus, SpendingOrderResponse, SpendingPostEmbed, SpendingPostPreview, SpendOrder, SpendResource, SpendRow } from "@/lib/types";
+import type { AscendCheck, DashboardResponse, EarlySpendCheck, EarlySpendRequest, EarlySpendStatus, SpendingOrderResponse, SpendingPostEmbed, SpendingPostPreview, SpendOrder, SpendReport, SpendReportReason, SpendResource, SpendRow } from "@/lib/types";
 import { RankBadge } from "./contribution-cards";
 import { TermHelp } from "./first-visit";
 import { MemberAvatar, MemberName } from "./member-identity";
@@ -105,7 +105,7 @@ function YourPlace({ line, row }: { line: SpendOrder; row: SpendRow | undefined 
   </section>;
 }
 
-function LineTable({ line, meId }: { line: SpendOrder; meId: string }) {
+function LineTable({ line, meId, reports }: { line: SpendOrder; meId: string; reports: SpendReport[] }) {
   const { t, language } = useLanguage();
   const fold = useStackFold(meId);
   const info = SPEND_INFO[line.resource];
@@ -134,6 +134,7 @@ function LineTable({ line, meId }: { line: SpendOrder; meId: string }) {
                 {row.ascending && <ChevronsUp size={15} className="spend-ascending" aria-label={t("Planning to ascend")} role="img" />}
                 {row.early && <AlarmClock size={15} className="spend-early-mark" aria-label={t("Approved to spend early")} role="img" />}
                 {row.state === "away" && <span className="spend-tag away">{t("Away")}</span>}
+                {reports.some((report) => report.member.id === row.member.id) && <span className="spend-tag reported"><Flag size={12} aria-hidden="true" />{t("Reported")}</span>}
               </span>
             </th>
             <td className="stack-key spend-points" data-label={t("War points")}>{compact(row.points, language)}</td>
@@ -329,6 +330,83 @@ function EarlyList({ items, admin, notify, reload }: { items: EarlySpendRequest[
 }
 
 /** Leaders: switch the #spending-order post on or off, see exactly what it will say, post the next one now, or update the posts that are up. */
+const REPORT_REASONS: Record<SpendReportReason, string> = { order: "Spent out of turn", early: "Spent early without asking" };
+
+/**
+ * Who broke this line's order this war: everyone sees it. The game doesn't show when someone spent,
+ * so leaders report what they saw (out of turn, or early without an approved request).
+ */
+function ReportList({ line, reports, days, admin, notify, reload }: {
+  line: SpendOrder; reports: SpendReport[]; days: number[]; admin: boolean;
+  notify: (message: string, error?: boolean) => void; reload: () => Promise<void>;
+}) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const [memberId, setMemberId] = useState("");
+  const [day, setDay] = useState<number | null>(null);
+  const [reason, setReason] = useState<SpendReportReason>("order");
+  const [busy, setBusy] = useState(false);
+  if (!reports.length && !(admin && days.length)) return null;
+  const pickedDay = day !== null && days.includes(day) ? day : days[days.length - 1];
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (!memberId || !pickedDay) return;
+    setBusy(true);
+    try {
+      await request("/api/spending-order/reports", { method: "POST", body: JSON.stringify({ memberId, day: pickedDay, resource: line.resource, reason }) });
+      notify(t("Reported. Everyone can see it on the Spending Order and Standings."));
+      setOpen(false);
+      setMemberId("");
+      await reload();
+    } catch (error) { notify(t(errorText(error)), true); } finally { setBusy(false); }
+  }
+  async function remove(id: string) {
+    setBusy(true);
+    try {
+      await request("/api/spending-order/reports", { method: "DELETE", body: JSON.stringify({ id }) });
+      notify(t("Report removed."));
+      await reload();
+    } catch (error) { notify(t(errorText(error)), true); } finally { setBusy(false); }
+  }
+  return <section className="spend-reports" aria-labelledby="spend-reports-title">
+    <h3 id="spend-reports-title"><Flag size={15} aria-hidden="true" />{t("Broke the order this war")}</h3>
+    {reports.length > 0 ? <ul>
+      {reports.map((report) => <li key={report.id}>
+        <MemberAvatar member={report.member} small />
+        <span className="spend-report-text"><b><MemberName member={report.member} /></b> · {t(REPORT_REASONS[report.reason])} · {t("Day {day}", { day: report.day })}
+          {report.reportedBy && <small>{t("Reported by {name}", { name: report.reportedBy })}</small>}</span>
+        {admin && <button type="button" className="planning-button planning-button-subtle" disabled={busy} onClick={() => void remove(report.id)} aria-label={t("Remove report")}><X size={14} /></button>}
+      </li>)}
+    </ul> : <p className="spend-early-hint">{t("Nobody reported for this line yet.")}</p>}
+    {admin && days.length > 0 && (!open
+      ? <button type="button" className="planning-button planning-button-subtle" onClick={() => setOpen(true)}><Flag size={15} />{t("Report a member")}</button>
+      : <form className="spend-report-form" onSubmit={(event) => void send(event)}>
+        <label>{t("Member")}
+          <select value={memberId} onChange={(event) => setMemberId(event.target.value)} required>
+            <option value="">{t("Pick a member")}</option>
+            {line.rows.map((row) => <option key={row.member.id} value={row.member.id}>{row.member.username}</option>)}
+          </select>
+        </label>
+        {days.length > 1 && <label>{t("Fight Day")}
+          <select value={pickedDay} onChange={(event) => setDay(Number(event.target.value))}>
+            {days.map((item) => <option key={item} value={item}>{t("Day {day}", { day: item })}</option>)}
+          </select>
+        </label>}
+        <fieldset>
+          <legend>{t("What happened")}</legend>
+          {(Object.keys(REPORT_REASONS) as SpendReportReason[]).map((key) => <label key={key} className="spend-report-reason">
+            <input type="radio" name="spend-report-reason" checked={reason === key} onChange={() => setReason(key)} />{t(REPORT_REASONS[key])}
+          </label>)}
+        </fieldset>
+        <p className="spend-early-hint">{t("Everyone in the clan will see this report.")}</p>
+        <div className="planning-inline-actions">
+          <button type="submit" className="planning-button" disabled={busy || !memberId}>{t("Report")}</button>
+          <button type="button" className="planning-button planning-button-subtle" onClick={() => setOpen(false)}>{t("Cancel")}</button>
+        </div>
+      </form>)}
+  </section>;
+}
+
 function PostPanel({ order, notify, onChange }: { order: SpendingOrderResponse; notify: (message: string, error?: boolean) => void; onChange: (next: SpendingOrderResponse) => void }) {
   const { t } = useLanguage();
   const [preview, setPreview] = useState<SpendingPostPreview | null>(null);
@@ -440,6 +518,7 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
   const resource = picked ?? soonest.resource;
   const line = order.orders.find((item) => item.resource === resource) ?? order.orders[0];
   const myRow = line.rows.find((row) => row.member.id === me.id);
+  const lineReports = (order.reports ?? []).filter((report) => report.resource === line.resource);
   function pick(next: SpendResource) {
     setPicked(next);
     try { window.localStorage.setItem(PICKED_KEY, next); } catch { /* private mode: this visit only */ }
@@ -498,7 +577,8 @@ export function SpendingOrder({ data, notify }: { data: DashboardResponse; notif
       <YourPlace line={line} row={myRow} />
       <EarlySpendBox order={order} line={line} row={myRow} meId={me.id} notify={notify} reload={load} />
       <EarlyList items={order.early.filter((item) => item.day === line.day && item.resource === line.resource)} admin={admin} notify={notify} reload={load} />
-      <LineTable line={line} meId={me.id} />
+      <ReportList line={line} reports={lineReports} days={order.reportDays?.[line.resource] ?? []} admin={admin} notify={notify} reload={load} />
+      <LineTable line={line} meId={me.id} reports={lineReports} />
       <p className="planning-footnote spend-footnote">
         {t("Order: members in that day’s snipe first, then members ascending that pillar this week, then the biggest stockpile, counted in war points (the same estimate as the snipe planner).")}{" "}
         {t("Ascend? uses the official Forge Master Discord ascension guide (first ascension), with your own discount and extra chance from My Resources. Pillars unlock at summon level {level}.", { level: ASCEND_LEVEL })}

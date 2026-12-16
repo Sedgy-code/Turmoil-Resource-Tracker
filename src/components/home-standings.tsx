@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Trophy } from "lucide-react";
 import { useLanguage, useT, type Translate } from "@/lib/i18n";
 import { formatWeek, numberFormat, RESOURCE_FIELDS } from "@/lib/resources";
-import { percentOfTypical, standingGroups, STANDING_LABELS, watchReasons } from "@/lib/standings";
+import { percentOfTypical, REPORT_WARS, standingGroups, STANDING_LABELS, watchReasons } from "@/lib/standings";
 import type { ResourceChange, StandingRow, StandingsResponse } from "@/lib/types";
 import "./standings.css";
 
@@ -41,6 +41,14 @@ export function lowLine(row: StandingRow, t: Translate, language?: string): stri
   return parts.join(", ");
 }
 
+/** A member's Spending Order reports in the last few wars: "Out of turn: 2, Early without asking: 1". */
+export function reportLine(row: StandingRow, t: Translate): string {
+  return [
+    ...(row.recentOutOfTurn ? [t("Out of turn: {count}", { count: row.recentOutOfTurn })] : []),
+    ...(row.recentEarlyNoAsk ? [t("Early without asking: {count}", { count: row.recentEarlyNoAsk })] : []),
+  ].join(", ");
+}
+
 /** The clan's standings, loaded once for Home's warning and its card. */
 export function useStandings(): StandingsResponse | null {
   const [report, setReport] = useState<StandingsResponse | null>(null);
@@ -67,6 +75,7 @@ export function StandingsAlert({ meId, report }: { meId: string; report: Standin
     <h2 id="standings-alert-title"><AlertTriangle size={20} aria-hidden="true" />{t("Leaders are watching")}</h2>
     {reasons.includes("low") && <p>{t("You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.")}</p>}
     {reasons.includes("hoarding") && <p>{t("You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.")}</p>}
+    {reasons.includes("spending") && <p>{t("Leaders reported you more than once in the last {wars} wars for spending out of turn or early without asking. Follow the Spending Order and ask before you spend early, or you may be removed from the clan.", { wars: REPORT_WARS })}</p>}
     <p className="standings-alert-note">{t("This stays here until you’re off the list.")}</p>
     <Link className="home-link" href="/spending-order">{t("Spending Order")}<ArrowRight size={15} /></Link>
   </section>;
@@ -104,6 +113,7 @@ export function HomeStandings({ meId, report }: { meId: string; report: Standing
     {people(t("Needs to step up:"), groups.stepUp, (row) => lowLine(row, t, language))}
     {groups.hoarding.length > 0 && <p className="standings-line tone-bad"><strong>{t("Hoarding:")}</strong> {names(groups.hoarding)}</p>}
     {people(t("Spent in the save week:"), groups.spentInSaveWeek, (row) => row.saveWeekItems.length ? changeList(row.saveWeekItems, t) : signedPoints(-(row.saveWeekSpent ?? 0)))}
+    {people(t("Broke the Spending Order (last {wars} wars):", { wars: REPORT_WARS }), groups.reported, (row) => reportLine(row, t))}
     <p className="standings-legend">{t("War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.")}</p>
     <Link className="home-link" href="/standings">{t("See everyone")}<ArrowRight size={15} /></Link>
   </section>;

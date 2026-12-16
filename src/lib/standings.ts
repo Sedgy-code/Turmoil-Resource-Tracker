@@ -13,16 +13,22 @@ export function standingGroups(rows: StandingRow[]) {
     stepUp: rows.filter((row) => row.low).reverse(),
     hoarding: rows.filter((row) => row.level === "high"),
     spentInSaveWeek: rows.filter((row) => row.saveWeekSpent !== null),
+    reported: rows.filter((row) => row.recentReports > 0).sort((a, b) => b.recentReports - a.recentReports),
   };
 }
 
-export type WatchReason = "low" | "hoarding";
+export type WatchReason = "low" | "hoarding" | "spending";
 
-/** Why a member gets the warning on Home that leaders are watching: low contributions or hoarding. */
-export function watchReasons(row: Pick<StandingRow, "low" | "level"> | undefined): WatchReason[] {
+/** How many wars back a leader's Spending Order report counts toward the warning, and how many put a member on it. */
+export const REPORT_WARS = 4;
+export const REPORT_LIMIT = 2;
+
+/** Why a member gets the warning on Home that leaders are watching: low contributions, hoarding, or breaking the Spending Order. */
+export function watchReasons(row: Pick<StandingRow, "low" | "level" | "recentReports"> | undefined): WatchReason[] {
   if (!row) return [];
   const reasons: WatchReason[] = [];
   if (row.low) reasons.push("low");
   if (row.level === "high") reasons.push("hoarding");
+  if ((row.recentReports ?? 0) >= REPORT_LIMIT) reasons.push("spending");
   return reasons;
 }

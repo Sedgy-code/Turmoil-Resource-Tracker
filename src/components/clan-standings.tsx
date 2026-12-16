@@ -11,7 +11,7 @@ import { changeList, lowLine, signedPoints, weekLine } from "./home-standings";
 import "./hoarding-watch.css";
 import "./standings.css";
 
-type Filter = "all" | "top" | "stepUp" | "hoarding";
+type Filter = "all" | "top" | "stepUp" | "hoarding" | "reported";
 
 /** Clan → Standings: every member's war score, weekly gain or loss, strikes and black marks. */
 export function ClanStandings({ meId }: { meId: string }) {
@@ -37,7 +37,7 @@ export function ClanStandings({ meId }: { meId: string }) {
     ? <><p>{t(error)}</p><button className="button primary" onClick={() => setTries((count) => count + 1)}>{t("Try again")}</button></>
     : <LoaderCircle size={24} className="spin" />}</section>;
   const groups = standingGroups(report.rows);
-  const shown: StandingRow[] = filter === "top" ? groups.top : filter === "stepUp" ? groups.stepUp : filter === "hoarding" ? groups.hoarding : report.rows;
+  const shown: StandingRow[] = filter === "top" ? groups.top : filter === "stepUp" ? groups.stepUp : filter === "hoarding" ? groups.hoarding : filter === "reported" ? groups.reported : report.rows;
   const typical = (score: number | null) => score === null ? "—" : t("{percent}% of typical", { percent: percentOfTypical(score)! });
   const tab = (key: Filter, label: string, count: number) =>
     <button className={filter === key ? "active" : ""} onClick={() => setFilter(key)}>{label}<span>{count}</span></button>;
@@ -48,6 +48,7 @@ export function ClanStandings({ meId }: { meId: string }) {
       {tab("top", t("Top contributors"), groups.top.length)}
       {tab("stepUp", t("Needs to step up"), groups.stepUp.length)}
       {tab("hoarding", t("Hoarding"), groups.hoarding.length)}
+      {tab("reported", t("Broke the order"), groups.reported.length)}
     </div>
     {shown.length === 0 ? <section className="panel hoard-state"><p>{t("Nobody here right now.")}</p></section> : <ol className="panel standings-list">
       {shown.map((row) => <li key={row.member.id} className={`standings-row${row.member.id === meId ? " standings-mine" : ""}`}>
@@ -59,6 +60,8 @@ export function ClanStandings({ meId }: { meId: string }) {
           {row.saveWeekSpent !== null && <span className="hoard-level hoard-level-high">{t("Spent in the save week")}</span>}
           {row.strikes > 0 && <span className="hoard-level hoard-level-high">{t("Strikes: {count}", { count: row.strikes })}</span>}
           {row.blackMarks > 0 && <span className="hoard-level hoard-level-high">{t("Black marks: {count}", { count: row.blackMarks })}</span>}
+          {row.outOfTurn > 0 && <span className="hoard-level hoard-level-high">{t("Out of turn: {count}", { count: row.outOfTurn })}</span>}
+          {row.earlyNoAsk > 0 && <span className="hoard-level hoard-level-high">{t("Early without asking: {count}", { count: row.earlyNoAsk })}</span>}
         </div>
         <p className="standings-facts">
           <span>{t("All wars")} <b>{typical(row.war.score)}</b></span>

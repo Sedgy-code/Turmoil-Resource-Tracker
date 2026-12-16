@@ -123,6 +123,8 @@ export const INDIRECT_KEYS = [
   "Unable to load snipe plans.", "Unable to save your response.", "Unable to load your Clan Points.",
   "Unable to unlock this reward.", "Unable to change your reward.", "Unable to load war rates.",
   "Voting for the next war’s Fight Days is closed.",
+  // Spending Order report reasons (src/components/spending-order.tsx REPORT_REASONS)
+  "Spent out of turn", "Spent early without asking",
   // War plan vials choices (src/components/war-plan-form.tsx VIALS_CHOICES)
   "Donate all", "Donate X", "Hold all donations",
   // Five tabs (src/components/tracker.tsx SECTIONS) and the Me, Clan and Status pages

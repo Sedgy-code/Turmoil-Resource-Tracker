@@ -226,6 +226,14 @@ export const earlyAskSchema = z.object({
 }).strict();
 /** Leaders approve or decline; the member who asked can cancel. */
 export const earlyDecisionSchema = z.object({ id: z.string().min(1).max(100), status: z.enum(["approved", "declined", "cancelled"]) }).strict();
+/** Leaders report a member for breaking the Spending Order, or take a report back. */
+export const spendReportSchema = z.object({
+  memberId: z.string().min(1).max(100),
+  day: z.number().int().min(1).max(5),
+  resource: z.enum(["skills", "pets", "mounts"]),
+  reason: z.enum(["order", "early"]),
+}).strict();
+export const spendReportRemoveSchema = z.object({ id: z.string().min(1).max(100) }).strict();
 /** Leaders: a link on the Builds page to another guide. */
 export const buildLinkSchema = z.object({
   title: z.string().trim().min(1, "Give the link a name.").max(80, "Keep the name under 80 characters."),

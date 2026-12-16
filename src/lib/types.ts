@@ -269,6 +269,15 @@ export interface StandingRow {
   strikes: number;
   /** Wars where more than the allowed share of their war points came on days that weren't Fight Days. */
   blackMarks: number;
+  /** Times leaders reported them for spending out of turn on the Spending Order (every war). */
+  outOfTurn: number;
+  /** Times leaders reported them for spending early without an approved request (every war). */
+  earlyNoAsk: number;
+  /** Both kinds of report in the last few wars (what puts them on the warning). */
+  recentReports: number;
+  /** Each kind in those last few wars, for Home's list. */
+  recentOutOfTurn: number;
+  recentEarlyNoAsk: number;
 }
 export interface StandingsResponse {
   rows: StandingRow[];
@@ -541,8 +550,26 @@ export interface SpendingOrderResponse {
   orders: SpendOrder[];
   /** Requests to spend early (before a snipe the member can't make) for this war. */
   early: EarlySpendRequest[];
+  /** Leaders' reports of spending out of turn or early without asking, this war (by its Day 1–7). Everyone sees them. */
+  reports: SpendReport[];
+  /** Leaders only: the Fight Days of this war that can be reported so far, per line. */
+  reportDays?: Record<SpendResource, number[]>;
   /** Leaders only: the Discord forum post (in a save week, the one save week post), and whether early spend requests show in Discord. */
   post?: { enabled: boolean; configured: boolean; openDays: number[]; savePostUp: boolean; earlyDiscord: boolean };
+}
+/** Why a leader reported someone: spent before their turn in the order, or spent early without an approved request. */
+export type SpendReportReason = "order" | "early";
+/** A leader's report that a member broke the Spending Order. Public, like strikes and black marks. */
+export interface SpendReport {
+  id: string;
+  /** The war, by the Monday before its Day 1. */
+  week: string;
+  day: number;
+  resource: SpendResource;
+  member: Member;
+  reason: SpendReportReason;
+  reportedBy: string | null;
+  reportedAt: string;
 }
 export type EarlySpendStatus = "pending" | "approved" | "declined" | "cancelled";
 /**

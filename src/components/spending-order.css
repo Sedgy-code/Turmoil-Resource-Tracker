@@ -145,3 +145,20 @@
   .app-shell table.spend-table > tbody > tr > .spend-check-cell { grid-column: 1 / -1; }
   .spend-post { padding: 14px; }
 }
+
+/* Leaders' reports of spending out of turn or early without asking: public. */
+.spend-tag.reported { gap: 3px; background: color-mix(in srgb, var(--danger) 14%, var(--bg)); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--bg)); }
+.spend-reports { margin: 0 14px 12px; padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border)); background: color-mix(in srgb, var(--danger) 6%, transparent); }
+.spend-reports h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; }
+.spend-reports ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.spend-reports li { display: flex; align-items: center; gap: 8px; }
+.spend-reports .spend-report-text { flex: 1; min-width: 0; }
+.spend-reports li > button { flex: 0 0 auto; min-height: 36px; padding: 6px 10px; }
+.spend-reports li small { display: block; opacity: 0.7; font-size: 12px; }
+.spend-report-form { display: grid; gap: 10px; margin-top: 8px; }
+.spend-report-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 650; }
+.spend-report-form select { min-height: 40px; }
+.spend-report-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.spend-report-form legend { font-size: 13px; font-weight: 650; margin-bottom: 4px; }
+.spend-report-form .spend-report-reason { display: flex; align-items: center; gap: 8px; font-weight: 500; min-height: 36px; }
+@media (max-width: 640px) { .spend-reports { margin-inline: 10px; } }
