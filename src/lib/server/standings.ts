@@ -1,5 +1,5 @@
-import { currentWeek } from "../resources";
-import type { Member, StandingRow, StandingsResponse } from "../types";
+import { currentWeek, RESOURCE_FIELDS, type ResourceValues } from "../resources";
+import type { Member, ResourceChange, StandingRow, StandingsResponse } from "../types";
 import { warBoost } from "../war";
 import { database, type Database, type SqlConnection } from "./db";
 import { hoardingData, versionEntry, warValue } from "./hoarding";
@@ -9,6 +9,16 @@ import { activeMember } from "./spending-order";
 import { hasBlackMark, saveWeeks, weekBreakdown } from "./war-days";
 
 const DAY = 24 * 60 * 60 * 1000;
+
+interface Point { at: number; value: number; resources: ResourceValues }
+
+/** Each resource that went up or down between two saves, biggest change first. Vials are left out: they have their own plan. */
+export function resourceChanges(before: ResourceValues, after: ResourceValues): ResourceChange[] {
+  return RESOURCE_FIELDS.map(({ key }) => key).filter((key) => key !== "potions")
+    .map((key) => ({ key, amount: Math.round((after[key] ?? 0) - (before[key] ?? 0)) }))
+    .filter((item) => item.amount !== 0)
+    .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+}
 /** A drop of at least this share of the pile counts as spending (the same as the leaders' page). */
 const SPEND_THRESHOLD = 0.05;
 /** How long after a save week ends its "spent in the save week" flag stays up. */
@@ -32,14 +42,14 @@ export async function standingsData(connection: SqlConnection, now = new Date())
   const boost = warBoost(settings.warTech, null);
 
   // Every save, as war points over time.
-  const history = new Map<string, { at: number; value: number }[]>();
+  const history = new Map<string, Point[]>();
   for (const row of await connection.query("SELECT * FROM bank_versions ORDER BY member_id, updated_at, id")) {
     const entry = versionEntry(row);
     const id = String(row.member_id);
-    history.set(id, [...(history.get(id) ?? []), { at: new Date(entry.updatedAt).getTime(), value: warValue(entry, settings.warRates, boost) }]);
+    history.set(id, [...(history.get(id) ?? []), { at: new Date(entry.updatedAt).getTime(), value: warValue(entry, settings.warRates, boost), resources: entry.resources }]);
   }
-  const lastBefore = (points: { at: number; value: number }[], time: number) => [...points].reverse().find((point) => point.at < time) ?? null;
-  const lastIn = (points: { at: number; value: number }[], from: number, to: number) => [...points].reverse().find((point) => point.at >= from && point.at < to) ?? null;
+  const lastBefore = (points: Point[], time: number) => [...points].reverse().find((point) => point.at < time) ?? null;
+  const lastIn = (points: Point[], from: number, to: number) => [...points].reverse().find((point) => point.at >= from && point.at < to) ?? null;
 
   // This week (from Monday 00:00 UTC) against last week's last save.
   const weekStart = Date.parse(`${currentWeek(now)}T00:00:00Z`);
@@ -68,10 +78,14 @@ export async function standingsData(connection: SqlConnection, now = new Date())
     const lastWeek = lastBefore(points, weekStart);
     const thisWeek = lastIn(points, weekStart, Infinity);
     let saveWeekSpent: number | null = null;
+    let saveWeekItems: ResourceChange[] = [];
     if (saveWeek) {
       const before = lastBefore(points, saveStart);
       const after = lastIn(points, saveStart, saveStart + 7 * DAY);
-      if (before && after && before.value > 0 && after.value < before.value * (1 - SPEND_THRESHOLD)) saveWeekSpent = before.value - after.value;
+      if (before && after && before.value > 0 && after.value < before.value * (1 - SPEND_THRESHOLD)) {
+        saveWeekSpent = before.value - after.value;
+        saveWeekItems = resourceChanges(before.resources, after.resources).filter((item) => item.amount < 0);
+      }
     }
     return {
       member: row.member,
@@ -80,7 +94,10 @@ export async function standingsData(connection: SqlConnection, now = new Date())
       lowContributions: row.low?.lowContributions ?? false,
       war: row.war,
       weekChange: lastWeek && thisWeek ? thisWeek.value - lastWeek.value : null,
+      weekItems: lastWeek && thisWeek ? resourceChanges(lastWeek.resources, thisWeek.resources) : [],
+      weekPercent: lastWeek && thisWeek && lastWeek.value > 0 ? Math.round(((thisWeek.value - lastWeek.value) / lastWeek.value) * 100) : null,
       saveWeekSpent,
+      saveWeekItems,
       strikes: strikes.get(row.member.id) ?? 0,
       blackMarks: blackMarks.get(row.member.id) ?? 0,
     };

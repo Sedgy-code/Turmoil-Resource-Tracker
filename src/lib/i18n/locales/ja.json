@@ -1665,5 +1665,14 @@
  "Leaders are watching": "リーダーが見ています",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "あなたは「もっと頑張ろう」リストに入っています。戦争スコアが標準的なメンバーを大きく下回っています。戦闘日にもっとスコアを稼いでください。改善しない場合、クランから外される可能性があります。",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "あなたは「ため込み」リストに入っています。多く持っているのに戦争でほとんど使っていません。戦闘日に使ってください。改善しない場合、クランから外される可能性があります。",
- "This stays here until you’re off the list.": "この表示はリストから外れるまで残ります。"
+ "This stays here until you’re off the list.": "この表示はリストから外れるまで残ります。",
+ "(avg {points} war points a war)": "（1戦平均 {points} 戦争ポイント）",
+ "No change": "変化なし",
+ "Resources since last week:": "先週からの資源：",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "戦争スコアは各戦争をクランの中央値と比べたものです（100% = 標準）。各メンバーの加入以降のすべての戦争が対象です。「先週からの資源」は、先週最後の保存と最新の保存の間で増減したものを示します。",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "戦争スコア：標準的なメンバーと比べた戦争ポイント（100% = 標準）。良い貯蓄者：多く貯めて戦争で使う人。ため込み：増え続けるのに戦争でほとんど使われない大量の資源。",
+ "War score: {percent}% of a typical member": "戦争スコア：標準的なメンバーの {percent}%",
+ "Your resources since last week:": "先週からのあなたの資源：",
+ "bottom quarter in {count} of {total} wars": "{total} 戦中 {count} 戦で下位25%",
+ "low for {count} wars in a row, since {date}": "{count} 戦連続で低い（{date} から）"
 }

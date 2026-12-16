@@ -1665,5 +1665,14 @@
  "Leaders are watching": "หัวหน้ากำลังจับตาดู",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "คุณอยู่ในรายชื่อ “ต้องพัฒนา” คะแนนสงครามของคุณต่ำกว่าสมาชิกทั่วไปมาก ทำคะแนนให้มากขึ้นในวันต่อสู้ ไม่เช่นนั้นคุณอาจถูกนำออกจากแคลน",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "คุณอยู่ในรายชื่อ “กักตุน” คุณมีทรัพยากรมากแต่แทบไม่ใช้ในสงคราม ใช้มันในวันต่อสู้ ไม่เช่นนั้นคุณอาจถูกนำออกจากแคลน",
- "This stays here until you’re off the list.": "ข้อความนี้จะอยู่ที่นี่จนกว่าคุณจะหลุดจากรายชื่อ"
+ "This stays here until you’re off the list.": "ข้อความนี้จะอยู่ที่นี่จนกว่าคุณจะหลุดจากรายชื่อ",
+ "(avg {points} war points a war)": "(เฉลี่ย {points} คะแนนสงครามต่อสงคราม)",
+ "No change": "ไม่เปลี่ยนแปลง",
+ "Resources since last week:": "ทรัพยากรตั้งแต่สัปดาห์ที่แล้ว:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "คะแนนสงครามเทียบแต่ละสงครามกับคะแนนกลางของแคลน (100% = ปกติ) ทุกสงครามตั้งแต่สมาชิกแต่ละคนเข้าร่วม “ทรัพยากรตั้งแต่สัปดาห์ที่แล้ว” แสดงสิ่งที่เพิ่มขึ้นหรือลดลงระหว่างการบันทึกล่าสุดของสัปดาห์ที่แล้วกับครั้งล่าสุด",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "คะแนนสงคราม: คะแนนสงครามของเขาเทียบกับสมาชิกทั่วไป (100% = ปกติ) นักเก็บที่ดี: เก็บไว้มากและใช้ในสงคราม กักตุน: กองใหญ่ที่โตขึ้นเรื่อย ๆ และแทบไม่ใช้ในสงคราม",
+ "War score: {percent}% of a typical member": "คะแนนสงคราม: {percent}% ของสมาชิกทั่วไป",
+ "Your resources since last week:": "ทรัพยากรของคุณตั้งแต่สัปดาห์ที่แล้ว:",
+ "bottom quarter in {count} of {total} wars": "อยู่ในกลุ่มล่างสุด 25% ใน {count} จาก {total} สงคราม",
+ "low for {count} wars in a row, since {date}": "ต่ำติดต่อกัน {count} สงคราม ตั้งแต่ {date}"
 }

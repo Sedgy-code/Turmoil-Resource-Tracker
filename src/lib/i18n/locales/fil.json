@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Nagbabantay ang mga leader",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Nasa listahan ka ng “Kailangang humusay”: malayo sa karaniwang miyembro ang mga war score mo. Mag-score pa sa Fight Days, o baka matanggal ka sa clan.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Nasa listahan ka ng “Nag-iipon nang sobra”: marami kang hawak pero halos hindi mo ginagamit sa war. Gastusin ito sa Fight Days, o baka matanggal ka sa clan.",
- "This stays here until you’re off the list.": "Mananatili ito rito hanggang wala ka na sa listahan."
+ "This stays here until you’re off the list.": "Mananatili ito rito hanggang wala ka na sa listahan.",
+ "(avg {points} war points a war)": "(avg {points} war points bawat war)",
+ "No change": "Walang pagbabago",
+ "Resources since last week:": "Resources mula noong nakaraang linggo:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Ikinukumpara ng war score ang bawat war sa gitnang score ng clan (100% = karaniwan), sa lahat ng war mula nang sumali ang bawat miyembro. Ipinapakita ng “Resources mula noong nakaraang linggo” kung ano ang tumaas o bumaba mula sa huli nilang save noong nakaraang linggo hanggang sa pinakabago.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "War score: ang war points nila kumpara sa karaniwang miyembro (100% = karaniwan). Good saver: malaki ang ipon at ginagamit sa war. Nag-iipon nang sobra: malaking ipon na patuloy na lumalaki at halos hindi ginagamit sa war.",
+ "War score: {percent}% of a typical member": "War score: {percent}% ng karaniwang miyembro",
+ "Your resources since last week:": "Ang resources mo mula noong nakaraang linggo:",
+ "bottom quarter in {count} of {total} wars": "nasa pinakamababang quarter sa {count} sa {total} na war",
+ "low for {count} wars in a row, since {date}": "mababa sa {count} sunod-sunod na war, mula {date}"
 }

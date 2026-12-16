@@ -45,8 +45,14 @@ export function warStanding(wars: WarRecord[], memberId: string, joinedFrom: num
     const points = pointsIn(war);
     return points <= 0 || war.scores.filter((score) => score < points).length < war.scores.length * 0.25;
   }).length;
+  // How long they've been low: the latest wars in a row under half of typical, and when that run began.
+  let lowStreak = 0;
+  while (lowStreak < shares.length && shares[lowStreak] < LOW_SCORE) lowStreak++;
   return {
     counted: mine.length,
+    lowStreak,
+    lowSince: lowStreak ? mine[lowStreak - 1].starts : null,
+    averagePoints: average(mine.map(pointsIn)),
     played: mine.filter((war) => pointsIn(war) > 0).length,
     score: average(shares),
     recentScore: average(shares.slice(0, RECENT_WARS)),

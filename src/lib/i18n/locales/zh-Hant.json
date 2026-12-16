@@ -1665,5 +1665,14 @@
  "Leaders are watching": "領導們在關注",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "你在公會的「需要加把勁」名單上：你的戰爭得分遠低於一般成員。請在戰鬥日多拿分，否則你可能會被移出公會。",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "你在公會的「囤積」名單上：你持有很多資源，卻幾乎不在戰爭中使用。請在戰鬥日使用，否則你可能會被移出公會。",
- "This stays here until you’re off the list.": "在你離開名單之前，這則提示會一直顯示。"
+ "This stays here until you’re off the list.": "在你離開名單之前，這則提示會一直顯示。",
+ "(avg {points} war points a war)": "（每場平均 {points} 戰爭積分）",
+ "No change": "沒有變化",
+ "Resources since last week:": "自上週以來的資源：",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "戰爭得分把每場戰爭與公會的中位分比較（100% = 一般水準），涵蓋每位成員加入以來的所有戰爭。「自上週以來的資源」顯示從上週最後一次儲存到最近一次儲存之間增加或減少了什麼。",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "戰爭得分：與一般成員相比的戰爭積分（100% = 一般水準）。好儲蓄者：存了很多並在戰爭中使用。囤積：資源越來越多卻幾乎不在戰爭中使用。",
+ "War score: {percent}% of a typical member": "戰爭得分：一般成員的 {percent}%",
+ "Your resources since last week:": "你自上週以來的資源：",
+ "bottom quarter in {count} of {total} wars": "在 {total} 場中有 {count} 場位於後四分之一",
+ "low for {count} wars in a row, since {date}": "連續 {count} 場偏低，自 {date} 起"
 }

@@ -22,3 +22,12 @@
 .standings-alert h2 { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--danger); font-size: 17px; }
 .standings-alert p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.55; }
 .standings-alert .standings-alert-note { color: var(--muted); font-size: 12.5px; }
+.standings-me p { margin: 0; }
+.standings-me p + p { margin-top: 3px; font-size: 13.5px; }
+.standings-group { font-size: 14px; line-height: 1.5; color: var(--text); }
+.standings-group > strong.tone-bad { color: var(--danger); }
+.standings-group ul { margin: 2px 0 0; padding-inline-start: 18px; }
+.standings-group li { overflow-wrap: anywhere; }
+.standings-group .standings-more { list-style: none; color: var(--muted); }
+.standings-legend { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.standings-detail { color: var(--danger); }

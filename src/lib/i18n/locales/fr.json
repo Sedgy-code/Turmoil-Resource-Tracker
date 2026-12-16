@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Les chefs surveillent",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Tu es sur la liste « Doit s’améliorer » : tes scores de guerre sont bien en dessous de ceux d’un membre typique. Marque plus pendant les Jours de combat, sinon tu pourrais être retiré du clan.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Tu es sur la liste « Accumule » : tu possèdes beaucoup et l’utilises à peine en guerre. Dépense-le pendant les Jours de combat, sinon tu pourrais être retiré du clan.",
- "This stays here until you’re off the list.": "Ce message reste ici jusqu’à ce que tu ne sois plus sur la liste."
+ "This stays here until you’re off the list.": "Ce message reste ici jusqu’à ce que tu ne sois plus sur la liste.",
+ "(avg {points} war points a war)": "(moy. {points} points de guerre par guerre)",
+ "No change": "Aucun changement",
+ "Resources since last week:": "Ressources depuis la semaine dernière :",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Le score de guerre compare chaque guerre au score médian du clan (100 % = typique), sur toutes les guerres depuis l’arrivée de chaque membre. « Ressources depuis la semaine dernière » montre ce qui a augmenté ou baissé entre leur dernier enregistrement de la semaine dernière et le plus récent.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Score de guerre : leurs points de guerre comparés à ceux d’un membre typique (100 % = typique). Bon épargnant : garde une grosse réserve et l’utilise en guerre. Accumule : une grosse réserve qui continue de grossir et sert à peine en guerre.",
+ "War score: {percent}% of a typical member": "Score de guerre : {percent} % d’un membre typique",
+ "Your resources since last week:": "Tes ressources depuis la semaine dernière :",
+ "bottom quarter in {count} of {total} wars": "dans le dernier quart dans {count} guerres sur {total}",
+ "low for {count} wars in a row, since {date}": "faible depuis {count} guerres d’affilée, depuis le {date}"
 }

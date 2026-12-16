@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Die Anführer schauen hin",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Du stehst auf der Liste „Muss sich steigern“: Deine Kriegswertungen liegen weit unter denen eines typischen Mitglieds. Hol an den Kampftagen mehr Punkte, sonst kannst du aus dem Clan entfernt werden.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Du stehst auf der Liste „Hortet“: Du besitzt viel und setzt kaum etwas im Krieg ein. Gib es an den Kampftagen aus, sonst kannst du aus dem Clan entfernt werden.",
- "This stays here until you’re off the list.": "Dieser Hinweis bleibt, bis du nicht mehr auf der Liste stehst."
+ "This stays here until you’re off the list.": "Dieser Hinweis bleibt, bis du nicht mehr auf der Liste stehst.",
+ "(avg {points} war points a war)": "(Ø {points} Kriegspunkte pro Krieg)",
+ "No change": "Keine Änderung",
+ "Resources since last week:": "Ressourcen seit letzter Woche:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Die Kriegswertung vergleicht jeden Krieg mit dem mittleren Wert des Clans (100 % = typisch), über alle Kriege seit dem Beitritt. „Ressourcen seit letzter Woche“ zeigt, was zwischen der letzten Speicherung der Vorwoche und der neuesten gestiegen oder gesunken ist.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Kriegswertung: ihre Kriegspunkte im Vergleich zu einem typischen Mitglied (100 % = typisch). Guter Sparer: hat einen großen Vorrat und setzt ihn im Krieg ein. Hortet: ein großer Vorrat, der weiter wächst und kaum im Krieg eingesetzt wird.",
+ "War score: {percent}% of a typical member": "Kriegswertung: {percent} % eines typischen Mitglieds",
+ "Your resources since last week:": "Deine Ressourcen seit letzter Woche:",
+ "bottom quarter in {count} of {total} wars": "im unteren Viertel in {count} von {total} Kriegen",
+ "low for {count} wars in a row, since {date}": "seit {count} Kriegen in Folge niedrig, seit {date}"
 }

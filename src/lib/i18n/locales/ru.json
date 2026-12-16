@@ -1665,5 +1665,14 @@
  "Leaders are watching": "Лидеры следят",
  "You’re on the clan’s Needs to step up list: your war scores are well below a typical member’s. Score more on the Fight Days, or you may be removed from the clan.": "Вы в списке «Нужно подтянуться»: ваши очки войны намного ниже, чем у типичного участника. Набирайте больше в Боевые дни, иначе вас могут исключить из клана.",
  "You’re on the clan’s Hoarding list: you hold a lot and barely use it in wars. Spend it on the Fight Days, or you may be removed from the clan.": "Вы в списке «Копят»: у вас много ресурсов, но вы почти не тратите их в войнах. Тратьте их в Боевые дни, иначе вас могут исключить из клана.",
- "This stays here until you’re off the list.": "Это предупреждение останется, пока вы не выйдете из списка."
+ "This stays here until you’re off the list.": "Это предупреждение останется, пока вы не выйдете из списка.",
+ "(avg {points} war points a war)": "(в среднем {points} очков войны за войну)",
+ "No change": "Без изменений",
+ "Resources since last week:": "Ресурсы с прошлой недели:",
+ "War score compares each war with the clan’s middle score (100% = typical), across every war since each member joined. “Resources since last week” shows what went up or down between their last save last week and their latest save.": "Очки войны сравнивают каждую войну со средним результатом клана (100% = типично) по всем войнам с момента вступления. «Ресурсы с прошлой недели» показывают, что выросло или уменьшилось между последним сохранением прошлой недели и самым новым.",
+ "War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.": "Очки войны: их очки войны по сравнению с типичным участником (100% = типично). Хороший накопитель: держит большой запас и тратит его в войнах. Копит: большой запас, который растёт и почти не тратится в войнах.",
+ "War score: {percent}% of a typical member": "Очки войны: {percent}% от типичного участника",
+ "Your resources since last week:": "Ваши ресурсы с прошлой недели:",
+ "bottom quarter in {count} of {total} wars": "в нижней четверти в {count} из {total} войн",
+ "low for {count} wars in a row, since {date}": "низкий результат {count} войн подряд, с {date}"
 }
