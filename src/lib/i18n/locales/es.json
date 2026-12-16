@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "Todo el clan verá este reporte.",
  "Report": "Reportar",
  "Spent out of turn": "Gastó fuera de turno",
- "Spent early without asking": "Gastó antes sin pedir"
+ "Spent early without asking": "Gastó antes sin pedir",
+ "Show all {count} resources": "Ver los {count} recursos"
 }

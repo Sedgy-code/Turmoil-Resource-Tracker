@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "Klandaki herkes bu bildirimi görecek.",
  "Report": "Bildir",
  "Spent out of turn": "Sırası değilken harcadı",
- "Spent early without asking": "Sormadan erken harcadı"
+ "Spent early without asking": "Sormadan erken harcadı",
+ "Show all {count} resources": "{count} kaynağın hepsini göster"
 }

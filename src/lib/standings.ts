@@ -1,4 +1,4 @@
-import type { HoardingLevel, StandingRow } from "./types";
+import type { HoardingLevel, ResourceChange, StandingRow } from "./types";
 
 /** How a member is doing, as one short word everyone understands. */
 export const STANDING_LABELS: Record<HoardingLevel, string> = { high: "Hoarding", watch: "Keep an eye on", saver: "💰 Good saver", ok: "OK" };
@@ -31,4 +31,48 @@ export function watchReasons(row: Pick<StandingRow, "low" | "level" | "recentRep
   if (row.level === "high") reasons.push("hoarding");
   if ((row.recentReports ?? 0) >= REPORT_LIMIT) reasons.push("spending");
   return reasons;
+}
+
+/** A gain under this share of the clan's typical gain of that resource this week is small (amber). */
+export const SMALL_GAIN = 0.5;
+/** Members who must have gained a resource this week before "typical" means anything. */
+const TYPICAL_MIN = 3;
+
+/** The clan's typical (middle) gain of each resource this week, among members who gained some. */
+export function typicalGains(rows: Pick<StandingRow, "weekItems">[]): Map<string, number> {
+  const gains = new Map<string, number[]>();
+  for (const row of rows) for (const item of row.weekItems) if (item.amount > 0) gains.set(item.key, [...(gains.get(item.key) ?? []), item.amount]);
+  const typical = new Map<string, number>();
+  for (const [key, amounts] of gains) {
+    if (amounts.length < TYPICAL_MIN) continue;
+    const sorted = [...amounts].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    typical.set(key, sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2);
+  }
+  return typical;
+}
+
+/** Red for a loss, amber for a small gain, green for a real one. */
+export function changeTone(item: ResourceChange, typical?: Map<string, number>): "down" | "small" | "up" {
+  if (item.amount < 0) return "down";
+  const usual = typical?.get(item.key);
+  return usual !== undefined && item.amount < usual * SMALL_GAIN ? "small" : "up";
+}
+
+/** How many problems a member has: needs to step up, hoarding, broke the order, black marks, strikes. */
+function problems(row: StandingRow): number {
+  return [row.low, row.level === "high", (row.recentReports ?? 0) >= REPORT_LIMIT, row.blackMarks > 0, row.strikes > 0].filter(Boolean).length;
+}
+
+/**
+ * Worst first, so the clan sees who needs to change: anyone who spent in the save week at the top
+ * (biggest spend first), then the most problems, then the lowest war score. Members without wars yet go last.
+ */
+export function worstFirst<T extends StandingRow>(rows: T[]): T[] {
+  return [...rows].sort((a, b) =>
+    Number(b.saveWeekSpent !== null) - Number(a.saveWeekSpent !== null)
+    || (b.saveWeekSpent ?? 0) - (a.saveWeekSpent ?? 0)
+    || problems(b) - problems(a)
+    || (a.war.score ?? Infinity) - (b.war.score ?? Infinity)
+    || a.member.username.localeCompare(b.member.username));
 }

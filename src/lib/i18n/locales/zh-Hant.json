@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "全部落成員都會看到這則檢舉。",
  "Report": "檢舉",
  "Spent out of turn": "未按順序使用",
- "Spent early without asking": "未經同意提前使用"
+ "Spent early without asking": "未經同意提前使用",
+ "Show all {count} resources": "顯示全部 {count} 項資源"
 }

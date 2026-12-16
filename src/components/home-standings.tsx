@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Trophy } from "lucide-react";
 import { useLanguage, useT, type Translate } from "@/lib/i18n";
 import { formatWeek, numberFormat, RESOURCE_FIELDS } from "@/lib/resources";
-import { percentOfTypical, REPORT_WARS, standingGroups, STANDING_LABELS, watchReasons } from "@/lib/standings";
+import { changeTone, percentOfTypical, REPORT_WARS, typicalGains, standingGroups, STANDING_LABELS, watchReasons } from "@/lib/standings";
 import type { ResourceChange, StandingRow, StandingsResponse } from "@/lib/types";
 import "./standings.css";
 
@@ -19,16 +19,25 @@ export function signedPoints(value: number): string {
 
 const LABELS = new Map<string, string>(RESOURCE_FIELDS.map(({ key, label }) => [key, label]));
 
-/** The resources that changed, in the game's own words: "+20 Skill Tickets, −300 Hammers" (the biggest few). */
-export function changeList(items: ResourceChange[], t: Translate, max = 3): string {
-  const shown = items.slice(0, max).map((item) => `${signedPoints(item.amount)} ${t(LABELS.get(item.key) ?? item.key)}`).join(", ");
-  return items.length > max ? `${shown} ${t("+{count} more", { count: items.length - max })}` : shown;
+/** The resources that changed, with "+2 more" as a button that shows the rest. */
+export function ChangeList({ items, max = 3, typical }: { items: ResourceChange[]; max?: number; typical?: Map<string, number> }) {
+  const t = useT();
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, max);
+  const list = shown.map((item, index) => <span key={item.key}>{index > 0 && ", "}
+    <span className={`standings-change-${changeTone(item, typical)}`}>{signedPoints(item.amount)} {t(LABELS.get(item.key) ?? item.key)}</span></span>);
+  if (all || items.length <= max) return <span className="standings-changes">{list}</span>;
+  return <span className="standings-changes">{list}{" "}
+    <button type="button" className="standings-more-button" onClick={() => setAll(true)} aria-label={t("Show all {count} resources", { count: items.length })}>
+      {t("+{count} more", { count: items.length - max })}
+    </button></span>;
 }
 
 /** This week's change for one member: the resources, "No change", or "Not saved yet". */
-export function weekLine(row: StandingRow, t: Translate): string {
-  if (row.weekChange === null) return t("Not saved yet");
-  return row.weekItems.length ? changeList(row.weekItems, t) : t("No change");
+export function WeekChanges({ row, typical }: { row: StandingRow; typical?: Map<string, number> }) {
+  const t = useT();
+  if (row.weekChange === null) return <>{t("Not saved yet")}</>;
+  return row.weekItems.length ? <ChangeList items={row.weekItems} typical={typical} /> : <>{t("No change")}</>;
 }
 
 /** How little a low contributor adds, and for how long: "35% of typical (avg 410,000 war points), low for 6 wars in a row, since Nov 2, 2026". */
@@ -95,7 +104,7 @@ export function HomeStandings({ meId, report }: { meId: string; report: Standing
     const shown = rows.slice(0, SHOWN).map((row) => row.member.username).join(", ");
     return rows.length > SHOWN ? `${shown} ${t("+{count} more", { count: rows.length - SHOWN })}` : shown;
   };
-  const people = (label: string, rows: StandingRow[], detail: (row: StandingRow) => string) => rows.length > 0 && <div className="standings-group">
+  const people = (label: string, rows: StandingRow[], detail: (row: StandingRow) => ReactNode) => rows.length > 0 && <div className="standings-group">
     <strong className="tone-bad">{label}</strong>
     <ul>
       {rows.slice(0, SHOWN).map((row) => <li key={row.member.id}><b>{row.member.username}</b>: {detail(row)}</li>)}
@@ -107,12 +116,12 @@ export function HomeStandings({ meId, report }: { meId: string; report: Standing
     {mine && <div className="standings-me">
       <p><strong>{t("You")}</strong> · {mine.war.score === null ? t("No wars yet") : t("War score: {percent}% of a typical member", { percent: percentOfTypical(mine.war.score)! })}
         {" · "}{mine.low ? t("Needs to step up") : t(STANDING_LABELS[mine.level])}</p>
-      <p>{t("Your resources since last week:")} {weekLine(mine, t)}</p>
+      <p>{t("Your resources since last week:")} <WeekChanges row={mine} typical={typicalGains(report.rows)} /></p>
     </div>}
     {groups.top.length > 0 && <p className="standings-line tone-good"><strong>{t("Top contributors:")}</strong> {names(groups.top)}</p>}
     {people(t("Needs to step up:"), groups.stepUp, (row) => lowLine(row, t, language))}
     {groups.hoarding.length > 0 && <p className="standings-line tone-bad"><strong>{t("Hoarding:")}</strong> {names(groups.hoarding)}</p>}
-    {people(t("Spent in the save week:"), groups.spentInSaveWeek, (row) => row.saveWeekItems.length ? changeList(row.saveWeekItems, t) : signedPoints(-(row.saveWeekSpent ?? 0)))}
+    {people(t("Spent in the save week:"), groups.spentInSaveWeek, (row) => row.saveWeekItems.length ? <ChangeList items={row.saveWeekItems} /> : signedPoints(-(row.saveWeekSpent ?? 0)))}
     {people(t("Broke the Spending Order (last {wars} wars):", { wars: REPORT_WARS }), groups.reported, (row) => reportLine(row, t))}
     <p className="standings-legend">{t("War score: their war points against a typical member’s (100% = typical). Good saver: keeps a big pile and uses it in wars. Hoarding: a big pile that keeps growing and is barely used in wars.")}</p>
     <Link className="home-link" href="/standings">{t("See everyone")}<ArrowRight size={15} /></Link>

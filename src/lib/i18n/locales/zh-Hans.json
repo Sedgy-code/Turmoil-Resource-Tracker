@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "全部落成员都会看到这条举报。",
  "Report": "举报",
  "Spent out of turn": "未按顺序使用",
- "Spent early without asking": "未经同意提前使用"
+ "Spent early without asking": "未经同意提前使用",
+ "Show all {count} resources": "显示全部 {count} 项资源"
 }

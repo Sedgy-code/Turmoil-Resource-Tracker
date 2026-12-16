@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { Member, StandingRow } from "../src/lib/types";
-import { watchReasons } from "../src/lib/standings";
+import { changeTone, typicalGains, watchReasons, worstFirst } from "../src/lib/standings";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
 import { memberFromRow } from "../src/lib/server/mappers";
 import { setClanDays } from "../src/lib/server/war-days";
@@ -126,4 +126,33 @@ test("low contributors and hoarders get a warning on Home; everyone else doesn't
   assert.deepEqual(watchReasons(row(false, "watch")), []);
   assert.deepEqual(watchReasons(row(false, "saver")), []);
   assert.deepEqual(watchReasons(undefined), []);
+});
+
+test("gains well below the clan's typical gain of that resource are small (amber)", () => {
+  const rows: Pick<StandingRow, "weekItems">[] = [100, 200, 300, 400].map((amount) => ({ weekItems: [{ key: "hammers", amount }, { key: "skillTickets", amount: 5 }] }));
+  rows.push({ weekItems: [{ key: "mountKeys", amount: 3 }, { key: "hammers", amount: -50 }] });
+  const typical = typicalGains(rows);
+  assert.equal(typical.get("hammers"), 250);
+  assert.equal(typical.has("mountKeys"), false); // too few members gained some to say what's typical
+  assert.equal(changeTone({ key: "hammers", amount: 100 }, typical), "small");
+  assert.equal(changeTone({ key: "hammers", amount: 200 }, typical), "up");
+  assert.equal(changeTone({ key: "hammers", amount: -10 }, typical), "down");
+  assert.equal(changeTone({ key: "mountKeys", amount: 1 }, typical), "up");
+});
+
+test("the Standings list puts the worst first: save week spenders at the top", () => {
+  const row = (username: string, score: number | null, extra: Partial<StandingRow> = {}) => ({
+    member: { username } as Member, war: { score } as StandingRow["war"], low: false, level: "ok", saveWeekSpent: null,
+    recentReports: 0, blackMarks: 0, strikes: 0, ...extra,
+  }) as StandingRow;
+  const order = worstFirst([
+    row("Star", 1.8),
+    row("New", null),
+    row("Low", 0.3, { low: true }),
+    row("SmallSpend", 1.2, { saveWeekSpent: 100 }),
+    row("Hoarder", 0.9, { level: "high", strikes: 1 }),
+    row("BigSpend", 1.5, { saveWeekSpent: 900 }),
+    row("Middle", 1.0),
+  ]).map((item) => item.member.username);
+  assert.deepEqual(order, ["BigSpend", "SmallSpend", "Hoarder", "Low", "Middle", "Star", "New"]);
 });
