@@ -1694,5 +1694,10 @@
  "Report": "報告する",
  "Spent out of turn": "順番を守らずに使った",
  "Spent early without asking": "許可なく早く使った",
- "Show all {count} resources": "{count}件の資源をすべて表示"
+ "Show all {count} resources": "{count}件の資源をすべて表示",
+ "Sort by": "並べ替え",
+ "Worst first": "悪い順",
+ "Used most": "使った量が多い順",
+ "Gained most": "増えた量が多い順",
+ "{resource} since last week:": "先週からの{resource}："
 }

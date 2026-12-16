@@ -1694,5 +1694,10 @@
  "Report": "檢舉",
  "Spent out of turn": "未按順序使用",
  "Spent early without asking": "未經同意提前使用",
- "Show all {count} resources": "顯示全部 {count} 項資源"
+ "Show all {count} resources": "顯示全部 {count} 項資源",
+ "Sort by": "排序方式",
+ "Worst first": "最差的在前",
+ "Used most": "用得最多",
+ "Gained most": "增加最多",
+ "{resource} since last week:": "自上週以來的{resource}："
 }

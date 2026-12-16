@@ -1694,5 +1694,10 @@
  "Report": "Отметить",
  "Spent out of turn": "Потратил не в свою очередь",
  "Spent early without asking": "Потратил раньше без спроса",
- "Show all {count} resources": "Показать все ресурсы ({count})"
+ "Show all {count} resources": "Показать все ресурсы ({count})",
+ "Sort by": "Сортировать по",
+ "Worst first": "Сначала худшие",
+ "Used most": "Больше всех потратили",
+ "Gained most": "Больше всех прибавили",
+ "{resource} since last week:": "{resource} с прошлой недели:"
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { Member, StandingRow } from "../src/lib/types";
-import { changeTone, typicalGains, watchReasons, worstFirst } from "../src/lib/standings";
+import { byResource, changeTone, typicalGains, watchReasons, worstFirst } from "../src/lib/standings";
 import { initializeSchema, openDatabase, type Database } from "../src/lib/server/db";
 import { memberFromRow } from "../src/lib/server/mappers";
 import { setClanDays } from "../src/lib/server/war-days";
@@ -155,4 +155,14 @@ test("the Standings list puts the worst first: save week spenders at the top", (
     row("Middle", 1.0),
   ]).map((item) => item.member.username);
   assert.deepEqual(order, ["BigSpend", "SmallSpend", "Hoarder", "Low", "Middle", "Star", "New"]);
+});
+
+test("Standings can be sorted by one resource: who used the most, or gained the most", () => {
+  const row = (username: string, hammers: number | null) => ({
+    member: { username } as Member, weekChange: hammers === null ? null : 0,
+    weekItems: hammers ? [{ key: "hammers", amount: hammers }] : [],
+  }) as StandingRow;
+  const rows = [row("Gainer", 500), row("Unsaved", null), row("Spender", -900), row("Same", 0), row("Small", -10)];
+  assert.deepEqual(byResource(rows, "hammers", "used").map((item) => item.member.username), ["Spender", "Small", "Same", "Gainer", "Unsaved"]);
+  assert.deepEqual(byResource(rows, "hammers", "gained").map((item) => item.member.username), ["Gainer", "Same", "Small", "Spender", "Unsaved"]);
 });

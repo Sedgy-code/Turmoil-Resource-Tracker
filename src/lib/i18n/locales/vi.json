@@ -1694,5 +1694,10 @@
  "Report": "Báo cáo",
  "Spent out of turn": "Tiêu sai lượt",
  "Spent early without asking": "Tiêu sớm mà không xin phép",
- "Show all {count} resources": "Hiện tất cả {count} tài nguyên"
+ "Show all {count} resources": "Hiện tất cả {count} tài nguyên",
+ "Sort by": "Sắp xếp theo",
+ "Worst first": "Tệ nhất trước",
+ "Used most": "Dùng nhiều nhất",
+ "Gained most": "Tăng nhiều nhất",
+ "{resource} since last week:": "{resource} từ tuần trước:"
 }
