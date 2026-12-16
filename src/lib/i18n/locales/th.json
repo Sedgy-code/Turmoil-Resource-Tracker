@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "ทุกคนในแคลนจะเห็นรายงานนี้",
  "Report": "รายงาน",
  "Spent out of turn": "ใช้ไม่ตรงตาตัวเอง",
- "Spent early without asking": "ใช้ก่อนโดยไม่ขออนุญาต"
+ "Spent early without asking": "ใช้ก่อนโดยไม่ขออนุญาต",
+ "Show all {count} resources": "แสดงทรัพยากรทั้งหมด {count} รายการ"
 }

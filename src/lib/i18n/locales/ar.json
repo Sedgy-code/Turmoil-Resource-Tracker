@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "سيرى جميع أعضاء العشيرة هذا البلاغ.",
  "Report": "إبلاغ",
  "Spent out of turn": "أنفق خارج دوره",
- "Spent early without asking": "أنفق مبكرًا دون إذن"
+ "Spent early without asking": "أنفق مبكرًا دون إذن",
+ "Show all {count} resources": "عرض كل الموارد ({count})"
 }

@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "この報告はクラン全員に表示されます。",
  "Report": "報告する",
  "Spent out of turn": "順番を守らずに使った",
- "Spent early without asking": "許可なく早く使った"
+ "Spent early without asking": "許可なく早く使った",
+ "Show all {count} resources": "{count}件の資源をすべて表示"
 }

@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { useLanguage, useT } from "@/lib/i18n";
 import { RECENT_WARS } from "@/lib/low-contributors";
-import { percentOfTypical, standingGroups, STANDING_LABELS } from "@/lib/standings";
+import { percentOfTypical, standingGroups, typicalGains, worstFirst, STANDING_LABELS } from "@/lib/standings";
 import type { StandingRow, StandingsResponse } from "@/lib/types";
 import { MemberAvatar, MemberName } from "./member-identity";
-import { changeList, lowLine, signedPoints, weekLine } from "./home-standings";
+import { ChangeList, lowLine, signedPoints, WeekChanges } from "./home-standings";
 import "./hoarding-watch.css";
 import "./standings.css";
 
@@ -37,7 +37,8 @@ export function ClanStandings({ meId }: { meId: string }) {
     ? <><p>{t(error)}</p><button className="button primary" onClick={() => setTries((count) => count + 1)}>{t("Try again")}</button></>
     : <LoaderCircle size={24} className="spin" />}</section>;
   const groups = standingGroups(report.rows);
-  const shown: StandingRow[] = filter === "top" ? groups.top : filter === "stepUp" ? groups.stepUp : filter === "hoarding" ? groups.hoarding : filter === "reported" ? groups.reported : report.rows;
+  const usualGains = typicalGains(report.rows);
+  const shown: StandingRow[] = filter === "top" ? groups.top : filter === "stepUp" ? groups.stepUp : filter === "hoarding" ? worstFirst(groups.hoarding) : filter === "reported" ? groups.reported : worstFirst(report.rows);
   const typical = (score: number | null) => score === null ? "—" : t("{percent}% of typical", { percent: percentOfTypical(score)! });
   const tab = (key: Filter, label: string, count: number) =>
     <button className={filter === key ? "active" : ""} onClick={() => setFilter(key)}>{label}<span>{count}</span></button>;
@@ -67,9 +68,9 @@ export function ClanStandings({ meId }: { meId: string }) {
           <span>{t("All wars")} <b>{typical(row.war.score)}</b></span>
           <span>{t("Last {wars} wars", { wars: RECENT_WARS })} <b>{typical(row.war.recentScore)}</b></span>
         </p>
-        <p className="standings-facts"><span>{t("Resources since last week:")} <b className={row.weekChange !== null && row.weekChange < 0 ? "standings-loss" : undefined}>{weekLine(row, t)}</b></span></p>
+        <p className="standings-facts"><span>{t("Resources since last week:")} <b><WeekChanges row={row} typical={usualGains} /></b></span></p>
         {row.low && <p className="standings-facts standings-detail">{lowLine(row, t, language)}</p>}
-        {row.saveWeekSpent !== null && <p className="standings-facts standings-detail">{t("Spent in the save week:")} {row.saveWeekItems.length ? changeList(row.saveWeekItems, t, 6) : signedPoints(-row.saveWeekSpent)}</p>}
+        {row.saveWeekSpent !== null && <p className="standings-facts standings-detail">{t("Spent in the save week:")} {row.saveWeekItems.length ? <ChangeList items={row.saveWeekItems} max={6} /> : signedPoints(-row.saveWeekSpent)}</p>}
       </li>)}
     </ol>}
   </div>;

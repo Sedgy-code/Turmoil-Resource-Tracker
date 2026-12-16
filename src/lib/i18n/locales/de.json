@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "Alle im Clan sehen diese Meldung.",
  "Report": "Melden",
  "Spent out of turn": "Außer der Reihe ausgegeben",
- "Spent early without asking": "Früh ausgegeben, ohne zu fragen"
+ "Spent early without asking": "Früh ausgegeben, ohne zu fragen",
+ "Show all {count} resources": "Alle {count} Ressourcen zeigen"
 }

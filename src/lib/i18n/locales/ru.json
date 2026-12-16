@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "Весь клан увидит эту отметку.",
  "Report": "Отметить",
  "Spent out of turn": "Потратил не в свою очередь",
- "Spent early without asking": "Потратил раньше без спроса"
+ "Spent early without asking": "Потратил раньше без спроса",
+ "Show all {count} resources": "Показать все ресурсы ({count})"
 }

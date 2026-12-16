@@ -1693,5 +1693,6 @@
  "Everyone in the clan will see this report.": "Makikita ng buong clan ang report na ito.",
  "Report": "I-report",
  "Spent out of turn": "Gumastos nang hindi niya turn",
- "Spent early without asking": "Gumastos nang maaga nang hindi nagpaalam"
+ "Spent early without asking": "Gumastos nang maaga nang hindi nagpaalam",
+ "Show all {count} resources": "Ipakita ang lahat ng {count} resource"
 }
