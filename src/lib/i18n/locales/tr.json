@@ -1694,5 +1694,10 @@
  "Report": "Bildir",
  "Spent out of turn": "Sırası değilken harcadı",
  "Spent early without asking": "Sormadan erken harcadı",
- "Show all {count} resources": "{count} kaynağın hepsini göster"
+ "Show all {count} resources": "{count} kaynağın hepsini göster",
+ "Sort by": "Sırala",
+ "Worst first": "Önce en kötüler",
+ "Used most": "En çok harcayan",
+ "Gained most": "En çok kazanan",
+ "{resource} since last week:": "Geçen haftadan beri {resource}:"
 }

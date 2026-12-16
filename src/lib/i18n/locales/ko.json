@@ -1694,5 +1694,10 @@
  "Report": "신고",
  "Spent out of turn": "순서를 지키지 않고 사용",
  "Spent early without asking": "허락 없이 먼저 사용",
- "Show all {count} resources": "자원 {count}개 모두 보기"
+ "Show all {count} resources": "자원 {count}개 모두 보기",
+ "Sort by": "정렬",
+ "Worst first": "나쁜 순",
+ "Used most": "가장 많이 사용",
+ "Gained most": "가장 많이 증가",
+ "{resource} since last week:": "지난주 이후 {resource}:"
 }

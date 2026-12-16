@@ -38,3 +38,13 @@
 .standings-change-up { color: var(--emerald); }
 .standings-change-down { color: var(--danger); }
 .standings-change-small { color: var(--gold); }
+
+/* Sort Standings by one resource: who used or gained the most this week. */
+.standings-sort { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 10px 0 12px; }
+.standings-sort label { display: grid; gap: 4px; font-size: 13px; font-weight: 650; flex: 1 1 180px; }
+.standings-sort select { min-height: 42px; }
+.standings-sort-way { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.standings-sort-way button { min-height: 42px; padding: 0 14px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.standings-sort-way button[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+.standings-picked { font-size: 15px; }
+.standings-change-none { opacity: 0.7; }

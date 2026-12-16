@@ -1694,5 +1694,10 @@
  "Report": "Laporkan",
  "Spent out of turn": "Memakai di luar giliran",
  "Spent early without asking": "Memakai lebih awal tanpa izin",
- "Show all {count} resources": "Tampilkan semua {count} sumber daya"
+ "Show all {count} resources": "Tampilkan semua {count} sumber daya",
+ "Sort by": "Urutkan menurut",
+ "Worst first": "Terburuk dulu",
+ "Used most": "Paling banyak dipakai",
+ "Gained most": "Paling banyak bertambah",
+ "{resource} since last week:": "{resource} sejak minggu lalu:"
 }

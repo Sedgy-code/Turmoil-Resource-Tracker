@@ -1694,5 +1694,10 @@
  "Report": "Reportar",
  "Spent out of turn": "Gastó fuera de turno",
  "Spent early without asking": "Gastó antes sin pedir",
- "Show all {count} resources": "Ver los {count} recursos"
+ "Show all {count} resources": "Ver los {count} recursos",
+ "Sort by": "Ordenar por",
+ "Worst first": "Peores primero",
+ "Used most": "Más usado",
+ "Gained most": "Más ganado",
+ "{resource} since last week:": "{resource} desde la semana pasada:"
 }

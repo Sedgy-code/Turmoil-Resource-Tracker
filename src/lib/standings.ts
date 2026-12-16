@@ -76,3 +76,19 @@ export function worstFirst<T extends StandingRow>(rows: T[]): T[] {
     || (a.war.score ?? Infinity) - (b.war.score ?? Infinity)
     || a.member.username.localeCompare(b.member.username));
 }
+
+/** One resource's change this week for a member (0 when it didn't change); null when they haven't saved both weeks. */
+export function resourceChange(row: Pick<StandingRow, "weekChange" | "weekItems">, key: string): number | null {
+  if (row.weekChange === null) return null;
+  return row.weekItems.find((item) => item.key === key)?.amount ?? 0;
+}
+
+/** Sorted by one resource's change this week: who used the most (biggest drop first) or gained the most. Not saved yet goes last. */
+export function byResource<T extends StandingRow>(rows: T[], key: string, way: "used" | "gained"): T[] {
+  const sign = way === "used" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = resourceChange(a, key), y = resourceChange(b, key);
+    if (x === null || y === null) return Number(x === null) - Number(y === null) || a.member.username.localeCompare(b.member.username);
+    return sign * (x - y) || a.member.username.localeCompare(b.member.username);
+  });
+}

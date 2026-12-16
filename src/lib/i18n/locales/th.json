@@ -1694,5 +1694,10 @@
  "Report": "รายงาน",
  "Spent out of turn": "ใช้ไม่ตรงตาตัวเอง",
  "Spent early without asking": "ใช้ก่อนโดยไม่ขออนุญาต",
- "Show all {count} resources": "แสดงทรัพยากรทั้งหมด {count} รายการ"
+ "Show all {count} resources": "แสดงทรัพยากรทั้งหมด {count} รายการ",
+ "Sort by": "เรียงตาม",
+ "Worst first": "แย่ที่สุดก่อน",
+ "Used most": "ใช้มากที่สุด",
+ "Gained most": "เพิ่มมากที่สุด",
+ "{resource} since last week:": "{resource} ตั้งแต่สัปดาห์ที่แล้ว:"
 }

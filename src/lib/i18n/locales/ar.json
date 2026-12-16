@@ -1694,5 +1694,10 @@
  "Report": "إبلاغ",
  "Spent out of turn": "أنفق خارج دوره",
  "Spent early without asking": "أنفق مبكرًا دون إذن",
- "Show all {count} resources": "عرض كل الموارد ({count})"
+ "Show all {count} resources": "عرض كل الموارد ({count})",
+ "Sort by": "ترتيب حسب",
+ "Worst first": "الأسوأ أولًا",
+ "Used most": "الأكثر استخدامًا",
+ "Gained most": "الأكثر زيادة",
+ "{resource} since last week:": "{resource} منذ الأسبوع الماضي:"
 }

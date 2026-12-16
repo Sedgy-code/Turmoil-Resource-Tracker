@@ -1694,5 +1694,10 @@
  "Report": "I-report",
  "Spent out of turn": "Gumastos nang hindi niya turn",
  "Spent early without asking": "Gumastos nang maaga nang hindi nagpaalam",
- "Show all {count} resources": "Ipakita ang lahat ng {count} resource"
+ "Show all {count} resources": "Ipakita ang lahat ng {count} resource",
+ "Sort by": "Ayusin ayon sa",
+ "Worst first": "Pinakamalala muna",
+ "Used most": "Pinakamaraming nagamit",
+ "Gained most": "Pinakamaraming nadagdag",
+ "{resource} since last week:": "{resource} mula noong nakaraang linggo:"
 }
