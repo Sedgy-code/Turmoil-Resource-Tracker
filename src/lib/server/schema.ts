@@ -471,4 +471,16 @@ CREATE TABLE IF NOT EXISTS watch_messages (
   sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (member_id, week)
 );
+-- Leaders' reports that a member broke the Spending Order: spent out of turn, or early without an approved request. Public.
+CREATE TABLE IF NOT EXISTS spend_reports (
+  id TEXT PRIMARY KEY,
+  war_week DATE NOT NULL CHECK (EXTRACT(ISODOW FROM war_week) = 1),
+  war_day SMALLINT NOT NULL CHECK (war_day BETWEEN 1 AND 5),
+  resource TEXT NOT NULL CHECK (resource IN ('skills', 'pets', 'mounts')),
+  member_id TEXT NOT NULL REFERENCES app_members(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL CHECK (reason IN ('order', 'early')),
+  reported_by TEXT REFERENCES app_members(id),
+  reported_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (war_week, war_day, resource, member_id, reason)
+);
 `;

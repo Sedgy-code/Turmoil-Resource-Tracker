@@ -25,6 +25,7 @@ export function watchMessage(reasons: WatchReason[], link: string): string {
     "⚠️ **Turmoil leaders are watching**",
     ...(reasons.includes("low") ? ["You're on the clan's **Needs to step up** list: your war scores are well below a typical member's. Score more on the Fight Days."] : []),
     ...(reasons.includes("hoarding") ? ["You're on the clan's **Hoarding** list: you hold a lot and barely use it in wars. Spend it on the Fight Days."] : []),
+    ...(reasons.includes("spending") ? ["Leaders reported you more than once in the last 4 wars for spending out of turn or early without asking. Follow the **Spending Order**, and ask before you spend early."] : []),
     `Members who stay on the list may be removed from the clan. See where you stand: ${link}`,
     "If you think this is a mistake, message a leader.",
   ].join("\n");
@@ -34,7 +35,7 @@ export function watchMessage(reasons: WatchReason[], link: string): string {
 export function watchLeadershipMessage(names: string[], notMessaged: string[], base: string): string {
   return [
     "👀 **Weekly warnings sent**",
-    `Members on the Needs to step up or Hoarding list got a private warning: ${names.join(", ")}`,
+    `Members on the Needs to step up or Hoarding list, or reported for the Spending Order, got a private warning: ${names.join(", ")}`,
     ...(notMessaged.length ? [`Couldn't send a private message to: ${notMessaged.join(", ")}`] : []),
     `Standings → ${base}/standings`,
   ].join("\n");

@@ -5,6 +5,7 @@ import { database, type Database, type SqlConnection } from "./db";
 import { hoardingData, versionEntry, warValue } from "./hoarding";
 import { strikeCounts } from "./leadership";
 import { getSettings } from "./settings";
+import { reportCounts } from "./spend-reports";
 import { activeMember } from "./spending-order";
 import { hasBlackMark, saveWeeks, weekBreakdown } from "./war-days";
 
@@ -72,6 +73,7 @@ export async function standingsData(connection: SqlConnection, now = new Date())
     }
   }
   const strikes = await strikeCounts(connection);
+  const reports = await reportCounts(connection, now);
 
   const rows: StandingRow[] = report.rows.map((row) => {
     const points = history.get(row.member.id) ?? [];
@@ -100,6 +102,11 @@ export async function standingsData(connection: SqlConnection, now = new Date())
       saveWeekItems,
       strikes: strikes.get(row.member.id) ?? 0,
       blackMarks: blackMarks.get(row.member.id) ?? 0,
+      outOfTurn: reports.get(row.member.id)?.order ?? 0,
+      earlyNoAsk: reports.get(row.member.id)?.early ?? 0,
+      recentReports: reports.get(row.member.id)?.recent ?? 0,
+      recentOutOfTurn: reports.get(row.member.id)?.recentOrder ?? 0,
+      recentEarlyNoAsk: reports.get(row.member.id)?.recentEarly ?? 0,
     };
   });
   // Best war score first; members without wars yet at the end.

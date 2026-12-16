@@ -1,4 +1,5 @@
 import { currentWeek } from "../resources";
+import { reportDaysNow, reportsFor, reportWeek } from "./spend-reports";
 import { earlySpendsFor } from "./early-spend-store";
 import { buildOrder, orderDay, orderWeek, resourcesOnDay, SPEND_INFO, SPEND_RESOURCES } from "../spending-order";
 import type { AscendCheck, AscensionPillar, EarlySpendRequest, Member, ResourceEntry, SpendOrder, SpendResource, SpendingOrderResponse, SpendingPostEmbed, SpendingPostPreview, WarActivity, WarRates, WarTech } from "../types";
@@ -210,7 +211,8 @@ export async function getSpendingOrder(actor: Member, db?: Database | SqlConnect
     saveWeek: context.saveWeek,
     orders: buildOrders(context),
     early: context.early,
-    ...(me.role === "ADMIN" ? { post: {
+    reports: await reportsFor(connection, reportWeek(now)),
+    ...(me.role === "ADMIN" ? { reportDays: await reportDaysNow(connection, now), post: {
       enabled: context.settings.postEnabled, configured: !!botToken() && !!channelId(), openDays: await openPostDays(connection, context.week),
       savePostUp: await savePosted(connection, context.week, true), earlyDiscord: context.settings.earlyDiscord,
     } } : {}),
