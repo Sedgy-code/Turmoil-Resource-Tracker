@@ -19,6 +19,7 @@ import { announceSnipeAnswered, displaySnipeTitle } from "@/lib/snipe-day";
 import { CoinStack } from "./home-icons";
 import { PILLAR_ICONS, VialIcon } from "./resource-icons";
 import { MemberAvatar } from "./member-identity";
+import { HomeStandings } from "./home-standings";
 import { NextWarVote } from "./next-war-vote";
 import { todayAdvice, useClanDayVotes, useClanDays, useNow, type TodayTone } from "./war-week";
 import "./home-week.css";
@@ -282,6 +283,8 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
         </li>}
       </ol>}
     </section>
+    {/* Where you and everyone else stand: the clan keeps itself on track. */}
+    <HomeStandings meId={me.id} />
   </div>;
 }
 

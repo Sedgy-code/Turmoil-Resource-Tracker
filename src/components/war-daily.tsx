@@ -110,7 +110,7 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
         </th>)}
         {header("on", t("On Fight Days"))}
         {header("other", t("Other days"))}
-        {admin && <th>{t("Black mark")}</th>}
+        <th>{t("Black mark")}</th>
       </tr></thead>
       <tbody>{rows.map((row) => <tr key={keyOf(row)} {...fold.row(keyOf(row), mine(row) ? "row-me" : undefined)}>
         <td className="stack-title">{row.member
@@ -122,7 +122,7 @@ function WarDayTable({ report, meId, admin }: { report: WarDayReport; meId?: str
         </td>)}
         <td className="war-points stack-key" data-label={t("On Fight Days")}>{picked ? numberFormat(row.onClanDays) : "—"}</td>
         <td className={row.otherDays ? "war-offday" : undefined} data-label={t("Other days")}>{picked ? numberFormat(row.otherDays) : "—"}</td>
-        {admin && <td data-label={t("Black mark")}>{row.blackMark ? <span className="hoard-level hoard-level-high">{t("Black mark")}</span> : "—"}</td>}
+        <td data-label={t("Black mark")}>{row.blackMark ? <span className="hoard-level hoard-level-high">{t("Black mark")}</span> : "—"}</td>
         {fold.toggleCell(keyOf(row))}
       </tr>)}</tbody>
     </table></div>;

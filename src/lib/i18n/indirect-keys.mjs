@@ -126,7 +126,7 @@ export const INDIRECT_KEYS = [
   // War plan vials choices (src/components/war-plan-form.tsx VIALS_CHOICES)
   "Donate all", "Donate X", "Hold all donations",
   // Five tabs (src/components/tracker.tsx SECTIONS) and the Me, Clan and Status pages
-  "Clan", "Me", "Rankings", "Status board", "Weekly History", "War Results", "Reward Shop", "My Resources",
+  "Clan", "Me", "Rankings", "Standings", "Status board", "Weekly History", "War Results", "Reward Shop", "My Resources",
   // Clan words explained by the "?" (src/components/first-visit.tsx TERMS)
   "Fight Day", "A war day leadership picked for spending. Everyone spends on the same days, so the clan’s points add up.",
   "Hold", "Today isn’t a Fight Day. Keep your resources and spend them on the next Fight Day.",

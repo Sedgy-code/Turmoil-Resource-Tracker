@@ -4,7 +4,7 @@
  * other pages as tabs at the top. Members have no ☰ menu on phones (leaders do), so every page a
  * member can open has to be one of those tabs.
  */
-export type View = "dashboard" | "resources" | "members" | "weeks" | "war" | "warWeek" | "spending" | "snipes" | "store" | "hoarding" | "warResults" | "vials" | "ranking" | "settings" | "tech" | "builds" | "clan" | "me" | "status" | "discordPosts";
+export type View = "dashboard" | "resources" | "members" | "weeks" | "war" | "warWeek" | "spending" | "snipes" | "store" | "hoarding" | "warResults" | "vials" | "ranking" | "settings" | "tech" | "builds" | "clan" | "me" | "status" | "discordPosts" | "standings";
 export type Section = "home" | "resources" | "war" | "snipes" | "clan" | "builds" | "me" | "leadership";
 export type Role = "ADMIN" | "MEMBER";
 
@@ -30,6 +30,7 @@ export const VIEW_HREF: Record<View, string> = {
   me: "/me",
   status: "/status",
   discordPosts: "/discord-posts",
+  standings: "/standings",
 };
 export const VIEWS = Object.keys(VIEW_HREF) as View[];
 
@@ -59,7 +60,7 @@ export const SECTIONS: NavSection[] = [
   { section: "resources", label: "My Resources", short: "Resources", tabs: [{ view: "resources", label: "My Resources" }] },
   { section: "war", label: "War", short: "War", tabs: [{ view: "warWeek", label: "This Week" }, { view: "spending", label: "Spending Order" }, { view: "war", label: "Points Calculator" }] },
   { section: "snipes", label: "Snipes", short: "Snipes", tabs: [{ view: "snipes", label: "Snipes" }] },
-  { section: "clan", label: "Clan", short: "Clan", tabs: [{ view: "clan", label: "Rankings" }, { view: "warResults", label: "War Results" }, { view: "vials", label: "Vials" }, { view: "tech", label: "Clan Tech" }, { view: "weeks", label: "Weekly History" }] },
+  { section: "clan", label: "Clan", short: "Clan", tabs: [{ view: "clan", label: "Rankings" }, { view: "standings", label: "Standings" }, { view: "warResults", label: "War Results" }, { view: "vials", label: "Vials" }, { view: "tech", label: "Clan Tech" }, { view: "weeks", label: "Weekly History" }] },
   { section: "builds", label: "Builds", short: "Builds", shortcut: true, tabs: [{ view: "builds", label: "Builds" }] },
   { section: "me", label: "Me", short: "Me", tabs: [{ view: "me", label: "Me" }, { view: "store", label: "Reward Shop" }, { view: "builds", label: "Builds" }] },
   { section: "leadership", label: "Leadership", short: "Leadership", admin: true, tabs: [{ view: "status", label: "Status board" }, { view: "members", label: "Members" }, { view: "ranking", label: "Ranking" }, { view: "hoarding", label: "Player Resource Management" }, { view: "discordPosts", label: "Discord Posts" }, { view: "settings", label: "Settings" }] },

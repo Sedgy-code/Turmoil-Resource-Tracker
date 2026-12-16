@@ -10,7 +10,7 @@ import { AscendPrompt } from "./ascend-prompt";
 import { SpendingOrder } from "./spending-order";
 import { HomeGreeting, HomeWeek } from "./home-week";
 import {
-  Builds, ClanRankings, ClanTech, ClanTotals, ContributionRanking, DashboardSkeleton, DewStore, HoardingWatch,
+  Builds, ClanRankings, ClanStandings, ClanTech, ClanTotals, ContributionRanking, DashboardSkeleton, DewStore, HoardingWatch,
   LeadershipSettings, MembersManager, StatusBoard, WarPlanner, WarResults, WeeklyHistory, preloadScreen, useBackgroundScreens,
 } from "./lazy-screens";
 import dynamic from "next/dynamic";
@@ -136,6 +136,7 @@ const viewNames = {
   me: "Me",
   status: "Status board",
   discordPosts: "Discord Posts",
+  standings: "Standings",
 };
 /** The menus themselves are in src/lib/navigation.ts; these are their pictures. */
 const SECTION_ICONS: Record<Section, Icon> = {
@@ -582,6 +583,7 @@ function TrackerApp({ view }: { view: View }) {
                       : view === "me" ? "Your numbers, your Clan Points and your settings."
                       : view === "status" ? "Every member’s week at a glance. Remind the ones who haven’t saved."
                       : view === "settings" ? "Clan Hub settings for leadership."
+                      : view === "standings" ? "Who carries the clan in wars, who needs to step up, and who’s hoarding."
                       : view === "discordPosts" ? "The #about-us and guide posts in Discord. Check each one before it goes out."
                       : view === "hoarding" ? "Who’s hoarding, who saves well, and who adds the least in wars. Only admins can see this page."
                       : view === "warResults" ? "Final clan war scores, read from the end-of-war screenshots."
@@ -696,6 +698,8 @@ function TrackerApp({ view }: { view: View }) {
             <Builds notify={notify} />
           ) : data && view === "settings" ? (
             <LeadershipSettings />
+          ) : data && view === "standings" ? (
+            <ClanStandings meId={user.id} />
           ) : data && view === "discordPosts" ? (
             <GuidePosts notify={notify} />
           ) : data && view === "hoarding" ? (
