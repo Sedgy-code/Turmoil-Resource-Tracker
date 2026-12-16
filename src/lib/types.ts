@@ -237,6 +237,33 @@ export interface HoardingRow {
 }
 export interface HoardingResponse { typicalWarValue: number; rows: HoardingRow[]; rules: HoardingRules; measuredWars: number; generatedAt: string }
 
+/** One member on the clan's Standings, which every member can see (no leader notes or rules). */
+export interface StandingRow {
+  member: Member;
+  /** Hoarding, keep an eye on, good saver or OK, as on the leaders' page. */
+  level: HoardingLevel;
+  /** On the leaders' low contributor list: "Needs to step up". */
+  low: boolean;
+  /** Plays almost every war but still scores low. */
+  lowContributions: boolean;
+  war: WarStanding;
+  /** War points of their latest save this week against last week's last save; null when either is missing. */
+  weekChange: number | null;
+  /** War points their pile dropped during the latest save week; null when it didn't (or there's no recent save week). */
+  saveWeekSpent: number | null;
+  /** Active strikes. */
+  strikes: number;
+  /** Wars where more than the allowed share of their war points came on days that weren't Fight Days. */
+  blackMarks: number;
+}
+export interface StandingsResponse {
+  rows: StandingRow[];
+  /** The latest save week still shown (by its Monday), if any. */
+  saveWeek: string | null;
+  measuredWars: number;
+  generatedAt: string;
+}
+
 export interface WarResultPoint { position: number; gameName: string; memberId: string | null; points: number }
 export interface WarResult {
   id: string;

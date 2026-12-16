@@ -464,4 +464,11 @@ CREATE TABLE IF NOT EXISTS discord_guide_posts (
   posted_by TEXT REFERENCES app_members(id) ON DELETE SET NULL,
   posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- The weekly private warning to members on the Needs to step up or Hoarding list: one per member per week.
+CREATE TABLE IF NOT EXISTS watch_messages (
+  member_id TEXT NOT NULL REFERENCES app_members(id) ON DELETE CASCADE,
+  week DATE NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (member_id, week)
+);
 `;

@@ -18,6 +18,7 @@ import { dashboardResources } from "./war-resources";
 const code = {
   builds: screenCode(() => import("./builds")),
   clanRankings: screenCode(() => import("./clan-rankings")),
+  clanStandings: screenCode(() => import("./clan-standings")),
   clanTech: screenCode(() => import("./clan-tech")),
   contributionRanking: screenCode(() => import("./contribution-ranking")),
   dewStore: screenCode(() => import("./dew-store")),
@@ -40,6 +41,7 @@ const PAGE_CODE: Partial<Record<View, ScreenCode<unknown>>> = {
   war: code.warPlanner,
   store: code.dewStore,
   clan: code.clanRankings,
+  standings: code.clanStandings,
   status: code.statusBoard,
   members: code.membersManager,
   ranking: code.contributionRanking,
@@ -86,6 +88,7 @@ export const Builds = lazyScreen(code.builds, (module) => module.Builds);
 export const ClanRankings = lazyScreen(code.clanRankings, (module) => module.ClanRankings);
 /** The clan totals on Home when it shows a past week. */
 export const ClanTotals = lazyScreen(code.clanRankings, (module) => module.ClanTotals);
+export const ClanStandings = lazyScreen(code.clanStandings, (module) => module.ClanStandings);
 export const ClanTech = lazyScreen(code.clanTech, (module) => module.ClanTech);
 export const ContributionRanking = lazyScreen(code.contributionRanking, (module) => module.ContributionRanking);
 export const DewStore = lazyScreen(code.dewStore, (module) => module.DewStore);

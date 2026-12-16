@@ -45,7 +45,7 @@ async function requireAdmin(connection: SqlConnection, actorId: string): Promise
 }
 
 /** Estimated war points everything a member holds is worth: one number to compare members by. */
-function warValue(entry: ResourceEntry, rates: WarRates, boost: ReturnType<typeof warBoost> = {}): number {
+export function warValue(entry: ResourceEntry, rates: WarRates, boost: ReturnType<typeof warBoost> = {}): number {
   try {
     return estimateWar([entry], rates, WAR_ACTIVITIES.map(({ key }) => key), "current", boost).minimum;
   } catch {
@@ -60,7 +60,7 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function versionEntry(row: Record<string, unknown>): ResourceEntry {
+export function versionEntry(row: Record<string, unknown>): ResourceEntry {
   return entryFromRow({ ...row, id: `version:${row.id}`, week_start: currentWeek(new Date(iso(row.updated_at)!)) });
 }
 
@@ -80,6 +80,11 @@ export function hoardingLevel(reasons: HoardingReason[]): HoardingLevel {
 export async function hoardingReport(actor: Member, db?: Database, now = new Date()): Promise<HoardingResponse> {
   const connection = db ?? await database();
   await requireAdmin(connection, actor.id);
+  return hoardingData(connection, now);
+}
+
+/** The whole report without the admin check: the clan's Standings shows part of it to everyone. */
+export async function hoardingData(connection: SqlConnection, now = new Date()): Promise<HoardingResponse> {
   const settings = await getSettings(undefined, connection);
   const memberRows = await connection.query("SELECT * FROM app_members WHERE active = TRUE ORDER BY LOWER(COALESCE(NULLIF(display_name, ''), username)), id");
   const members = memberRows.map(memberFromRow);

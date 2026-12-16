@@ -19,6 +19,7 @@ import { announceSnipeAnswered, displaySnipeTitle } from "@/lib/snipe-day";
 import { CoinStack } from "./home-icons";
 import { PILLAR_ICONS, VialIcon } from "./resource-icons";
 import { MemberAvatar } from "./member-identity";
+import { HomeStandings, StandingsAlert, useStandings } from "./home-standings";
 import { NextWarVote } from "./next-war-vote";
 import { todayAdvice, useClanDayVotes, useClanDays, useNow, type TodayTone } from "./war-week";
 import "./home-week.css";
@@ -82,6 +83,7 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
   const { language } = useLanguage();
   const now = useNow();
   const me = data.currentUser;
+  const standings = useStandings();
   const [earned, setEarned] = useState<boolean | null>(null);
   const [streak, setStreak] = useState(0);
   const [plans, setPlans] = useState<SnipePlan[] | null>(null);
@@ -219,6 +221,8 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
   const jobsOpen = ready && jobsFold.open;
 
   return <div className="home-week">
+    {/* On the Needs to step up or Hoarding list: a warning that stays until they're off it. */}
+    <StandingsAlert meId={me.id} report={standings} />
     {/* Nothing saved yet: what the Hub is for, once. */}
     {!ownEntry && <WelcomeCard />}
     {leader}
@@ -282,6 +286,8 @@ export function HomeWeek({ data, notify, leader }: { data: DashboardResponse; no
         </li>}
       </ol>}
     </section>
+    {/* Where you and everyone else stand: the clan keeps itself on track. */}
+    <HomeStandings meId={me.id} report={standings} />
   </div>;
 }
 
